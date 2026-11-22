@@ -14,7 +14,8 @@
     "db:generate": "drizzle-kit generate",
     "build": "bun build src/index.ts --compile --define B0WER_COMPILED=true --outfile dist/b0wer",
     "dev": "bun run src/index.ts",
-    "test": "bun test",
+    "test": "bun test src/lib/directory.test.ts src/lib/setting.test.ts",
+    "test:cli": "bun test src/lib/lifecycle.test.ts",
     "lint": "oxlint --config ../../.oxlintrc.json src",
     "typecheck": "tsc --noEmit"
   },

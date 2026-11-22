@@ -12,6 +12,8 @@
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
+    "test:cli": "bun run --cwd packages/b0wer test:cli",
+    "test:integration": "bun run build && B0WER_INTEGRATION_TEST=1 bun run test:cli",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "clean": "turbo run clean"

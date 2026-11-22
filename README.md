@@ -64,7 +64,15 @@ Omit `--headless` to open the browser. The server serves the TanStack Start UI a
 
 Postgres 17 runs on an available loopback port with a persistent Podman volume. Credentials and server logs live in `$XDG_DATA_HOME/b0wer`, or `~/.local/share/b0wer`. Set `B0WER_DATA_DIR` to override this directory. `stop` preserves the database. Drizzle migrations run at server startup and are embedded in the executable.
 
-Run `bun run test` for unit tests. Run `B0WER_INTEGRATION_TEST=1 bun test` for the Podman integration tests. Tests use a separate port and remove their own containers and volumes, so the application can stay running. `B0WER_PORT` overrides the application's default port of 8888.
+### Testing
+
+- `bun run test`: fast unit tests, without builds, CLI subprocesses, or Podman.
+- `bun run test:cli`: CLI argument handling, lifecycle locks, and startup failure checks. No containers are started.
+- `bun run test:integration`: builds the app, then runs CLI and real Postgres checks for persistence, setup validation, API responses, and startup cleanup.
+
+During development, run only tests related to the changed behavior. Styling-only changes do not need new markup or CSS-class tests. Keep tests for nontrivial logic, error handling, filesystem safety, and data persistence. Run integration tests for server, database, or lifecycle changes, not sidebar styling. Only repeat against `B0WER_TEST_BINARY` when packaging changes, using an absolute executable path. Do not run both source and binary integration suites for ordinary feature edits.
+
+Tests use a separate port and remove their own containers and volumes, so the application can stay running. `B0WER_PORT` overrides the application's default port of 8888. Bare `bun test` discovers all test files, including CLI tests; use `bun run test` for the fast default.
 
 ## Web UI
 

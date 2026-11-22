@@ -12,7 +12,6 @@
       "dependsOn": ["^lint"]
     },
     "test": {
-      "dependsOn": ["^build"],
       "cache": false
     },
     "dev": {
