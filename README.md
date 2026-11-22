@@ -32,4 +32,11 @@ We are going to use:
 - Oxlint (with my standard rule for no single line if statements, must use curly) 
 - Prettier
 
+## Implementation
 
+- A TypeScript server exposes an HTTP API and uses local Postgres in a Podman container.
+- Users interact through a web UI at `http://localhost:8888`.
+- Tasks keep running when clients disconnect.
+- `npx bower start` starts the services in the background and opens the browser once ready. `--headless` skips the browser.
+- `npx bower stop` stops the services; `npx bower status` reports their status.
+- Agents can also use a CLI that calls the same HTTP API.
