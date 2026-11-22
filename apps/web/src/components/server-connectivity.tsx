@@ -3,7 +3,6 @@ import { Effect, Schedule } from "effect";
 import { ServerIcon, ServerCrashIcon, ServerOffIcon } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/ui/tooltip";
 import { getServerHealth } from "~/lib/api";
-import { cn } from "~/lib/utils";
 
 type Connection = "checking" | "connected" | "unhealthy" | "unavailable";
 
@@ -44,14 +43,7 @@ export function ServerConnectivity() {
             tabIndex={0}
             aria-label={label}
             data-connection={connection}
-            className={cn(
-              "inline-flex size-7 items-center justify-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              {
-                "text-success": connection === "connected",
-                "text-destructive": connection === "unhealthy" || connection === "unavailable",
-                "text-muted-foreground": connection === "checking",
-              }
-            )}
+            className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
         }
       >
