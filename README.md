@@ -2,6 +2,8 @@
 
 This is a spec for a minimal application (interface undecided) designed to help partially automate the creation of youtube music playlist videos.
 
+It's name comes from the (bowerbird)[https://en.wikipedia.org/wiki/Bowerbird], which collects and arranges colourful objects to attract a mate.
+
 The general idea being:
 - Get a collections of songs with a theme
   - Potentially sourced from pre existing playlists (source undecided, soundcloud?)
