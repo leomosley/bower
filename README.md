@@ -30,6 +30,8 @@ We are going to use:
 - Typescript
 - Effect
 - Drizzle
+- TanStack Start + React
+- Tailwind CSS + shadcn/ui
 - TurboRepo
 - Oxlint (with my standard rule for no single line if statements, must use curly) 
 - Prettier
@@ -50,15 +52,22 @@ Requires Bun and Podman. Podman must be running; on macOS or Windows, start a Po
 
 ```sh
 bun install
+bun run build
 bun run packages/b0wer/src/index.ts start --headless
 bun run packages/b0wer/src/index.ts status
 bun run packages/b0wer/src/index.ts stop
 ```
 
-Omit `--headless` to open the browser. The server currently shows a placeholder page.
+Omit `--headless` to open the browser. The server serves the TanStack Start UI and HTTP API together on port 8888.
 
 `bun run build` creates `packages/b0wer/dist/b0wer`, a standalone executable for the current platform. It needs Podman but not Bun. Cross-platform npm distribution is not set up yet.
 
 Postgres 17 runs on an available loopback port with a persistent Podman volume. Credentials and server logs live in `$XDG_DATA_HOME/b0wer`, or `~/.local/share/b0wer`. Set `B0WER_DATA_DIR` to override this directory. `stop` preserves the database. Schema migrations are not applied yet.
 
 Tests require port 8888 to be free. Run `bun run test` for the CLI tests. Run `B0WER_INTEGRATION_TEST=1 bun test` for the Podman integration test, which removes its own test container and volume afterward.
+
+## Web UI
+
+The TanStack Start app lives in `apps/web` and is bundled into the standalone executable, including its JavaScript, styles, and fonts. It has a playlist sidebar, an API connection indicator, and an empty editor pane. Playlist endpoints are not implemented yet.
+
+For hot reload, start b0wer first, then run `bun run --cwd apps/web dev`. The development UI runs at `http://localhost:3000` and proxies `/api` requests to the server on port 8888.

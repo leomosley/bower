@@ -2,3 +2,5 @@ node_modules
 dist
 .turbo
 bun.lock
+**/routeTree.gen.ts
+**/.tanstack

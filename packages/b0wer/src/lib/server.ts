@@ -10,6 +10,10 @@ export const runServer = Effect.fn("runServer")(function* () {
   if (!databaseUrl || !token || !instanceId) {
     return yield* new RuntimeError({ message: "The server must be launched through b0wer start." });
   }
+  const { handleWebRequest } = yield* runtimeOperation(
+    "Could not load the web app. Run bun run build from the repository root first.",
+    () => import("~/lib/web")
+  );
   const client = yield* Effect.acquireRelease(
     Effect.sync(() => new SQL(databaseUrl, { connectionTimeout: 2 })),
     (client) => Effect.promise(() => client.close({ timeout: 1 }))
@@ -33,7 +37,7 @@ export const runServer = Effect.fn("runServer")(function* () {
               }
               return Response.json(
                 { application: "b0wer", instanceId, pid: process.pid, healthy },
-                { status: healthy ? 200 : 503 }
+                { status: healthy ? 200 : 503, headers: { "cache-control": "no-store" } }
               );
             }
             if (path === "/internal/stop" && request.method === "POST") {
@@ -43,13 +47,10 @@ export const runServer = Effect.fn("runServer")(function* () {
               setTimeout(() => Effect.runSync(Deferred.succeed(stopping, undefined)), 50);
               return Response.json({ stopping: true });
             }
-            if (path === "/" && request.method === "GET") {
-              return new Response(
-                "<!doctype html><html><head><title>b0wer</title></head><body><h1>b0wer</h1><p>The server is running. The web UI has not been implemented yet.</p></body></html>",
-                { headers: { "content-type": "text/html; charset=utf-8" } }
-              );
+            if (path.startsWith("/api/") || path.startsWith("/internal/")) {
+              return new Response("Not found", { status: 404 });
             }
-            return new Response("Not found", { status: 404 });
+            return handleWebRequest(request);
           },
         }),
       catch: (cause) => new RuntimeError({ message: "Could not listen on port 8888.", cause }),

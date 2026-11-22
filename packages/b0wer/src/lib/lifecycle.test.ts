@@ -145,6 +145,24 @@ test.skipIf(process.env.B0WER_INTEGRATION_TEST !== "1")(
       const health = await fetch("http://127.0.0.1:8888/api/health");
       expect(health.status).toBe(200);
       const original = (await health.json()) as { instanceId: string };
+      const page = await fetch("http://127.0.0.1:8888/");
+      expect(page.status).toBe(200);
+      const html = await page.text();
+      expect(html).toContain("<title>b0wer</title>");
+      expect(html).toContain('aria-label="Playlists"');
+      expect(html).toMatch(/<main[^>]*aria-label="Playlist editor"[^>]*><\/main>/);
+      const assets = Array.from(
+        html.matchAll(/(?:src|href)="(\/assets\/[^"?#]+)"/g),
+        (match) => match[1]!
+      );
+      expect(assets.length).toBeGreaterThan(0);
+      for (const asset of new Set(assets)) {
+        const response = await fetch(`http://127.0.0.1:8888${asset}`);
+        expect(response.status).toBe(200);
+        expect(response.headers.get("content-type")).not.toContain("text/html");
+        expect((await response.arrayBuffer()).byteLength).toBeGreaterThan(0);
+      }
+      expect((await fetch("http://127.0.0.1:8888/api/missing")).status).toBe(404);
       const unauthorized = await fetch("http://127.0.0.1:8888/internal/stop", { method: "POST" });
       expect(unauthorized.status).toBe(401);
 
