@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Effect, Schedule } from "effect";
-import { ServerIcon, ServerCrashIcon, ServerOffIcon } from "lucide-react";
+import { PlugIcon, PlugZapIcon } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/ui/tooltip";
 import { getServerHealth } from "~/lib/api";
 
@@ -26,12 +26,7 @@ export function ServerConnectivity() {
     void Effect.runPromise(probe, { signal: controller.signal }).catch(() => undefined);
     return () => controller.abort();
   }, []);
-  const Icon =
-    connection === "unavailable"
-      ? ServerOffIcon
-      : connection === "unhealthy"
-        ? ServerCrashIcon
-        : ServerIcon;
+  const Icon = connection === "connected" ? PlugZapIcon : PlugIcon;
   const label = labels[connection];
 
   return (
