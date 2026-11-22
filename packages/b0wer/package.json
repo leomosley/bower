@@ -1,0 +1,28 @@
+{
+  "name": "b0wer",
+  "version": "0.1.0",
+  "description": "Create YouTube music playlist videos locally.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "b0wer": "./dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "bun build src/index.ts --outdir dist --target bun --format esm",
+    "dev": "bun run src/index.ts",
+    "lint": "oxlint --config ../../.oxlintrc.json src",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.3.0"
+  },
+  "engines": {
+    "bun": ">=1.3.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
