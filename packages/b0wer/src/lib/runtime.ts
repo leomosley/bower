@@ -2,6 +2,8 @@ import { createHash } from "node:crypto";
 import { mkdir, open, readFile, rename, unlink, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
+import { Effect, Schema } from "effect";
+import { RuntimeError } from "~/lib/errors";
 
 export const dataDirectory = resolve(
   process.env.B0WER_DATA_DIR ??
@@ -14,37 +16,51 @@ const resourceId = createHash("sha256").update(dataDirectory).digest("hex").slic
 export const containerName = `b0wer-postgres-${resourceId}`;
 export const volumeName = `${containerName}-data`;
 
-export async function prepareDirectory() {
-  await mkdir(dataDirectory, { recursive: true, mode: 0o700 });
-}
+export const runtimeOperation = <A>(message: string, operation: () => PromiseLike<A>) =>
+  Effect.tryPromise({
+    try: operation,
+    catch: (cause) => new RuntimeError({ message, cause }),
+  });
 
-export async function readJson<T>(name: string): Promise<T | null> {
-  try {
-    return JSON.parse(await readFile(join(dataDirectory, name), "utf8")) as T;
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
-      return null;
-    }
-    throw error;
-  }
-}
-
-export async function writeJson(name: string, value: unknown) {
-  const temporary = join(dataDirectory, `${name}.${crypto.randomUUID()}.tmp`);
-  try {
-    await writeFile(temporary, JSON.stringify(value), { mode: 0o600 });
-    await rename(temporary, join(dataDirectory, name));
-  } finally {
-    await unlink(temporary).catch((error: NodeJS.ErrnoException) => {
-      if (error.code !== "ENOENT") {
-        throw error;
+export const readJson = Effect.fnUntraced(function* <A>(
+  name: string,
+  schema: Schema.Codec<A, unknown>
+) {
+  const text = yield* runtimeOperation(`Could not read ${name}.`, async () => {
+    try {
+      return await readFile(join(dataDirectory, name), "utf8");
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+        return null;
       }
-    });
+      throw error;
+    }
+  });
+  if (text === null) {
+    return null;
   }
-}
+  return yield* Schema.decodeUnknownEffect(Schema.fromJsonString(schema))(text).pipe(
+    Effect.mapError((cause) => new RuntimeError({ message: `Invalid ${name}.`, cause }))
+  );
+});
 
-export async function withLifecycleLock<T>(operation: () => Promise<T>): Promise<T> {
-  await prepareDirectory();
+export const writeJson = (name: string, value: unknown) =>
+  runtimeOperation(`Could not write ${name}.`, async () => {
+    const temporary = join(dataDirectory, `${name}.${crypto.randomUUID()}.tmp`);
+    try {
+      await writeFile(temporary, JSON.stringify(value), { mode: 0o600 });
+      await rename(temporary, join(dataDirectory, name));
+    } finally {
+      await unlink(temporary).catch((error: NodeJS.ErrnoException) => {
+        if (error.code !== "ENOENT") {
+          throw error;
+        }
+      });
+    }
+  }).pipe(Effect.uninterruptible);
+
+async function openLifecycleLock() {
+  await mkdir(dataDirectory, { recursive: true, mode: 0o700 });
   const path = join(dataDirectory, "lifecycle.lock");
   let lock;
   try {
@@ -64,30 +80,32 @@ export async function withLifecycleLock<T>(operation: () => Promise<T>): Promise
         throw ownerError;
       }
       await unlink(path);
-      return withLifecycleLock(operation);
+      return openLifecycleLock();
     }
     throw new Error("Another b0wer start or stop command is running.");
   }
   try {
     await lock.writeFile(String(process.pid));
-    return await operation();
-  } finally {
+    return lock;
+  } catch (error) {
     await lock.close();
     await unlink(path);
+    throw error;
   }
 }
 
-export async function waitUntil(
-  predicate: () => Promise<boolean>,
-  timeoutMs: number,
-  message: string
-) {
-  const deadline = Date.now() + timeoutMs;
-  do {
-    if (await predicate()) {
-      return;
-    }
-    await Bun.sleep(200);
-  } while (Date.now() < deadline);
-  throw new Error(message);
-}
+export const lifecycleLock = Effect.acquireRelease(
+  Effect.tryPromise({
+    try: openLifecycleLock,
+    catch: (cause) =>
+      new RuntimeError({
+        message: cause instanceof Error ? cause.message : "Could not acquire the lifecycle lock.",
+        cause,
+      }),
+  }),
+  (lock) =>
+    Effect.promise(async () => {
+      await lock.close();
+      await unlink(join(dataDirectory, "lifecycle.lock"));
+    })
+);

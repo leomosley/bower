@@ -28,6 +28,8 @@ The general idea being:
 We are going to use:
 - Bun
 - Typescript
+- Effect
+- Drizzle
 - TurboRepo
 - Oxlint (with my standard rule for no single line if statements, must use curly) 
 - Prettier
@@ -37,6 +39,7 @@ We are going to use:
 - A TypeScript server exposes an HTTP API and uses local Postgres in a Podman container.
 - Users interact through a web UI at `http://localhost:8888`.
 - Tasks keep running when clients disconnect.
+- Operations return Effects; the CLI runs them. Effect manages retries, timeouts, and resource cleanup.
 - `npx b0wer start` starts the services in the background and opens the browser once ready. `--headless` skips the browser.
 - `npx b0wer stop` stops the services; `npx b0wer status` reports their status.
 - Agents can also use a CLI that calls the same HTTP API.

@@ -1,7 +1,8 @@
 import { afterEach, expect, test } from "bun:test";
 import { SQL } from "bun";
+import { Effect, Schedule } from "effect";
 import { createHash } from "node:crypto";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
@@ -107,6 +108,17 @@ test.skipIf(process.env.B0WER_INTEGRATION_TEST !== "1")(
     const suffix = createHash("sha256").update(path).digest("hex").slice(0, 12);
     const container = `b0wer-postgres-${suffix}`;
     const volume = `${container}-data`;
+    const startFromApi = () =>
+      command(
+        [
+          process.execPath,
+          "--cwd",
+          resolve(import.meta.dir, "../.."),
+          "-e",
+          'import { Effect } from "effect"; import { startApplication } from "./src/lib/lifecycle"; console.log(JSON.stringify(await Effect.runPromise(startApplication({ headless: true }))));',
+        ],
+        { ...process.env, B0WER_DATA_DIR: path }
+      );
     try {
       const starts = await Promise.all([
         cli(["start", "--headless"], path),
@@ -120,6 +132,12 @@ test.skipIf(process.env.B0WER_INTEGRATION_TEST !== "1")(
       const started = await cli(["start", "--headless"], path);
       expect(started.exitCode).toBe(0);
       expect(started.stdout).toContain("already running");
+      const existingResult = await startFromApi();
+      expect(existingResult.exitCode).toBe(0);
+      expect(JSON.parse(existingResult.stdout)).toEqual({
+        url: "http://localhost:8888",
+        alreadyRunning: true,
+      });
       const status = await cli(["status"], path);
       expect(status.exitCode).toBe(0);
       expect(status.stdout).toContain("Server: running");
@@ -148,7 +166,12 @@ test.skipIf(process.env.B0WER_INTEGRATION_TEST !== "1")(
       expect(stopped.stdout).toContain("Server: stopped");
       expect(stopped.stdout).toContain("Postgres: stopped");
       expect((await cli(["stop"], path)).exitCode).toBe(0);
-      expect((await cli(["start", "--headless"], path)).exitCode).toBe(0);
+      const newResult = await startFromApi();
+      expect(newResult.exitCode).toBe(0);
+      expect(JSON.parse(newResult.stdout)).toEqual({
+        url: "http://localhost:8888",
+        alreadyRunning: false,
+      });
       const restarted = await fetch("http://127.0.0.1:8888/api/health");
       expect(((await restarted.json()) as { instanceId: string }).instanceId).not.toBe(
         original.instanceId
@@ -164,6 +187,78 @@ test.skipIf(process.env.B0WER_INTEGRATION_TEST !== "1")(
       expect((await cli(["status"], path)).stdout).toContain("Server: unhealthy");
       expect((await cli(["stop"], path)).exitCode).toBe(0);
     } finally {
+      await cli(["stop"], path);
+      await command(["podman", "rm", container]);
+      await command(["podman", "volume", "rm", volume]);
+    }
+  },
+  180_000
+);
+
+test.skipIf(process.env.B0WER_INTEGRATION_TEST !== "1")(
+  "rolls back failed or interrupted startup without stopping a pre-existing database",
+  async () => {
+    const path = await directory();
+    const suffix = createHash("sha256").update(path).digest("hex").slice(0, 12);
+    const container = `b0wer-postgres-${suffix}`;
+    const volume = `${container}-data`;
+    let starting: ReturnType<typeof Bun.spawn> | undefined;
+    try {
+      await mkdir(join(path, "server.log"));
+      const failed = await cli(["start", "--headless"], path);
+      expect(failed.exitCode).toBe(1);
+      expect(failed.stderr).toContain("Could not open");
+      expect((await cli(["status"], path)).stdout).toContain("Postgres: stopped");
+      expect(await Bun.file(join(path, "lifecycle.lock")).exists()).toBe(false);
+
+      expect((await command(["podman", "start", container])).exitCode).toBe(0);
+      expect((await cli(["start", "--headless"], path)).exitCode).toBe(1);
+      expect((await cli(["status"], path)).stdout).toContain("Postgres: running");
+
+      await writeFile(join(path, "database.json"), JSON.stringify({ password: "wrong-password" }));
+      for (const alreadyRunning of [false, true]) {
+        if (!alreadyRunning) {
+          expect((await command(["podman", "stop", container])).exitCode).toBe(0);
+        } else {
+          expect((await command(["podman", "start", container])).exitCode).toBe(0);
+        }
+        const args = process.env.B0WER_TEST_BINARY
+          ? [process.env.B0WER_TEST_BINARY, "start", "--headless"]
+          : [process.execPath, entry, "start", "--headless"];
+        starting = Bun.spawn(args, {
+          env: { ...process.env, B0WER_DATA_DIR: path },
+          stdout: "ignore",
+          stderr: "ignore",
+        });
+        await Effect.runPromise(
+          Effect.tryPromise(async () => {
+            const running = await command([
+              "podman",
+              "inspect",
+              "--format",
+              "{{.State.Running}}",
+              container,
+            ]);
+            if (
+              running.stdout.trim() !== "true" ||
+              !(await Bun.file(join(path, "lifecycle.lock")).exists())
+            ) {
+              throw new Error("Startup has not reached the database yet.");
+            }
+          }).pipe(Effect.retry(Schedule.spaced("100 millis")), Effect.timeout("15 seconds"))
+        );
+        starting.kill("SIGTERM");
+        expect(await starting.exited).not.toBe(0);
+        starting = undefined;
+        expect(await Bun.file(join(path, "lifecycle.lock")).exists()).toBe(false);
+        const status = await cli(["status"], path);
+        expect(status.stdout).toContain(`Postgres: ${alreadyRunning ? "running" : "stopped"}`);
+      }
+    } finally {
+      if (starting) {
+        starting.kill("SIGTERM");
+        await starting.exited;
+      }
       await cli(["stop"], path);
       await command(["podman", "rm", container]);
       await command(["podman", "volume", "rm", volume]);

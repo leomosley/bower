@@ -1,46 +1,61 @@
 #!/usr/bin/env bun
 
-import { showStatus, startApplication, stopApplication } from "~/lib/lifecycle";
+import { BunRuntime } from "@effect/platform-bun";
+import { Console, Effect } from "effect";
+import { RuntimeError } from "~/lib/errors";
+import { getApplicationStatus, startApplication, stopApplication } from "~/lib/lifecycle";
+import { logPath } from "~/lib/runtime";
 import { runServer } from "~/lib/server";
 
 const [command, ...flags] = process.argv.slice(2);
 
-try {
+const program = Effect.gen(function* () {
   switch (command) {
     case "start": {
       if (flags.some((flag) => flag !== "--headless")) {
-        throw new Error("Usage: b0wer start [--headless]");
+        return yield* new RuntimeError({ message: "Usage: b0wer start [--headless]" });
       }
-      await startApplication(flags.includes("--headless"));
+      const result = yield* startApplication({ headless: flags.includes("--headless") });
+      yield* Console.log(
+        `b0wer is ${result.alreadyRunning ? "already running" : "running"} at ${result.url}`
+      );
+      yield* Console.log(`Logs: ${logPath}`);
       break;
     }
     case "stop":
     case "status": {
       if (flags.length > 0) {
-        throw new Error(`Usage: b0wer ${command}`);
+        return yield* new RuntimeError({ message: `Usage: b0wer ${command}` });
       }
       if (command === "stop") {
-        await stopApplication();
+        yield* stopApplication();
+        yield* Console.log("b0wer is stopped. Database files have been preserved.");
       } else {
-        await showStatus();
+        const status = yield* getApplicationStatus();
+        yield* Console.log(`Server: ${status.server}`);
+        yield* Console.log(`Postgres: ${status.database}`);
+        if (status.server === "running") {
+          yield* Console.log(status.url);
+        }
       }
       break;
     }
     case "__serve": {
-      await runServer();
+      yield* runServer();
       break;
     }
     case undefined:
     case "--help":
     case "-h": {
-      console.log("Usage: b0wer <start [--headless] | stop | status>");
+      yield* Console.log("Usage: b0wer <start [--headless] | stop | status>");
       break;
     }
     default: {
-      throw new Error(`Unknown command: ${command}`);
+      return yield* new RuntimeError({ message: `Unknown command: ${command}` });
     }
   }
-} catch (error) {
-  console.error(error instanceof Error ? error.message : String(error));
-  process.exitCode = 1;
-}
+});
+
+BunRuntime.runMain(program.pipe(Effect.tapError((error) => Console.error(error.message))), {
+  disableErrorReporting: true,
+});

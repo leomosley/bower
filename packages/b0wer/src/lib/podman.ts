@@ -1,79 +1,102 @@
 import { SQL } from "bun";
-import {
-  containerName,
-  dataDirectory,
-  readJson,
-  volumeName,
-  waitUntil,
-  writeJson,
-} from "~/lib/runtime";
+import { Effect, Schedule, Schema, Stream } from "effect";
+import { ChildProcess, ChildProcessSpawner } from "effect/process";
+import { PodmanError, ReadinessError } from "~/lib/errors";
+import { containerName, dataDirectory, readJson, volumeName, writeJson } from "~/lib/runtime";
 
 const ownershipLabel = "app.b0wer.data-directory";
 const postgresImage = "docker.io/library/postgres:17";
+const credentialsSchema = Schema.Struct({ password: Schema.NonEmptyString });
 
-export async function podman(args: string[], env = process.env) {
-  let child;
-  try {
-    child = Bun.spawn(["podman", ...args], {
-      env,
-      stdout: "pipe",
-      stderr: "pipe",
-      timeout: 120_000,
-    });
-  } catch {
-    throw new Error("Could not run Podman. Install it and make sure it is available on PATH.");
-  }
-  const [stdout, stderr, exitCode] = await Promise.all([
-    new Response(child.stdout).text(),
-    new Response(child.stderr).text(),
-    child.exited,
-  ]);
-  return { stdout: stdout.trim(), stderr: stderr.trim(), exitCode };
-}
+export type DatabaseStatus = "running" | "stopped" | "not created";
 
-async function checkedPodman(args: string[], env = process.env) {
-  const result = await podman(args, env);
+const podman = Effect.fn("podman")(
+  function* (args: string[], env = process.env) {
+    const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
+    const child = yield* spawner.spawn(ChildProcess.make("podman", args, { env, stdin: "ignore" }));
+    const [stdout, stderr, exitCode] = yield* Effect.all(
+      [
+        child.stdout.pipe(Stream.decodeText(), Stream.mkString),
+        child.stderr.pipe(Stream.decodeText(), Stream.mkString),
+        child.exitCode,
+      ],
+      { concurrency: "unbounded" }
+    );
+    return { stdout: stdout.trim(), stderr: stderr.trim(), exitCode };
+  },
+  Effect.scoped,
+  Effect.mapError(
+    (cause) =>
+      new PodmanError({
+        message:
+          cause.reason._tag === "NotFound"
+            ? "Could not run Podman. Install it and make sure it is available on PATH."
+            : `Podman failed: ${cause.message}`,
+        cause,
+      })
+  ),
+  Effect.timeoutOrElse({
+    duration: "2 minutes",
+    orElse: () => new PodmanError({ message: "Podman did not finish within two minutes." }),
+  })
+);
+
+const checkedPodman = Effect.fnUntraced(function* (args: string[], env = process.env) {
+  const result = yield* podman(args, env);
   if (result.exitCode !== 0) {
-    throw new Error(`Podman failed: ${result.stderr || result.stdout}`);
+    return yield* new PodmanError({ message: `Podman failed: ${result.stderr || result.stdout}` });
   }
   return result.stdout;
-}
+});
 
-export async function databaseStatus(): Promise<"running" | "stopped" | "not created"> {
-  const result = await podman(["container", "exists", containerName]);
+export const databaseStatus = Effect.fn("databaseStatus")(function* (): Effect.fn.Return<
+  DatabaseStatus,
+  PodmanError,
+  ChildProcessSpawner.ChildProcessSpawner
+> {
+  const result = yield* podman(["container", "exists", containerName]);
   if (result.exitCode === 1) {
     return "not created";
   }
   if (result.exitCode !== 0) {
-    throw new Error(`Cannot access Podman: ${result.stderr}`);
+    return yield* new PodmanError({ message: `Cannot access Podman: ${result.stderr}` });
   }
-  const label = await checkedPodman([
+  const label = yield* checkedPodman([
     "inspect",
     "--format",
     `{{index .Config.Labels "${ownershipLabel}"}}`,
     containerName,
   ]);
   if (label !== dataDirectory) {
-    throw new Error(`Container ${containerName} is not owned by this b0wer installation.`);
+    return yield* new PodmanError({
+      message: `Container ${containerName} is not owned by this b0wer installation.`,
+    });
   }
-  const running = await checkedPodman(["inspect", "--format", "{{.State.Running}}", containerName]);
+  const running = yield* checkedPodman([
+    "inspect",
+    "--format",
+    "{{.State.Running}}",
+    containerName,
+  ]);
   return running === "true" ? "running" : "stopped";
-}
+});
 
-export async function startDatabase() {
-  const status = await databaseStatus();
-  let credentials = await readJson<{ password: string }>("database.json");
+export const startDatabase = Effect.fn("startDatabase")(function* () {
+  const status = yield* databaseStatus();
+  let credentials = yield* readJson("database.json", credentialsSchema);
   if (!credentials) {
     if (status !== "not created") {
-      throw new Error("Database credentials are missing. Restore database.json before starting.");
+      return yield* new PodmanError({
+        message: "Database credentials are missing. Restore database.json before starting.",
+      });
     }
     credentials = { password: crypto.randomUUID() };
-    await writeJson("database.json", credentials);
+    yield* writeJson("database.json", credentials);
   }
   if (status === "not created") {
-    const exists = await podman(["volume", "exists", volumeName]);
+    const exists = yield* podman(["volume", "exists", volumeName]);
     if (exists.exitCode === 0) {
-      const owner = await checkedPodman([
+      const owner = yield* checkedPodman([
         "volume",
         "inspect",
         "--format",
@@ -81,10 +104,12 @@ export async function startDatabase() {
         volumeName,
       ]);
       if (owner !== dataDirectory) {
-        throw new Error(`Volume ${volumeName} is not owned by this b0wer installation.`);
+        return yield* new PodmanError({
+          message: `Volume ${volumeName} is not owned by this b0wer installation.`,
+        });
       }
     } else if (exists.exitCode === 1) {
-      await checkedPodman([
+      yield* checkedPodman([
         "volume",
         "create",
         "--label",
@@ -92,9 +117,11 @@ export async function startDatabase() {
         volumeName,
       ]);
     } else {
-      throw new Error(`Cannot inspect database volume: ${exists.stderr}`);
+      return yield* new PodmanError({
+        message: `Cannot inspect database volume: ${exists.stderr}`,
+      });
     }
-    await checkedPodman(
+    yield* checkedPodman(
       [
         "create",
         "--name",
@@ -117,36 +144,37 @@ export async function startDatabase() {
     );
   }
   if (status !== "running") {
-    await checkedPodman(["start", containerName]);
+    yield* checkedPodman(["start", containerName]);
   }
-  const mapping = await checkedPodman(["port", containerName, "5432/tcp"]);
+  const mapping = yield* checkedPodman(["port", containerName, "5432/tcp"]);
   const port = /^127\.0\.0\.1:(\d+)$/.exec(mapping)?.[1];
   if (!port) {
-    throw new Error(`Unexpected Postgres port mapping: ${mapping}`);
+    return yield* new PodmanError({ message: `Unexpected Postgres port mapping: ${mapping}` });
   }
   const url = `postgres://b0wer:${encodeURIComponent(credentials.password)}@127.0.0.1:${port}/b0wer`;
-  const client = new SQL(url, { max: 1, connectionTimeout: 2 });
-  try {
-    await waitUntil(
-      async () => {
-        try {
-          await client`SELECT 1`;
-          return true;
-        } catch {
-          return false;
-        }
-      },
-      60_000,
-      `Postgres did not become ready. Check podman logs ${containerName}.`
-    );
-  } finally {
-    await client.close();
-  }
+  const client = yield* Effect.acquireRelease(
+    Effect.sync(() => new SQL(url, { max: 1, connectionTimeout: 2 })),
+    (client) => Effect.promise(() => client.close({ timeout: 1 }))
+  );
+  yield* Effect.tryPromise({
+    try: () => client`SELECT 1`,
+    catch: () => new ReadinessError({ service: "database", message: "Postgres is not ready." }),
+  }).pipe(
+    Effect.retry(Schedule.spaced("200 millis")),
+    Effect.timeoutOrElse({
+      duration: "1 minute",
+      orElse: () =>
+        new ReadinessError({
+          service: "database",
+          message: `Postgres did not become ready. Check podman logs ${containerName}.`,
+        }),
+    })
+  );
   return url;
-}
+}, Effect.scoped);
 
-export async function stopDatabase() {
-  if ((await databaseStatus()) === "running") {
-    await checkedPodman(["stop", "--time", "15", containerName]);
+export const stopDatabase = Effect.fn("stopDatabase")(function* () {
+  if ((yield* databaseStatus()) === "running") {
+    yield* checkedPodman(["stop", "--time", "15", containerName]);
   }
-}
+});

@@ -1,89 +1,115 @@
-import { spawn } from "node:child_process";
+import { BunServices } from "@effect/platform-bun";
+import { spawn, type ChildProcess as DetachedProcess } from "node:child_process";
 import { open, unlink } from "node:fs/promises";
 import { createServer } from "node:net";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { Effect, Exit, Schedule, Schema } from "effect";
+import { ChildProcess, ChildProcessSpawner } from "effect/process";
+import { PortInUseError, ReadinessError, RuntimeError, type StartupError } from "~/lib/errors";
 import { databaseStatus, startDatabase, stopDatabase } from "~/lib/podman";
 import {
   applicationUrl,
   dataDirectory,
+  lifecycleLock,
   logPath,
   readJson,
+  runtimeOperation,
   serverUrl,
-  waitUntil,
-  withLifecycleLock,
   writeJson,
 } from "~/lib/runtime";
 
 declare const B0WER_COMPILED: boolean;
 
-type ServerState = { instanceId: string; token: string };
-type Health = { application: string; instanceId: string; pid: number; healthy: boolean };
+export type StartOptions = { headless: boolean };
+export type StartResult = { url: string; alreadyRunning: boolean };
 
-async function getHealth(state: ServerState | null): Promise<Health | null> {
+const serverStateSchema = Schema.Struct({
+  instanceId: Schema.NonEmptyString,
+  token: Schema.NonEmptyString,
+});
+const healthSchema = Schema.Struct({
+  application: Schema.Literal("b0wer"),
+  instanceId: Schema.NonEmptyString,
+  pid: Schema.Int,
+  healthy: Schema.Boolean,
+});
+type ServerState = typeof serverStateSchema.Type;
+
+const getHealth = Effect.fnUntraced(function* (state: ServerState | null) {
   if (!state) {
     return null;
   }
-  try {
-    const response = await fetch(`${serverUrl}/api/health`, { signal: AbortSignal.timeout(3_000) });
-    const health = (await response.json()) as Health;
-    return health.application === "b0wer" && health.instanceId === state.instanceId ? health : null;
-  } catch {
-    return null;
-  }
-}
+  return yield* Effect.tryPromise(async (signal) => {
+    const response = await fetch(`${serverUrl}/api/health`, { signal });
+    return (await response.json()) as unknown;
+  }).pipe(
+    Effect.flatMap(Schema.decodeUnknownEffect(healthSchema)),
+    Effect.map((health) => (health.instanceId === state.instanceId ? health : null)),
+    Effect.catch(() => Effect.succeed(null)),
+    Effect.timeoutOrElse({ duration: "3 seconds", orElse: () => Effect.succeed(null) })
+  );
+});
 
-async function assertPortAvailable() {
-  const socket = createServer();
-  await new Promise<void>((resolve, reject) => {
-    socket.once("error", () =>
-      reject(new Error("Port 8888 is already in use by another process."))
-    );
-    socket.listen(8888, "127.0.0.1", () =>
-      socket.close((error) => (error ? reject(error) : resolve()))
-    );
-  });
-}
+const assertPortAvailable = Effect.acquireRelease(
+  Effect.tryPromise({
+    try: () =>
+      new Promise<ReturnType<typeof createServer>>((resolve, reject) => {
+        const socket = createServer();
+        socket.once("error", reject);
+        socket.listen(8888, "127.0.0.1", () => resolve(socket));
+      }),
+    catch: () => new PortInUseError({ message: "Port 8888 is already in use by another process." }),
+  }),
+  (socket) =>
+    Effect.promise(
+      () =>
+        new Promise<void>((resolve, reject) => {
+          socket.close((error) => (error ? reject(error) : resolve()));
+        })
+    )
+).pipe(Effect.scoped);
 
-async function openBrowser() {
-  const command =
-    process.platform === "darwin"
-      ? ["open", applicationUrl]
-      : process.platform === "win32"
-        ? ["rundll32", "url.dll,FileProtocolHandler", applicationUrl]
-        : ["xdg-open", applicationUrl];
-  try {
-    const child = Bun.spawn(command, { stdout: "ignore", stderr: "ignore", timeout: 10_000 });
-    if ((await child.exited) !== 0) {
-      throw new Error("Browser launcher failed");
-    }
-  } catch {
-    console.warn(`Could not open the browser. Open ${applicationUrl} manually.`);
-  }
-}
-
-export async function startApplication(headless: boolean) {
-  await withLifecycleLock(async () => {
-    let state = await readJson<ServerState>("server.json");
-    const existing = await getHealth(state);
-    if (existing?.healthy) {
-      console.log(`b0wer is already running at ${applicationUrl}`);
+const awaitChildExit = (child: DetachedProcess) =>
+  Effect.callback<void>((resume) => {
+    if (child.exitCode !== null || child.signalCode !== null) {
+      resume(Effect.void);
       return;
     }
-    if (!existing) {
-      await assertPortAvailable();
-    }
-    const previousDatabaseStatus = await databaseStatus();
-    let child: ReturnType<typeof spawn> | undefined;
-    try {
-      console.log("Starting Postgres...");
-      const databaseUrl = await startDatabase();
-      if (!existing) {
-        state = { instanceId: crypto.randomUUID(), token: crypto.randomUUID() };
-        await writeJson("server.json", state);
-        const log = await open(logPath, "a", 0o600);
-        try {
+    const onExit = () => resume(Effect.void);
+    child.once("exit", onExit);
+    return Effect.sync(() => {
+      child.removeListener("exit", onExit);
+    });
+  });
+
+const stopChild = Effect.fnUntraced(function* (child: DetachedProcess) {
+  if (child.exitCode !== null || child.signalCode !== null) {
+    return;
+  }
+  child.kill("SIGTERM");
+  yield* awaitChildExit(child).pipe(
+    Effect.timeoutOrElse({
+      duration: "5 seconds",
+      orElse: () =>
+        Effect.sync(() => child.kill("SIGKILL")).pipe(Effect.andThen(awaitChildExit(child))),
+    })
+  );
+});
+
+const spawnServer = Effect.fnUntraced(function* (state: ServerState, databaseUrl: string) {
+  const log = yield* Effect.acquireRelease(
+    runtimeOperation(`Could not open ${logPath}.`, () => open(logPath, "a", 0o600)),
+    (log) => Effect.promise(() => log.close())
+  );
+  return yield* Effect.acquireRelease(
+    runtimeOperation(
+      "Could not launch the server.",
+      () =>
+        new Promise<DetachedProcess>((resolve, reject) => {
           const compiled = typeof B0WER_COMPILED !== "undefined" && B0WER_COMPILED;
-          child = spawn(process.execPath, compiled ? ["__serve"] : [Bun.main, "__serve"], {
+          const entry = fileURLToPath(new URL("../index.ts", import.meta.url));
+          const child = spawn(process.execPath, compiled ? ["__serve"] : [entry, "__serve"], {
             detached: true,
             stdio: ["ignore", log.fd, log.fd],
             cwd: dataDirectory,
@@ -94,71 +120,157 @@ export async function startApplication(headless: boolean) {
               B0WER_INSTANCE_ID: state.instanceId,
             },
           });
-          await new Promise<void>((resolve, reject) => {
-            child!.once("spawn", resolve);
-            child!.once("error", reject);
+          child.once("error", reject);
+          child.once("spawn", () => {
+            child.unref();
+            resolve(child);
           });
-          child.unref();
-        } finally {
-          await log.close();
-        }
+        })
+    ),
+    (child, exit) => (Exit.isFailure(exit) ? stopChild(child) : Effect.void)
+  );
+});
+
+const openBrowser = Effect.fnUntraced(
+  function* () {
+    const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
+    const [command, args] =
+      process.platform === "darwin"
+        ? (["open", [applicationUrl]] as const)
+        : process.platform === "win32"
+          ? (["rundll32", ["url.dll,FileProtocolHandler", applicationUrl]] as const)
+          : (["xdg-open", [applicationUrl]] as const);
+    const exitCode = yield* spawner.exitCode(
+      ChildProcess.make(command, args, {
+        stdin: "ignore",
+        stdout: "ignore",
+        stderr: "ignore",
+      })
+    );
+    if (exitCode !== 0) {
+      return yield* new RuntimeError({ message: "Browser launcher failed." });
+    }
+  },
+  Effect.timeout("10 seconds"),
+  Effect.catch(() =>
+    Effect.logWarning(`Could not open the browser. Open ${applicationUrl} manually.`)
+  )
+);
+
+export const startApplication: (options: StartOptions) => Effect.Effect<StartResult, StartupError> =
+  Effect.fn("startApplication")(function* (options: StartOptions) {
+    const result = yield* Effect.gen(function* () {
+      yield* lifecycleLock;
+      let state = yield* readJson("server.json", serverStateSchema);
+      const existing = yield* getHealth(state);
+      if (existing?.healthy) {
+        return { url: applicationUrl, alreadyRunning: true };
       }
-      await waitUntil(
-        async () => {
-          if (child && (child.exitCode !== null || child.signalCode !== null)) {
-            throw new Error(`The server exited during startup. See ${logPath}.`);
-          }
-          return (await getHealth(state))?.healthy === true;
-        },
-        30_000,
-        `The server did not become ready. See ${logPath}.`
+      if (!existing) {
+        yield* assertPortAvailable;
+      }
+      const previousDatabaseStatus = yield* databaseStatus();
+      yield* Effect.addFinalizer((exit) =>
+        Exit.isFailure(exit) && previousDatabaseStatus !== "running"
+          ? stopDatabase().pipe(
+              Effect.catchCause((cause) =>
+                Effect.logError("Could not stop Postgres after failed startup.", cause)
+              )
+            )
+          : Effect.void
       );
-      console.log(`b0wer is running at ${applicationUrl}`);
-      console.log(`Logs: ${logPath}`);
-    } catch (error) {
-      if (child && child.exitCode === null && child.signalCode === null) {
-        child.kill("SIGTERM");
+      const databaseUrl = yield* startDatabase();
+      let child: DetachedProcess | undefined;
+      if (!existing) {
+        state = { instanceId: crypto.randomUUID(), token: crypto.randomUUID() };
+        yield* writeJson("server.json", state);
+        child = yield* spawnServer(state, databaseUrl);
       }
-      if (previousDatabaseStatus !== "running") {
-        await stopDatabase().catch(() => undefined);
-      }
-      throw error;
-    }
-  });
-  if (!headless) {
-    await openBrowser();
-  }
-}
-
-export async function stopApplication() {
-  await withLifecycleLock(async () => {
-    const state = await readJson<ServerState>("server.json");
-    if (await getHealth(state)) {
-      const response = await fetch(`${serverUrl}/internal/stop`, {
-        method: "POST",
-        headers: { authorization: `Bearer ${state!.token}` },
-        signal: AbortSignal.timeout(5_000),
+      const ready = Effect.gen(function* () {
+        if (child && (child.exitCode !== null || child.signalCode !== null)) {
+          return yield* new ReadinessError({
+            service: "server",
+            message: `The server exited during startup. See ${logPath}.`,
+          });
+        }
+        return (yield* getHealth(state))?.healthy === true;
       });
-      if (!response.ok) {
-        throw new Error("The server refused the shutdown request.");
-      }
-      await waitUntil(async () => !(await getHealth(state)), 15_000, "The server did not stop.");
+      yield* ready.pipe(
+        Effect.repeat({ while: (healthy) => !healthy, schedule: Schedule.spaced("200 millis") }),
+        Effect.timeoutOrElse({
+          duration: "30 seconds",
+          orElse: () =>
+            new ReadinessError({
+              service: "server",
+              message: `The server did not become ready. See ${logPath}.`,
+            }),
+        })
+      );
+      return { url: applicationUrl, alreadyRunning: false };
+    }).pipe(Effect.scoped);
+    if (!options.headless) {
+      yield* openBrowser();
     }
-    await stopDatabase();
-    await unlink(join(dataDirectory, "server.json")).catch((error: NodeJS.ErrnoException) => {
-      if (error.code !== "ENOENT") {
-        throw error;
-      }
-    });
-    console.log("b0wer is stopped. Database files have been preserved.");
-  });
-}
+    return result;
+  }, Effect.provide(BunServices.layer));
 
-export async function showStatus() {
-  const health = await getHealth(await readJson<ServerState>("server.json"));
-  console.log(`Server: ${health ? (health.healthy ? "running" : "unhealthy") : "stopped"}`);
-  console.log(`Postgres: ${await databaseStatus()}`);
-  if (health?.healthy) {
-    console.log(applicationUrl);
-  }
-}
+export const stopApplication = Effect.fn("stopApplication")(
+  function* () {
+    yield* lifecycleLock;
+    const state = yield* readJson("server.json", serverStateSchema);
+    if (state && (yield* getHealth(state))) {
+      const response = yield* Effect.tryPromise({
+        try: (signal) =>
+          fetch(`${serverUrl}/internal/stop`, {
+            method: "POST",
+            headers: { authorization: `Bearer ${state.token}` },
+            signal,
+          }),
+        catch: (cause) =>
+          new RuntimeError({ message: "Could not request server shutdown.", cause }),
+      }).pipe(
+        Effect.timeoutOrElse({
+          duration: "5 seconds",
+          orElse: () =>
+            new ReadinessError({
+              service: "server",
+              message: "The server did not accept the shutdown request.",
+            }),
+        })
+      );
+      if (!response.ok) {
+        return yield* new RuntimeError({ message: "The server refused the shutdown request." });
+      }
+      yield* getHealth(state).pipe(
+        Effect.repeat({
+          while: (health) => health !== null,
+          schedule: Schedule.spaced("200 millis"),
+        }),
+        Effect.timeoutOrElse({
+          duration: "15 seconds",
+          orElse: () =>
+            new ReadinessError({ service: "server", message: "The server did not stop." }),
+        })
+      );
+    }
+    yield* stopDatabase();
+    yield* runtimeOperation("Could not remove server state.", async () => {
+      await unlink(join(dataDirectory, "server.json")).catch((error: NodeJS.ErrnoException) => {
+        if (error.code !== "ENOENT") {
+          throw error;
+        }
+      });
+    });
+  },
+  Effect.scoped,
+  Effect.provide(BunServices.layer)
+);
+
+export const getApplicationStatus = Effect.fn("getApplicationStatus")(function* () {
+  const health = yield* getHealth(yield* readJson("server.json", serverStateSchema));
+  return {
+    server: health ? (health.healthy ? "running" : "unhealthy") : "stopped",
+    database: yield* databaseStatus(),
+    url: applicationUrl,
+  };
+}, Effect.provide(BunServices.layer));
