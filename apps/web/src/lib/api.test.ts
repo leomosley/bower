@@ -72,7 +72,13 @@ test("preserves validation errors for the setup form", async () => {
 test("creates playlists through the shared API", async () => {
   const fetchMock = spyOn(globalThis, "fetch").mockResolvedValue(
     Response.json(
-      { id: "playlist", name: "Morning", createdAt: "2026-11-22T10:00:00.000Z" },
+      {
+        id: "playlist",
+        name: "Morning",
+        createdAt: "2026-11-22T10:00:00.000Z",
+        updatedAt: "2026-11-22T10:00:00.000Z",
+        songCount: 0,
+      },
       { status: 201 }
     )
   );

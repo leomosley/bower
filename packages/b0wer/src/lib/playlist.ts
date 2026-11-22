@@ -1,6 +1,6 @@
-import { desc } from "drizzle-orm";
+import { desc, sql } from "drizzle-orm";
 import { Effect, Schema } from "effect";
-import { playlist, type Database } from "~/lib/db";
+import { playlist, playlistSlot, type Database } from "~/lib/db";
 
 class PlaylistError extends Schema.TaggedError<PlaylistError>()("PlaylistError", {
   message: Schema.String,
@@ -8,7 +8,12 @@ class PlaylistError extends Schema.TaggedError<PlaylistError>()("PlaylistError",
 }) {}
 
 const inputSchema = Schema.Struct({ name: Schema.NonEmptyString.check(Schema.isPattern(/\S/)) });
-const columns = { id: playlist.id, name: playlist.name, createdAt: playlist.createdAt };
+const columns = {
+  id: playlist.id,
+  name: playlist.name,
+  createdAt: playlist.createdAt,
+  updatedAt: playlist.updatedAt,
+};
 
 export const handlePlaylistRequest = Effect.fn("handlePlaylistRequest")(function* (
   db: Database,
@@ -16,7 +21,14 @@ export const handlePlaylistRequest = Effect.fn("handlePlaylistRequest")(function
 ) {
   if (request.method === "GET") {
     const rows = yield* Effect.tryPromise({
-      try: () => db.select(columns).from(playlist).orderBy(desc(playlist.createdAt)),
+      try: () =>
+        db
+          .select({
+            ...columns,
+            songCount: sql<number>`(select count(*)::int from ${playlistSlot} where ${playlistSlot.playlistId} = ${playlist.id})`,
+          })
+          .from(playlist)
+          .orderBy(desc(playlist.createdAt)),
       catch: () => new PlaylistError({ message: "Could not load playlists.", status: 500 }),
     });
     return Response.json(rows, { headers: { "cache-control": "no-store" } });
@@ -44,5 +56,5 @@ export const handlePlaylistRequest = Effect.fn("handlePlaylistRequest")(function
   if (!created) {
     return yield* new PlaylistError({ message: "Could not create the playlist.", status: 500 });
   }
-  return Response.json(created, { status: 201 });
+  return Response.json({ ...created, songCount: 0 }, { status: 201 });
 });

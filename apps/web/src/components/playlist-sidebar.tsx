@@ -1,15 +1,15 @@
 import { useEffect, useReducer, useState } from "react";
-import { Effect } from "effect";
+import { Effect, Schedule } from "effect";
 import {
   ArrowDownWideNarrowIcon,
   ArrowUpNarrowWideIcon,
   SearchIcon,
-  ListMusicIcon,
   SettingsIcon,
   SquarePenIcon,
 } from "lucide-react";
 import { NewPlaylistDialog } from "~/components/new-playlist-dialog";
 import { ServerConnectivity } from "~/components/server-connectivity";
+import { PlaylistSidebarItem } from "~/components/playlist-sidebar-item";
 import { useWorkspace } from "~/components/workspace";
 import { Button } from "~/components/ui/button";
 import { FieldError } from "~/components/ui/field";
@@ -22,8 +22,6 @@ import {
   SidebarGroupContent,
   SidebarHeader,
   SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
   SidebarTrigger,
 } from "~/components/ui/sidebar";
 import { getPlaylists, type Playlist } from "~/lib/api";
@@ -37,6 +35,16 @@ export function PlaylistSidebar() {
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [attempt, reload] = useReducer((value: number) => value + 1, 0);
+  const [now, setNow] = useState(Date.now);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void Effect.runPromise(
+      Effect.sync(() => setNow(Date.now())).pipe(Effect.repeat(Schedule.spaced("30 seconds"))),
+      { signal: controller.signal }
+    ).catch(() => undefined);
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
     if (!workspace.ready) {
@@ -119,17 +127,14 @@ export function PlaylistSidebar() {
               <nav aria-label="Playlists">
                 <SidebarMenu>
                   {visiblePlaylists.map((playlist) => (
-                    <SidebarMenuItem key={playlist.id}>
-                      <SidebarMenuButton
-                        disabled={!workspace.ready}
-                        isActive={workspace.selectedPlaylistId === playlist.id}
-                        onClick={() => workspace.selectPlaylist(playlist.id)}
-                        tooltip={playlist.name}
-                      >
-                        <ListMusicIcon />
-                        <span>{playlist.name}</span>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
+                    <PlaylistSidebarItem
+                      key={playlist.id}
+                      playlist={playlist}
+                      now={now}
+                      disabled={!workspace.ready}
+                      active={workspace.selectedPlaylistId === playlist.id}
+                      onSelect={() => workspace.selectPlaylist(playlist.id)}
+                    />
                   ))}
                 </SidebarMenu>
               </nav>

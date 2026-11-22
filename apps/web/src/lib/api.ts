@@ -9,6 +9,8 @@ const playlistSchema = Schema.Struct({
   id: Schema.NonEmptyString,
   name: Schema.NonEmptyString,
   createdAt: Schema.String,
+  updatedAt: Schema.String,
+  songCount: Schema.Number.check(Schema.isInt(), Schema.isGreaterThanOrEqualTo(0)),
 });
 const errorSchema = Schema.Struct({ message: Schema.String });
 const directorySchema = Schema.Struct({

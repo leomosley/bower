@@ -216,7 +216,19 @@ test.skipIf(process.env.B0WER_INTEGRATION_TEST !== "1")(
         body: JSON.stringify({ name: "Morning playlist" }),
       });
       expect(created.status).toBe(201);
-      expect(((await created.json()) as { name: string }).name).toBe("Morning playlist");
+      const createdPlaylist = (await created.json()) as {
+        id: string;
+        name: string;
+        updatedAt: string;
+        songCount: number;
+      };
+      expect(createdPlaylist.name).toBe("Morning playlist");
+      expect(createdPlaylist.songCount).toBe(0);
+      expect(Number.isFinite(Date.parse(createdPlaylist.updatedAt))).toBe(true);
+      const blankPlaylists = (await (await fetch(`${serverUrl}/api/playlist`)).json()) as {
+        songCount: number;
+      }[];
+      expect(blankPlaylists[0]?.songCount).toBe(0);
       const unauthorized = await fetch(`${serverUrl}/internal/stop`, { method: "POST" });
       expect(unauthorized.status).toBe(401);
 
@@ -230,6 +242,15 @@ test.skipIf(process.env.B0WER_INTEGRATION_TEST !== "1")(
       try {
         await client`CREATE TABLE lifecycle_smoke (value text NOT NULL)`;
         await client`INSERT INTO lifecycle_smoke VALUES ('preserved')`;
+        const [song] = await client`INSERT INTO song (title) VALUES ('Test song') RETURNING id`;
+        await client`INSERT INTO playlist_slot (playlist_id, position, song_id) VALUES (${createdPlaylist.id}, 1, ${song.id}), (${createdPlaylist.id}, 2, ${song.id})`;
+        await client`UPDATE playlist SET updated_at = '2026-11-20T10:00:00Z' WHERE id = ${createdPlaylist.id}`;
+        const summaries = (await (await fetch(`${serverUrl}/api/playlist`)).json()) as {
+          songCount: number;
+          updatedAt: string;
+        }[];
+        expect(summaries[0]?.songCount).toBe(2);
+        expect(summaries[0]?.updatedAt).toBe("2026-11-20T10:00:00.000Z");
       } finally {
         await client.close();
       }
