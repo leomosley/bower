@@ -9,8 +9,11 @@ export const dataDirectory = resolve(
   process.env.B0WER_DATA_DIR ??
     join(process.env.XDG_DATA_HOME ?? join(homedir(), ".local", "share"), "b0wer")
 );
-export const applicationUrl = "http://localhost:8888";
-export const serverUrl = "http://127.0.0.1:8888";
+export const serverPort = Schema.decodeUnknownSync(
+  Schema.NumberFromString.check(Schema.isInt(), Schema.isBetween({ minimum: 1, maximum: 65535 }))
+)(process.env.B0WER_PORT ?? "8888");
+export const applicationUrl = `http://localhost:${serverPort}`;
+export const serverUrl = `http://127.0.0.1:${serverPort}`;
 export const logPath = join(dataDirectory, "server.log");
 const resourceId = createHash("sha256").update(dataDirectory).digest("hex").slice(0, 12);
 export const containerName = `b0wer-postgres-${resourceId}`;

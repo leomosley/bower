@@ -88,3 +88,17 @@ export const playlistVisual = pgTable(
   },
   (table) => [primaryKey({ columns: [table.playlistId, table.visualId] })]
 );
+
+export const setting = pgTable(
+  "setting",
+  {
+    id: integer("id").default(1).primaryKey(),
+    mediaLocation: text("media_location").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull()
+      .$onUpdate(() => new Date()),
+  },
+  (table) => [check("setting_singleton", sql`${table.id} = 1`)]
+);

@@ -62,12 +62,18 @@ Omit `--headless` to open the browser. The server serves the TanStack Start UI a
 
 `bun run build` creates `packages/b0wer/dist/b0wer`, a standalone executable for the current platform. It needs Podman but not Bun. Cross-platform npm distribution is not set up yet.
 
-Postgres 17 runs on an available loopback port with a persistent Podman volume. Credentials and server logs live in `$XDG_DATA_HOME/b0wer`, or `~/.local/share/b0wer`. Set `B0WER_DATA_DIR` to override this directory. `stop` preserves the database. Schema migrations are not applied yet.
+Postgres 17 runs on an available loopback port with a persistent Podman volume. Credentials and server logs live in `$XDG_DATA_HOME/b0wer`, or `~/.local/share/b0wer`. Set `B0WER_DATA_DIR` to override this directory. `stop` preserves the database. Drizzle migrations run at server startup and are embedded in the executable.
 
-Tests require port 8888 to be free. Run `bun run test` for the CLI tests. Run `B0WER_INTEGRATION_TEST=1 bun test` for the Podman integration test, which removes its own test container and volume afterward.
+Run `bun run test` for unit tests. Run `B0WER_INTEGRATION_TEST=1 bun test` for the Podman integration tests. Tests use a separate port and remove their own containers and volumes, so the application can stay running. `B0WER_PORT` overrides the application's default port of 8888.
 
 ## Web UI
 
-The TanStack Start app lives in `apps/web` and is bundled into the standalone executable, including its JavaScript, styles, and fonts. It has a playlist sidebar, an API connection indicator, and an empty editor pane. Playlist endpoints are not implemented yet.
+The TanStack Start app lives in `apps/web` and is bundled into the standalone executable, including its JavaScript, styles, and fonts. The sidebar supports playlist creation, name search, and newest/oldest sorting. The editor pane is otherwise empty.
+
+On first use, the home page asks for a media location, prefilled with `~/bower`. The `~/` prefix is fixed; existing directories on the server are suggested as you type. New directories are only created on submission. Sidebar controls remain disabled until submission. The server creates the directory, checks it is writable, and stores its absolute path in `setting`. The sidebar's settings button reopens this form. A bottom-right sidebar icon reports server connectivity. YouTube and SoundCloud setup are deferred.
+
+`GET /api/setting` reads the location; `PUT /api/setting` validates and saves `{ "mediaLocation": "~/bower" }`. Other application endpoints return `428 SETUP_REQUIRED` until it is set. `GET /api/playlist` lists playlists; `POST /api/playlist` creates one from `{ "name": "..." }`.
+
+`GET /api/directory?path=~/Mu` suggests matching directories, including before setup. It reads the filesystem without creating anything.
 
 For hot reload, start b0wer first, then run `bun run --cwd apps/web dev`. The development UI runs at `http://localhost:3000` and proxies `/api` requests to the server on port 8888.

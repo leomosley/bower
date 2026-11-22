@@ -1,5 +1,6 @@
 import { HeadContent, Outlet, Scripts, createRootRoute } from "@tanstack/react-router";
 import { AppShell } from "~/components/app-shell";
+import { WorkspaceProvider } from "~/components/workspace";
 
 import appCss from "~/styles.css?url";
 
@@ -14,7 +15,7 @@ export const Route = createRootRoute({
         content: "width=device-width, initial-scale=1",
       },
       {
-        title: "b0wer",
+        title: "bower",
       },
     ],
     links: [
@@ -32,9 +33,11 @@ export const Route = createRootRoute({
   ),
   shellComponent: RootDocument,
   component: () => (
-    <AppShell>
-      <Outlet />
-    </AppShell>
+    <WorkspaceProvider>
+      <AppShell>
+        <Outlet />
+      </AppShell>
+    </WorkspaceProvider>
   ),
 });
 

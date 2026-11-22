@@ -4,28 +4,92 @@ const healthSchema = Schema.Struct({
   application: Schema.Literal("b0wer"),
   healthy: Schema.Boolean,
 });
+const settingSchema = Schema.Struct({ mediaLocation: Schema.NullOr(Schema.NonEmptyString) });
+const playlistSchema = Schema.Struct({
+  id: Schema.NonEmptyString,
+  name: Schema.NonEmptyString,
+  createdAt: Schema.String,
+});
+const errorSchema = Schema.Struct({ message: Schema.String });
+const directorySchema = Schema.Struct({
+  path: Schema.String.check(Schema.isPattern(/^~\//)),
+  directories: Schema.Array(Schema.String.check(Schema.isPattern(/^~\//))),
+  error: Schema.NullOr(Schema.String),
+});
 
-class ApiError extends Schema.TaggedError<ApiError>()("ApiError", {
-  message: Schema.String,
-}) {}
+export type Setting = typeof settingSchema.Type;
+export type Playlist = typeof playlistSchema.Type;
 
-export const getServerHealth = Effect.fn("getServerHealth")(function* () {
-  const payload = yield* Effect.tryPromise({
+class ApiError extends Schema.TaggedError<ApiError>()("ApiError", { message: Schema.String }) {}
+
+const requestApi = Effect.fnUntraced(function* <A>(
+  path: string,
+  schema: Schema.Codec<A, unknown>,
+  invalidMessage: string,
+  options: {
+    method?: "GET" | "PUT" | "POST";
+    body?: unknown;
+    allowUnhealthy?: boolean;
+    timeoutMs?: number;
+  } = {}
+) {
+  const { response, payload } = yield* Effect.tryPromise({
     try: async (signal) => {
-      const response = await fetch("/api/health", { signal, cache: "no-store" });
-      if (response.status !== 200 && response.status !== 503) {
-        throw new Error(`Unexpected health response: ${response.status}`);
-      }
-      return (await response.json()) as unknown;
+      const response = await fetch(path, {
+        method: options.method ?? "GET",
+        signal,
+        cache: "no-store",
+        ...(options.body === undefined
+          ? {}
+          : {
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify(options.body),
+            }),
+      });
+      return { response, payload: (await response.json()) as unknown };
     },
-    catch: () => new ApiError({ message: "Could not reach the b0wer API." }),
+    catch: () => new ApiError({ message: "Could not reach the bower API." }),
   }).pipe(
     Effect.timeoutOrElse({
-      duration: "3 seconds",
-      orElse: () => new ApiError({ message: "The b0wer API did not respond." }),
+      duration: options.timeoutMs ?? 10_000,
+      orElse: () => new ApiError({ message: "The bower API did not respond." }),
     })
   );
-  return yield* Schema.decodeUnknownEffect(healthSchema)(payload).pipe(
-    Effect.mapError(() => new ApiError({ message: "Invalid response from the b0wer API." }))
+  if (!response.ok && !(options.allowUnhealthy && response.status === 503)) {
+    const error = yield* Schema.decodeUnknownEffect(errorSchema)(payload).pipe(
+      Effect.catch(() => Effect.succeed({ message: "The request failed." }))
+    );
+    return yield* new ApiError({ message: error.message });
+  }
+  return yield* Schema.decodeUnknownEffect(schema)(payload).pipe(
+    Effect.mapError(() => new ApiError({ message: invalidMessage }))
   );
 });
+
+export const getServerHealth = () =>
+  requestApi("/api/health", healthSchema, "Invalid response from the bower API.", {
+    allowUnhealthy: true,
+    timeoutMs: 3_000,
+  });
+export const getSetting = () =>
+  requestApi("/api/setting", settingSchema, "Invalid settings response.");
+export const saveMediaLocation = (mediaLocation: string) =>
+  requestApi("/api/setting", settingSchema, "Invalid settings response.", {
+    method: "PUT",
+    body: { mediaLocation },
+  });
+export const getPlaylists = () =>
+  requestApi("/api/playlist", Schema.Array(playlistSchema), "Invalid playlist response.");
+export const createPlaylist = (name: string) =>
+  requestApi("/api/playlist", playlistSchema, "Invalid playlist response.", {
+    method: "POST",
+    body: { name },
+  });
+
+export const getDirectorySuggestions = (path: string) =>
+  requestApi(
+    `/api/directory?${new URLSearchParams({ path })}`,
+    directorySchema,
+    "Invalid directory response.",
+    { timeoutMs: 3_000 }
+  );

@@ -3,6 +3,7 @@
   "compilerOptions": {
     "lib": ["ESNext"],
     "types": ["bun"],
+    "resolveJsonModule": true,
     "paths": {
       "~/*": ["./src/*"]
     }

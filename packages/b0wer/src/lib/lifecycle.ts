@@ -16,6 +16,7 @@ import {
   readJson,
   runtimeOperation,
   serverUrl,
+  serverPort,
   writeJson,
 } from "~/lib/runtime";
 
@@ -57,9 +58,10 @@ const assertPortAvailable = Effect.acquireRelease(
       new Promise<ReturnType<typeof createServer>>((resolve, reject) => {
         const socket = createServer();
         socket.once("error", reject);
-        socket.listen(8888, "127.0.0.1", () => resolve(socket));
+        socket.listen(serverPort, "127.0.0.1", () => resolve(socket));
       }),
-    catch: () => new PortInUseError({ message: "Port 8888 is already in use by another process." }),
+    catch: () =>
+      new PortInUseError({ message: `Port ${serverPort} is already in use by another process.` }),
   }),
   (socket) =>
     Effect.promise(

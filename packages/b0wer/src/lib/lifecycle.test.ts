@@ -2,12 +2,17 @@ import { afterEach, expect, test } from "bun:test";
 import { SQL } from "bun";
 import { Effect, Schedule } from "effect";
 import { createHash } from "node:crypto";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 const directories: string[] = [];
 const entry = resolve(import.meta.dir, "../index.ts");
+const portProbe = Bun.serve({ hostname: "127.0.0.1", port: 0, fetch: () => new Response() });
+const testPort = portProbe.port!;
+await portProbe.stop(true);
+const serverUrl = `http://127.0.0.1:${testPort}`;
+const applicationUrl = `http://localhost:${testPort}`;
 
 async function directory() {
   const path = await mkdtemp(join(tmpdir(), "b0wer-test-"));
@@ -16,7 +21,12 @@ async function directory() {
 }
 
 async function command(args: string[], env = process.env) {
-  const child = Bun.spawn(args, { env, stdout: "pipe", stderr: "pipe", timeout: 180_000 });
+  const child = Bun.spawn(args, {
+    env: { ...env, B0WER_PORT: String(testPort) },
+    stdout: "pipe",
+    stderr: "pipe",
+    timeout: 180_000,
+  });
   const [stdout, stderr, exitCode] = await Promise.all([
     new Response(child.stdout).text(),
     new Response(child.stderr).text(),
@@ -84,17 +94,17 @@ test("recovers a lifecycle lock left by a dead process", async () => {
   expect(await Bun.file(join(path, "lifecycle.lock")).exists()).toBe(false);
 });
 
-test("does not start services when port 8888 is occupied", async () => {
+test("does not start services when the application port is occupied", async () => {
   const path = await directory();
   const server = Bun.serve({
     hostname: "127.0.0.1",
-    port: 8888,
+    port: testPort,
     fetch: () => new Response("other app"),
   });
   try {
     const result = await cli(["start", "--headless"], path);
     expect(result.exitCode).toBe(1);
-    expect(result.stderr).toContain("Port 8888 is already in use");
+    expect(result.stderr).toContain(`Port ${testPort} is already in use`);
     expect(await Bun.file(join(path, "database.json")).exists()).toBe(false);
   } finally {
     await server.stop(true);
@@ -135,35 +145,79 @@ test.skipIf(process.env.B0WER_INTEGRATION_TEST !== "1")(
       const existingResult = await startFromApi();
       expect(existingResult.exitCode).toBe(0);
       expect(JSON.parse(existingResult.stdout)).toEqual({
-        url: "http://localhost:8888",
+        url: applicationUrl,
         alreadyRunning: true,
       });
       const status = await cli(["status"], path);
       expect(status.exitCode).toBe(0);
       expect(status.stdout).toContain("Server: running");
       expect(status.stdout).toContain("Postgres: running");
-      const health = await fetch("http://127.0.0.1:8888/api/health");
+      const health = await fetch(`${serverUrl}/api/health`);
       expect(health.status).toBe(200);
       const original = (await health.json()) as { instanceId: string };
-      const page = await fetch("http://127.0.0.1:8888/");
+      const page = await fetch(`${serverUrl}/`);
       expect(page.status).toBe(200);
       const html = await page.text();
-      expect(html).toContain("<title>b0wer</title>");
+      expect(html).toContain("<title>bower</title>");
       expect(html).toContain('aria-label="Playlists"');
-      expect(html).toMatch(/<main[^>]*aria-label="Playlist editor"[^>]*><\/main>/);
+      expect(html).toContain("Loading settings...");
       const assets = Array.from(
         html.matchAll(/(?:src|href)="(\/assets\/[^"?#]+)"/g),
         (match) => match[1]!
       );
       expect(assets.length).toBeGreaterThan(0);
       for (const asset of new Set(assets)) {
-        const response = await fetch(`http://127.0.0.1:8888${asset}`);
+        const response = await fetch(`${serverUrl}${asset}`);
         expect(response.status).toBe(200);
         expect(response.headers.get("content-type")).not.toContain("text/html");
         expect((await response.arrayBuffer()).byteLength).toBeGreaterThan(0);
       }
-      expect((await fetch("http://127.0.0.1:8888/api/missing")).status).toBe(404);
-      const unauthorized = await fetch("http://127.0.0.1:8888/internal/stop", { method: "POST" });
+      expect(await (await fetch(`${serverUrl}/api/setting`)).json()).toEqual({
+        mediaLocation: null,
+      });
+      expect((await fetch(`${serverUrl}/api/playlist`)).status).toBe(428);
+      await mkdir(join(path, "directory-match"));
+      await writeFile(join(path, "directory-file"), "file");
+      const directoryUrl = `${serverUrl}/api/directory?${new URLSearchParams({ path: `${path}/directory-` })}`;
+      const suggestions = await fetch(directoryUrl);
+      expect(suggestions.status).toBe(200);
+      const directoryResult = (await suggestions.json()) as { directories: string[] };
+      expect(directoryResult.directories.length).toBe(1);
+      expect(directoryResult.directories[0]).toEndWith("/directory-match/");
+      expect(
+        (await fetch(directoryUrl, { headers: { origin: "https://example.org" } })).status
+      ).toBe(403);
+      const saveLocation = (mediaLocation: unknown, origin?: string) =>
+        fetch(`${serverUrl}/api/setting`, {
+          method: "PUT",
+          headers: { "content-type": "application/json", ...(origin ? { origin } : {}) },
+          body: JSON.stringify({ mediaLocation }),
+        });
+      for (const invalid of ["", "   ", "relative/path", null, 1]) {
+        expect((await saveLocation(invalid)).status).toBe(400);
+      }
+      const mediaLocation = join(path, "media");
+      expect((await saveLocation(mediaLocation, "https://example.org")).status).toBe(403);
+      const filePath = join(path, "not-a-directory");
+      await writeFile(filePath, "file");
+      expect((await saveLocation(filePath)).status).toBe(400);
+      expect(await (await fetch(`${serverUrl}/api/setting`)).json()).toEqual({
+        mediaLocation: null,
+      });
+      const saved = await saveLocation(mediaLocation);
+      expect(saved.status).toBe(200);
+      expect(await saved.json()).toEqual({ mediaLocation });
+      expect(await readdir(mediaLocation)).toEqual([]);
+      expect((await fetch(`${serverUrl}/api/missing`)).status).toBe(404);
+      expect(await (await fetch(`${serverUrl}/api/playlist`)).json()).toEqual([]);
+      const created = await fetch(`${serverUrl}/api/playlist`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ name: "Morning playlist" }),
+      });
+      expect(created.status).toBe(201);
+      expect(((await created.json()) as { name: string }).name).toBe("Morning playlist");
+      const unauthorized = await fetch(`${serverUrl}/internal/stop`, { method: "POST" });
       expect(unauthorized.status).toBe(401);
 
       async function connection() {
@@ -187,10 +241,14 @@ test.skipIf(process.env.B0WER_INTEGRATION_TEST !== "1")(
       const newResult = await startFromApi();
       expect(newResult.exitCode).toBe(0);
       expect(JSON.parse(newResult.stdout)).toEqual({
-        url: "http://localhost:8888",
+        url: applicationUrl,
         alreadyRunning: false,
       });
-      const restarted = await fetch("http://127.0.0.1:8888/api/health");
+      const restarted = await fetch(`${serverUrl}/api/health`);
+      expect(await (await fetch(`${serverUrl}/api/setting`)).json()).toEqual({ mediaLocation });
+      expect(((await (await fetch(`${serverUrl}/api/playlist`)).json()) as unknown[]).length).toBe(
+        1
+      );
       expect(((await restarted.json()) as { instanceId: string }).instanceId).not.toBe(
         original.instanceId
       );
@@ -244,7 +302,7 @@ test.skipIf(process.env.B0WER_INTEGRATION_TEST !== "1")(
           ? [process.env.B0WER_TEST_BINARY, "start", "--headless"]
           : [process.execPath, entry, "start", "--headless"];
         starting = Bun.spawn(args, {
-          env: { ...process.env, B0WER_DATA_DIR: path },
+          env: { ...process.env, B0WER_DATA_DIR: path, B0WER_PORT: String(testPort) },
           stdout: "ignore",
           stderr: "ignore",
         });
