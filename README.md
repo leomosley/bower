@@ -37,6 +37,6 @@ We are going to use:
 - A TypeScript server exposes an HTTP API and uses local Postgres in a Podman container.
 - Users interact through a web UI at `http://localhost:8888`.
 - Tasks keep running when clients disconnect.
-- `npx bower start` starts the services in the background and opens the browser once ready. `--headless` skips the browser.
-- `npx bower stop` stops the services; `npx bower status` reports their status.
+- `npx b0wer start` starts the services in the background and opens the browser once ready. `--headless` skips the browser.
+- `npx b0wer stop` stops the services; `npx b0wer status` reports their status.
 - Agents can also use a CLI that calls the same HTTP API.
