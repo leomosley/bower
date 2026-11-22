@@ -21,3 +21,7 @@ jobs:
         run: bun run typecheck
       - name: Lint
         run: bun run lint
+      - name: Test
+        run: bun run test
+      - name: Build standalone executable
+        run: bun run build

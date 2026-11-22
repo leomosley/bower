@@ -40,3 +40,22 @@ We are going to use:
 - `npx b0wer start` starts the services in the background and opens the browser once ready. `--headless` skips the browser.
 - `npx b0wer stop` stops the services; `npx b0wer status` reports their status.
 - Agents can also use a CLI that calls the same HTTP API.
+
+## Development
+
+Requires Bun and Podman. Podman must be running; on macOS or Windows, start a Podman machine first.
+
+```sh
+bun install
+bun run packages/b0wer/src/index.ts start --headless
+bun run packages/b0wer/src/index.ts status
+bun run packages/b0wer/src/index.ts stop
+```
+
+Omit `--headless` to open the browser. The server currently shows a placeholder page.
+
+`bun run build` creates `packages/b0wer/dist/b0wer`, a standalone executable for the current platform. It needs Podman but not Bun. Cross-platform npm distribution is not set up yet.
+
+Postgres 17 runs on an available loopback port with a persistent Podman volume. Credentials and server logs live in `$XDG_DATA_HOME/b0wer`, or `~/.local/share/b0wer`. Set `B0WER_DATA_DIR` to override this directory. `stop` preserves the database. Schema migrations are not applied yet.
+
+Tests require port 8888 to be free. Run `bun run test` for the CLI tests. Run `B0WER_INTEGRATION_TEST=1 bun test` for the Podman integration test, which removes its own test container and volume afterward.

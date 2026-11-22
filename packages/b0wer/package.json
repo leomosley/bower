@@ -5,22 +5,20 @@
   "type": "module",
   "license": "MIT",
   "bin": {
-    "b0wer": "./dist/index.js"
+    "b0wer": "./dist/b0wer"
   },
   "files": [
-    "dist"
+    "dist/b0wer"
   ],
   "scripts": {
-    "build": "bun build src/index.ts --outdir dist --target bun --format esm",
+    "build": "bun build src/index.ts --compile --define B0WER_COMPILED=true --outfile dist/b0wer",
     "dev": "bun run src/index.ts",
+    "test": "bun test",
     "lint": "oxlint --config ../../.oxlintrc.json src",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@types/bun": "^1.3.0"
-  },
-  "engines": {
-    "bun": ">=1.3.0"
   },
   "publishConfig": {
     "access": "public"
