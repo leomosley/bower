@@ -2,7 +2,7 @@ import { afterEach, expect, test } from "bun:test";
 import { SQL } from "bun";
 import { Effect, Schedule } from "effect";
 import { createHash } from "node:crypto";
-import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
@@ -40,6 +40,7 @@ async function cli(args: string[], path: string, env = process.env) {
   return command(binary ? [binary, ...args] : [process.execPath, entry, ...args], {
     ...env,
     B0WER_DATA_DIR: path,
+    B0WER_YT_DLP: env.B0WER_YT_DLP ?? join(path, "yt-dlp-test"),
   });
 }
 
@@ -251,6 +252,119 @@ test.skipIf(process.env.B0WER_INTEGRATION_TEST !== "1")(
         }[];
         expect(summaries[0]?.songCount).toBe(2);
         expect(summaries[0]?.updatedAt).toBe("2026-11-20T10:00:00.000Z");
+
+        const editorUrl = `${serverUrl}/api/playlist/${createdPlaylist.id}/editor`;
+        const imported = await fetch(`${editorUrl}/pool`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            songs: [
+              { id: "fixture0001", title: "Selected track", artist: "Test", durationMs: 10000 },
+              { id: "fixture0001", title: "Selected track", artist: "Test", durationMs: 10000 },
+            ],
+          }),
+        });
+        expect(imported.status).toBe(200);
+        const pool = (await imported.json()) as { songs: { id: string }[]; slots: unknown[] };
+        expect(pool.songs.length).toBe(1);
+        expect(pool.slots.length).toBe(2);
+        const selectedId = pool.songs[0]!.id;
+        const append = () =>
+          fetch(`${editorUrl}/slot`, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ songId: selectedId }),
+          });
+        expect((await append()).status).toBe(409);
+        await Effect.runPromise(
+          Effect.tryPromise(async () => {
+            const [row] = await client`SELECT download_status FROM song WHERE id = ${selectedId}`;
+            if (row.download_status !== "failed") {
+              throw new Error("Waiting for the test download to fail.");
+            }
+          }).pipe(Effect.retry(Schedule.spaced("100 millis")), Effect.timeout("5 seconds"))
+        );
+        const audioPath = join(path, "test-audio.mp3");
+        expect(
+          (
+            await command([
+              "ffmpeg",
+              "-v",
+              "error",
+              "-f",
+              "lavfi",
+              "-i",
+              "anullsrc=r=44100:cl=mono",
+              "-t",
+              "0.2",
+              audioPath,
+            ])
+          ).exitCode
+        ).toBe(0);
+        const testTool = join(path, "yt-dlp-test");
+        await writeFile(
+          testTool,
+          `#!/bin/sh\nwhile [ "$#" -gt 0 ]; do\n  if [ "$1" = "-o" ]; then\n    shift\n    cp '${audioPath}' "$(dirname "$1")/audio.mp3"\n    exit $?\n  fi\n  shift\ndone\nexit 1\n`
+        );
+        await chmod(testTool, 0o755);
+        expect(
+          (
+            await fetch(`${editorUrl}/retry`, {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({ songId: selectedId }),
+            })
+          ).status
+        ).toBe(200);
+        await Effect.runPromise(
+          Effect.tryPromise(async () => {
+            const [row] = await client`SELECT download_status FROM song WHERE id = ${selectedId}`;
+            if (row.download_status !== "ready") {
+              throw new Error("Waiting for the test download to finish.");
+            }
+          }).pipe(Effect.retry(Schedule.spaced("100 millis")), Effect.timeout("5 seconds"))
+        );
+        expect((await append()).status).toBe(200);
+        const audio = await fetch(`${serverUrl}/api/media/audio/${selectedId}`, {
+          headers: { range: "bytes=0-2" },
+        });
+        expect(audio.status).toBe(206);
+        expect(await audio.text()).toBe("ID3");
+        expect((await fetch(`${editorUrl}/slot/3`, { method: "DELETE" })).status).toBe(200);
+        const afterRemoval = (await (await fetch(editorUrl)).json()) as {
+          songs: unknown[];
+          slots: unknown[];
+        };
+        expect(afterRemoval.songs.length).toBe(1);
+        expect(afterRemoval.slots.length).toBe(2);
+        const upload = (name: string) => {
+          const body = new FormData();
+          body.set(
+            "file",
+            new File(
+              [
+                Buffer.from(
+                  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j5ioAAAAASUVORK5CYII=",
+                  "base64"
+                ),
+              ],
+              name,
+              { type: "image/png" }
+            )
+          );
+          return fetch(`${editorUrl}/visual`, { method: "POST", body });
+        };
+        expect((await upload("one.png")).status).toBe(200);
+        const replacement = await upload("two.png");
+        expect(replacement.status).toBe(200);
+        const replaced = (await replacement.json()) as { visual: { name: string; url: string } };
+        expect(replaced.visual.name).toBe("two.png");
+        expect(
+          (await fetch(`${serverUrl}${replaced.visual.url}`)).headers.get("content-type")
+        ).toBe("image/png");
+        const [images] =
+          await client`SELECT count(*)::int AS count FROM playlist_visual WHERE playlist_id = ${createdPlaylist.id}`;
+        expect(images.count).toBe(1);
       } finally {
         await client.close();
       }

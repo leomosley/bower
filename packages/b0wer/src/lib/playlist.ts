@@ -1,6 +1,6 @@
 import { desc, sql } from "drizzle-orm";
 import { Effect, Schema } from "effect";
-import { playlist, playlistSlot, type Database } from "~/lib/db";
+import { playlist, playlistSlot, playlistSong, song, type Database } from "~/lib/db";
 
 class PlaylistError extends Schema.TaggedError<PlaylistError>()("PlaylistError", {
   message: Schema.String,
@@ -26,6 +26,7 @@ export const handlePlaylistRequest = Effect.fn("handlePlaylistRequest")(function
           .select({
             ...columns,
             songCount: sql<number>`(select count(*)::int from ${playlistSlot} where ${playlistSlot.playlistId} = ${playlist.id})`,
+            isBusy: sql<boolean>`exists(select 1 from ${playlistSong} join ${song} on ${song.id} = ${playlistSong.songId} where ${playlistSong.playlistId} = ${playlist.id} and ${song.downloadStatus} in ('queued', 'downloading'))`,
           })
           .from(playlist)
           .orderBy(desc(playlist.createdAt)),
@@ -56,5 +57,5 @@ export const handlePlaylistRequest = Effect.fn("handlePlaylistRequest")(function
   if (!created) {
     return yield* new PlaylistError({ message: "Could not create the playlist.", status: 500 });
   }
-  return Response.json({ ...created, songCount: 0 }, { status: 201 });
+  return Response.json({ ...created, songCount: 0, isBusy: false }, { status: 201 });
 });

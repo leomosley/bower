@@ -36,6 +36,7 @@ export function PlaylistSidebar() {
   const [error, setError] = useState<string | null>(null);
   const [attempt, reload] = useReducer((value: number) => value + 1, 0);
   const [now, setNow] = useState(Date.now);
+  const hasDownloads = playlists.some((playlist) => playlist.isBusy);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -52,13 +53,14 @@ export function PlaylistSidebar() {
     }
     const controller = new AbortController();
     setError(null);
+    const load = getPlaylists().pipe(
+      Effect.match({
+        onFailure: (error) => setError(error.message),
+        onSuccess: (playlists) => setPlaylists(playlists),
+      })
+    );
     void Effect.runPromise(
-      getPlaylists().pipe(
-        Effect.match({
-          onFailure: (error) => setError(error.message),
-          onSuccess: (playlists) => setPlaylists(playlists),
-        })
-      ),
+      hasDownloads ? load.pipe(Effect.repeat(Schedule.spaced("2 seconds"))) : load,
       { signal: controller.signal }
     ).catch(() => {
       if (!controller.signal.aborted) {
@@ -66,7 +68,7 @@ export function PlaylistSidebar() {
       }
     });
     return () => controller.abort();
-  }, [workspace.ready, attempt]);
+  }, [workspace.ready, attempt, workspace.playlistRevision, hasDownloads]);
 
   const visiblePlaylists = filterPlaylists(playlists, query, order);
 
@@ -133,6 +135,10 @@ export function PlaylistSidebar() {
                       now={now}
                       disabled={!workspace.ready}
                       active={workspace.selectedPlaylistId === playlist.id}
+                      working={
+                        Boolean(playlist.isBusy) ||
+                        workspace.workingPlaylistIds.includes(playlist.id)
+                      }
                       onSelect={() => workspace.selectPlaylist(playlist.id)}
                     />
                   ))}

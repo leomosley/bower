@@ -8,6 +8,8 @@ import { migrateDatabase } from "~/lib/db/migrate";
 import { getSetting, handleSettingRequest } from "~/lib/setting";
 import { handlePlaylistRequest } from "~/lib/playlist";
 import { handleDirectoryRequest } from "~/lib/directory";
+import { handleEditorRequest } from "~/lib/editor";
+import { startDownloadWorker } from "~/lib/download";
 
 export const runServer = Effect.fn("runServer")(function* () {
   const databaseUrl = process.env.B0WER_DATABASE_URL;
@@ -27,6 +29,7 @@ export const runServer = Effect.fn("runServer")(function* () {
   yield* runtimeOperation("Could not connect to Postgres.", () => client`SELECT 1`);
   const db = createDatabase(client);
   yield* migrateDatabase(db);
+  yield* startDownloadWorker(db);
   const stopping = yield* Deferred.make<void>();
   yield* Effect.acquireRelease(
     Effect.try({
@@ -34,6 +37,7 @@ export const runServer = Effect.fn("runServer")(function* () {
         Bun.serve({
           hostname: "127.0.0.1",
           port: serverPort,
+          maxRequestBodySize: 21 * 1024 * 1024,
           async fetch(request) {
             const path = new URL(request.url).pathname;
             if (path === "/api/health" && request.method === "GET") {
@@ -76,22 +80,24 @@ export const runServer = Effect.fn("runServer")(function* () {
                   : path === "/api/directory"
                     ? handleDirectoryRequest(request)
                     : getSetting(db).pipe(
-                        Effect.flatMap((value) => {
-                          if (!value.mediaLocation) {
-                            return Effect.succeed(
-                              Response.json(
-                                {
-                                  code: "SETUP_REQUIRED",
-                                  message: "Choose a media location before continuing.",
-                                },
-                                { status: 428 }
-                              )
-                            );
+                        Effect.flatMap(
+                          (value): Effect.Effect<Response, { message: string; status: number }> => {
+                            if (!value.mediaLocation) {
+                              return Effect.succeed(
+                                Response.json(
+                                  {
+                                    code: "SETUP_REQUIRED",
+                                    message: "Choose a media location before continuing.",
+                                  },
+                                  { status: 428 }
+                                )
+                              );
+                            }
+                            return path === "/api/playlist"
+                              ? handlePlaylistRequest(db, request)
+                              : handleEditorRequest(db, request, value.mediaLocation);
                           }
-                          return path === "/api/playlist"
-                            ? handlePlaylistRequest(db, request)
-                            : Effect.succeed(new Response("Not found", { status: 404 }));
-                        })
+                        )
                       );
               return Effect.runPromise(
                 operation.pipe(
@@ -100,7 +106,8 @@ export const runServer = Effect.fn("runServer")(function* () {
                       Response.json({ message: error.message }, { status: error.status })
                     )
                   )
-                )
+                ),
+                request.method === "GET" ? { signal: request.signal } : undefined
               );
             }
             if (path.startsWith("/api/") || path.startsWith("/internal/")) {

@@ -19,6 +19,10 @@ export const song = pgTable(
     album: text("album"),
     durationMs: integer("duration_ms"),
     sourceUrl: text("source_url"),
+    sourceId: text("source_id").unique(),
+    artworkUrl: text("artwork_url"),
+    downloadStatus: text("download_status").default("queued").notNull(),
+    downloadError: text("download_error"),
     filePath: text("file_path"),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
@@ -63,6 +67,20 @@ export const playlistSlot = pgTable(
       sql`${table.endOffsetMs} IS NULL OR ${table.endOffsetMs} > ${table.startOffsetMs}`
     ),
   ]
+);
+
+export const playlistSong = pgTable(
+  "playlist_song",
+  {
+    playlistId: uuid("playlist_id")
+      .notNull()
+      .references(() => playlist.id, { onDelete: "cascade" }),
+    songId: uuid("song_id")
+      .notNull()
+      .references(() => song.id, { onDelete: "restrict" }),
+    addedAt: timestamp("added_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.playlistId, table.songId] })]
 );
 
 export const visual = pgTable("visual", {

@@ -11,6 +11,7 @@ const playlistSchema = Schema.Struct({
   createdAt: Schema.String,
   updatedAt: Schema.String,
   songCount: Schema.Number.check(Schema.isInt(), Schema.isGreaterThanOrEqualTo(0)),
+  isBusy: Schema.optional(Schema.Boolean),
 });
 const errorSchema = Schema.Struct({ message: Schema.String });
 const directorySchema = Schema.Struct({
@@ -22,14 +23,16 @@ const directorySchema = Schema.Struct({
 export type Setting = typeof settingSchema.Type;
 export type Playlist = typeof playlistSchema.Type;
 
-class ApiError extends Schema.TaggedError<ApiError>()("ApiError", { message: Schema.String }) {}
+export class ApiError extends Schema.TaggedError<ApiError>()("ApiError", {
+  message: Schema.String,
+}) {}
 
-const requestApi = Effect.fnUntraced(function* <A>(
+export const requestApi = Effect.fnUntraced(function* <A>(
   path: string,
   schema: Schema.Codec<A, unknown>,
   invalidMessage: string,
   options: {
-    method?: "GET" | "PUT" | "POST";
+    method?: "GET" | "PUT" | "POST" | "DELETE";
     body?: unknown;
     allowUnhealthy?: boolean;
     timeoutMs?: number;
@@ -43,10 +46,12 @@ const requestApi = Effect.fnUntraced(function* <A>(
         cache: "no-store",
         ...(options.body === undefined
           ? {}
-          : {
-              headers: { "content-type": "application/json" },
-              body: JSON.stringify(options.body),
-            }),
+          : options.body instanceof FormData
+            ? { body: options.body }
+            : {
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify(options.body),
+              }),
       });
       return { response, payload: (await response.json()) as unknown };
     },

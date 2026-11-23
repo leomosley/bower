@@ -5,6 +5,7 @@ import { migrate } from "drizzle-orm/bun-sql/migrator";
 import { Effect } from "effect";
 import type { Database } from "~/lib/db";
 import initial from "~/lib/db/migrations/0000_initial.sql" with { type: "text" };
+import editor from "~/lib/db/migrations/0001_tidy_tusk.sql" with { type: "text" };
 import journal from "~/lib/db/migrations/meta/_journal.json";
 import { runtimeOperation } from "~/lib/runtime";
 
@@ -19,6 +20,7 @@ export const migrateDatabase = Effect.fn("migrateDatabase")(function* (db: Datab
     await mkdir(join(directory, "meta"));
     await writeFile(join(directory, "meta/_journal.json"), JSON.stringify(journal));
     await writeFile(join(directory, "0000_initial.sql"), initial);
+    await writeFile(join(directory, "0001_tidy_tusk.sql"), editor);
     await migrate(db, { migrationsFolder: directory });
   });
 }, Effect.scoped);

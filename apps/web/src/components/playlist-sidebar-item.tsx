@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ListMusicIcon } from "lucide-react";
 import { SidebarMenuButton, SidebarMenuItem } from "~/components/ui/sidebar";
+import { Spinner } from "~/components/ui/spinner";
 import type { Playlist } from "~/lib/api";
 import { relativeUpdatedAt, songCountLabel } from "~/lib/playlist-summary";
 
@@ -8,12 +9,14 @@ export function PlaylistSidebarItem({
   playlist,
   now,
   active,
+  working = false,
   disabled,
   onSelect,
 }: {
   playlist: Playlist;
   now: number;
   active: boolean;
+  working?: boolean;
   disabled?: boolean;
   onSelect: () => void;
 }) {
@@ -65,14 +68,20 @@ export function PlaylistSidebarItem({
                 {playlist.name}
               </span>
             </span>
-            <time
-              dateTime={playlist.updatedAt}
-              title={new Date(playlist.updatedAt).toLocaleString()}
-              className="shrink-0 text-xs font-normal text-muted-foreground"
-            >
-              <span className="sr-only">Updated </span>
-              {relativeUpdatedAt(playlist.updatedAt, now)}
-            </time>
+            {working ? (
+              <span className="shrink-0 text-muted-foreground" title="Working on playlist">
+                <Spinner aria-label="Working on playlist" />
+              </span>
+            ) : (
+              <time
+                dateTime={playlist.updatedAt}
+                title={new Date(playlist.updatedAt).toLocaleString()}
+                className="shrink-0 text-xs font-normal text-muted-foreground"
+              >
+                <span className="sr-only">Updated </span>
+                {relativeUpdatedAt(playlist.updatedAt, now)}
+              </time>
+            )}
           </span>
           <span className="text-xs font-normal text-muted-foreground">{count}</span>
         </span>
