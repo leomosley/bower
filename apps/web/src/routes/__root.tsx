@@ -47,13 +47,14 @@ function Workspace({ isWelcome }: { isWelcome: boolean }) {
       data-sidebar={isOpen ? "open" : "closed"}
       className="group/workspace relative flex h-full overflow-hidden"
     >
-      <IconButton
-        icon={isOpen ? PanelLeftClose : PanelLeft}
-        label={isOpen ? "Hide sidebar" : "Show sidebar"}
-        variant={isOpen ? "art" : "plain"}
-        onClick={toggle}
-        className="absolute top-3 left-2.5 z-10"
-      />
+      <div className="absolute top-0 left-2.5 z-10 flex h-topbar items-center">
+        <IconButton
+          icon={isOpen ? PanelLeftClose : PanelLeft}
+          label={isOpen ? "Hide sidebar" : "Show sidebar"}
+          variant={isOpen ? "art" : "plain"}
+          onClick={toggle}
+        />
+      </div>
       <Sidebar isOpen={isOpen} />
       <Outlet />
     </div>

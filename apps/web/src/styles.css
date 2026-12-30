@@ -55,7 +55,8 @@
   --padding-sidebar: 0.5rem;
   --padding-row: 0.625rem;
   --padding-topbar: 3.125rem;
-  --height-topbar: 3.25rem;
+  --height-topbar: 2.5rem;
+  --height-dialog-header: 3.25rem;
   --radius-xs: 2px;
   --radius-sm: 3px;
   --radius-md: 4px;
