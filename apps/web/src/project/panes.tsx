@@ -23,7 +23,7 @@ function TabStrip({
   onPull: (event: PointerEvent<HTMLElement>, tab: TabName) => void;
 }) {
   return (
-    <div role="tablist" className="flex h-tab-strip shrink-0 bg-background px-2 pt-2">
+    <div role="tablist" className="flex h-tab-strip shrink-0 bg-background px-2">
       {shown.map((tab) => (
         <button
           key={tab}
