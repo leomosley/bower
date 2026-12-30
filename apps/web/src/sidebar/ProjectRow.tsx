@@ -1,0 +1,130 @@
+import { isConnected, type ProjectSummary, type WorkKind } from "@b0wer/contracts";
+import { Link } from "@tanstack/react-router";
+import { Check, Undo2 } from "lucide-react";
+import { call } from "../app/rpc.ts";
+import { useShell } from "../app/shell.ts";
+import { AgentLogo } from "../ui/AgentLogo.tsx";
+import { joinClasses } from "../ui/classes.ts";
+import { Age, ProjectStatus } from "./ProjectStatus.tsx";
+
+const workNames: Readonly<Record<WorkKind, string>> = {
+  editing: "Agent is editing",
+  compacting: "Compacting context",
+  rendering: "Rendering video",
+};
+
+const detailOf = ({ work, missing }: ProjectSummary, hasAgent: boolean): string => {
+  if (work) {
+    return workNames[work.kind];
+  }
+  if (missing) {
+    return "Files missing";
+  }
+  return hasAgent ? "" : "No agent";
+};
+
+const rowClasses = (isSelected: boolean) =>
+  joinClasses(
+    "group relative shrink-0 rounded-md transition-colors",
+    isSelected ? "bg-selected" : "hover:bg-hover"
+  );
+
+const finishClasses =
+  "absolute top-2 right-1 flex h-5 items-center gap-1 px-1.5 text-xs text-quiet opacity-0 group-hover:opacity-100 hover:text-ink focus-visible:opacity-100";
+
+const slotClasses =
+  "shrink-0 group-hover:opacity-0 group-has-[[data-finish]:focus-visible]:opacity-0";
+
+const setFinished = (projectId: string, finished: boolean) =>
+  call((client) => client.SetFinished({ projectId, finished }));
+
+export function ProjectCard({
+  project,
+  isSelected,
+}: {
+  project: ProjectSummary;
+  isSelected: boolean;
+}) {
+  const { id, name, work, notice, layout } = project;
+  const hasAgent = useShell(({ agents }) => agents.some(isConnected));
+  const isQuiet = !isSelected && !notice;
+  const detail = detailOf(project, hasAgent);
+  return (
+    <div className={joinClasses(rowClasses(isSelected), "my-0.5")}>
+      <Link
+        to="/projects/$projectId/$tab"
+        params={{ projectId: id, tab: layout.activeTab }}
+        className="grid h-13.5 content-center gap-0.5 rounded-md px-2.5"
+      >
+        <span className="flex min-w-0 items-center gap-1.5">
+          <span
+            className={joinClasses(
+              "flex-1 truncate group-hover:text-ink",
+              isQuiet ? "text-ink/80" : "font-medium"
+            )}
+          >
+            {name}
+          </span>
+          <span className={work ? "shrink-0" : slotClasses}>
+            <ProjectStatus project={project} />
+          </span>
+        </span>
+        <span className="flex h-4 items-center gap-1.5 text-xs text-dim">
+          <span className="flex-1 truncate">{detail}</span>
+          {hasAgent ? <AgentLogo className="size-3.5" /> : null}
+        </span>
+      </Link>
+      {work ? null : (
+        <button
+          type="button"
+          data-finish
+          className={finishClasses}
+          onClick={() => setFinished(id, true)}
+        >
+          <Check size={14} aria-hidden="true" />
+          Finish
+        </button>
+      )}
+    </div>
+  );
+}
+
+export function FinishedRow({
+  project: { id, name, movedAt, layout },
+  isSelected,
+}: {
+  project: ProjectSummary;
+  isSelected: boolean;
+}) {
+  return (
+    <div className={rowClasses(isSelected)}>
+      <Link
+        to="/projects/$projectId/$tab"
+        params={{ projectId: id, tab: layout.activeTab }}
+        className="flex h-9 items-center gap-1.5 rounded-md px-2.5"
+      >
+        <span
+          className={joinClasses(
+            "flex-1 truncate group-hover:text-ink",
+            isSelected ? "text-ink" : "text-dim"
+          )}
+        >
+          {name}
+        </span>
+        <span className={slotClasses}>
+          <Age since={movedAt} />
+        </span>
+      </Link>
+      <button
+        type="button"
+        data-finish
+        aria-label="Move out of Finished"
+        title="Move out of Finished"
+        className={finishClasses}
+        onClick={() => setFinished(id, false)}
+      >
+        <Undo2 size={14} aria-hidden="true" />
+      </button>
+    </div>
+  );
+}

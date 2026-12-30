@@ -53,8 +53,9 @@ Later, it will integrate with platforms to bring content in and publish it out, 
 
 - Language and runtime: TypeScript, Bun, Node (required by HyperFrames)
 - Core: Effect
+- Agent: Claude Agent SDK
 - Video: HyperFrames, FFmpeg
 - Database: SQLite, Drizzle
 - Web: React, TanStack Start, TanStack Router, Vite
-- UI: UI SDK, Tailwind CSS, Lucide, Geist
+- UI: UI SDK, Tailwind CSS, Lucide, Host Grotesk
 - Repo: Turborepo, Oxlint, Prettier, git-cliff, GitHub Actions

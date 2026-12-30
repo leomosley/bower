@@ -196,6 +196,12 @@
         <li>This shows when an agent is configured and no project is selected.</li>
         <li>You always land here when you reopen bower, not in your last project.</li>
         <li>
+          Every page has its own path: <code>/</code>, <code>/welcome</code>,
+          <code>/projects/&lt;id&gt;/agent</code>, <code>/projects/&lt;id&gt;/editing</code>,
+          <code>/settings/agents</code> and <code>/settings/appearance</code>. Reloading or using
+          the back button keeps you on the right page.
+        </li>
+        <li>
           The main page is empty except for a message: "Select a project or
           <u>create a new one</u>".
         </li>
@@ -315,8 +321,10 @@
         <li>By default the main body is a tab view.</li>
         <li>You switch between two tabs: the agent and the editing.</li>
         <li>
-          The editing tab holds the editing client, which uses the extended HyperFrames engine.
+          The editing tab holds the editing client, which uses the extended HyperFrames engine. It
+          has the picture, the details of the selected clip, the tools and the timeline.
         </li>
+        <li>Export is at the right end of the tools.</li>
       </ul>
     </section>
 
@@ -398,6 +406,10 @@
         </li>
         <li>Files you add here also go into the media store, so other projects can use them.</li>
         <li>bower never moves or copies the files. It records the path to each one.</li>
+        <li>
+          Browsers hide the path of a file you drop. bower searches your folders for it, and only
+          copies it into the bower media folder if it can't find it.
+        </li>
         <li>
           If a file is moved or deleted, bower shows "File missing" in the media store, and in the
           timeline if the edit uses it.

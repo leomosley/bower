@@ -1,15 +1,131 @@
 @import "tailwindcss";
 @import "@ui-sdk/core/layer.css";
-@import "@fontsource-variable/geist";
+@import "@fontsource-variable/host-grotesk";
 
-@theme {
-  --font-sans: "Geist Variable", sans-serif;
+@theme inline {
+  --font-sans: "Host Grotesk Variable", system-ui, sans-serif;
+  --color-background: var(--background);
+  --color-raised: var(--raised);
+  --color-floating: var(--floating);
+  --color-ink: var(--ink);
+  --color-quiet: var(--quiet);
+  --color-dim: var(--dim);
+  --color-line: var(--line);
+  --color-edge: var(--edge);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-hover: var(--hover);
+  --color-selected: var(--selected);
+  --color-ready: var(--ready);
+  --color-input: var(--input);
+  --color-failed: var(--failed);
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: cubic-bezier(0.455, 0.03, 0.515, 0.955);
 }
 
 :root {
+  color-scheme: light dark;
+  --background: light-dark(#ffffff, #000000);
+  --raised: light-dark(#fdfdfd, #050505);
+  --floating: light-dark(#f6f6f6, #0b0b0b);
+  --ink: light-dark(#0a0a0a, #fafafa);
+  --quiet: light-dark(#5c5c5c, #a0a0a0);
+  --dim: light-dark(#666666, #979797);
+  --line: light-dark(rgb(0 0 0 / 0.11), rgb(255 255 255 / 0.11));
+  --edge: light-dark(rgb(0 0 0 / 0.22), rgb(255 255 255 / 0.2));
+  --accent: #0ea5e9;
+  --on-accent: #06151d;
+  --accent-ink: light-dark(#0369a1, #0ea5e9);
+  --hover: color-mix(in srgb, var(--accent) 8%, transparent);
+  --selected: color-mix(in srgb, var(--accent) 15%, transparent);
+  --ready: light-dark(#047857, #34d399);
+  --input: light-dark(#6d28d9, #c4b5fd);
+  --failed: light-dark(#b91c1c, #f87171);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
   color-scheme: dark;
 }
 
-body {
-  @apply bg-neutral-950 text-neutral-100 antialiased;
+@layer base {
+  html,
+  body {
+    height: 100%;
+  }
+
+  body {
+    @apply overflow-hidden bg-background font-sans text-sm leading-5 text-ink antialiased;
+  }
+
+  button:not(:disabled),
+  [role="menuitem"],
+  [role="menuitemradio"] {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -1px;
+  }
+
+  ::placeholder {
+    color: var(--quiet);
+    opacity: 1;
+  }
+
+  * {
+    scrollbar-color: var(--edge) transparent;
+    scrollbar-width: thin;
+  }
+}
+
+.prose {
+  overflow-wrap: anywhere;
+  line-height: 1.625;
+}
+.prose > * + * {
+  margin-top: 0.75em;
+}
+.prose :is(h1, h2, h3, h4, strong) {
+  font-weight: 600;
+}
+.prose ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+.prose ol {
+  list-style: decimal;
+  padding-left: 1.25rem;
+}
+.prose a {
+  color: var(--accent-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.prose code {
+  border-radius: 4px;
+  background: var(--floating);
+  padding: 1px 4px;
+  font-size: 12px;
+}
+.prose pre {
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--floating);
+  padding: 12px;
+}
+.prose pre code {
+  background: none;
+  padding: 0;
+}
+.prose :is(th, td) {
+  border: 1px solid var(--line);
+  padding: 4px 8px;
+  text-align: left;
 }
