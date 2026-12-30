@@ -68,11 +68,7 @@ export function MediaStore({
   onClose: () => void;
 }) {
   return (
-    <Modal
-      open={open}
-      onClose={onClose}
-      className="h-fit max-h-[calc(100%-2rem)] w-[min(44rem,calc(100%-2rem))] flex-col"
-    >
+    <Modal open={open} onClose={onClose} className="h-fit max-h-dialog w-dialog flex-col">
       <ModalHeader title="Media store" />
       <StoreContents project={project} onClose={onClose} />
     </Modal>

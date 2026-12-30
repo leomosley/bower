@@ -26,11 +26,7 @@ export function SettingsPage({ section }: { section: SettingsSection }) {
   return (
     <>
       <Home />
-      <Modal
-        open
-        onClose={close}
-        className="h-[min(34rem,calc(100%-2rem))] w-[min(54.5rem,calc(100%-2rem))]"
-      >
+      <Modal open onClose={close} className="h-dialog-large w-dialog-large">
         <nav
           aria-label="Settings sections"
           className="flex w-44 shrink-0 flex-col gap-px border-r border-line p-2"

@@ -28,10 +28,7 @@ export function ConfirmDialog({
     <AlertDialog open={open} onOpenChange={(next) => (next ? undefined : onClose())}>
       <AlertDialogBackdrop className={dialogBackdropClasses} />
       <AlertDialogContent
-        className={joinClasses(
-          dialogClasses,
-          "grid h-fit w-[min(26rem,calc(100%-2rem))] gap-2 p-5"
-        )}
+        className={joinClasses(dialogClasses, "grid h-fit w-dialog-small gap-2 p-5")}
       >
         <AlertDialogTitle className="text-base font-medium">{title}</AlertDialogTitle>
         <AlertDialogDescription className="text-quiet">{description}</AlertDialogDescription>

@@ -16,11 +16,7 @@ function Playback({ item: { id, kind, name } }: { item: MediaItem }) {
 
 export function MediaPreview({ item, onClose }: { item: MediaItem | null; onClose: () => void }) {
   return (
-    <Modal
-      open={item !== null}
-      onClose={onClose}
-      className="h-fit max-h-[calc(100%-2rem)] w-[min(44rem,calc(100%-2rem))] flex-col"
-    >
+    <Modal open={item !== null} onClose={onClose} className="h-fit max-h-dialog w-dialog flex-col">
       <ModalHeader title={item?.name ?? ""} />
       <div className="grid min-h-64 place-items-center p-4">
         {item?.missing ? (

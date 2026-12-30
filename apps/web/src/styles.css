@@ -25,6 +25,11 @@
   --color-ready: var(--ready);
   --color-input: var(--input);
   --color-failed: var(--failed);
+  --width-dialog-small: min(26rem, var(--dialog-limit));
+  --width-dialog: min(44rem, var(--dialog-limit));
+  --width-dialog-large: min(54.5rem, var(--dialog-limit));
+  --height-dialog-large: min(34rem, var(--dialog-limit));
+  --max-height-dialog: var(--dialog-limit);
   --default-transition-duration: 150ms;
   --default-transition-timing-function: cubic-bezier(0.455, 0.03, 0.515, 0.955);
 }
@@ -35,6 +40,7 @@
   --raised: light-dark(#fdfdfd, #050505);
   --floating: light-dark(#f6f6f6, #0b0b0b);
   --dialog: var(--floating);
+  --dialog-limit: calc(100% - 2rem);
   --backdrop: rgb(0 0 0 / 0.65);
   --ink: light-dark(#0a0a0a, #fafafa);
   --quiet: light-dark(#5c5c5c, #a0a0a0);
