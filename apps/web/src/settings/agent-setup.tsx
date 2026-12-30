@@ -40,7 +40,7 @@ function Step({
 
 function Command({ children }: { children: string }) {
   return (
-    <code className="mt-2 block rounded-md border border-line bg-floating px-3 py-2 text-xs select-all">
+    <code className="mt-2 block rounded-md border border-line bg-raised px-3 py-2 text-xs select-all">
       {children}
     </code>
   );
