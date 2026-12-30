@@ -1,47 +1,16 @@
 import type { Layout, ProjectSummary, TabName } from "@b0wer/contracts";
-import { GripVertical } from "lucide-react";
 import { type KeyboardEvent, type PointerEvent, useRef, useState } from "react";
 import { followPointer } from "../app/follow-pointer.ts";
 import { Chat } from "../chat/chat.tsx";
 import { Editor } from "../editor/editor.tsx";
 import { joinClasses } from "../ui/classes.ts";
+import { TabStrip } from "../ui/tab-strip.tsx";
 import { type TabDrag, useTabDrag } from "./use-tab-drag.ts";
 
 const tabs: ReadonlyArray<TabName> = ["agent", "editing"];
 const tabNames: Readonly<Record<TabName, string>> = { agent: "Agent", editing: "Editing" };
 
 const withinLimits = (ratio: number): number => Math.min(80, Math.max(20, ratio));
-
-function TabStrip({
-  shown,
-  active,
-  onSelect,
-  onPull,
-}: {
-  shown: ReadonlyArray<TabName>;
-  active: TabName;
-  onSelect: (tab: TabName) => void;
-  onPull: (event: PointerEvent<HTMLElement>, tab: TabName) => void;
-}) {
-  return (
-    <div role="tablist" className="flex h-tab-strip shrink-0 bg-background">
-      {shown.map((tab) => (
-        <button
-          key={tab}
-          type="button"
-          role="tab"
-          aria-selected={tab === active}
-          onClick={() => onSelect(tab)}
-          onPointerDown={(event) => onPull(event, tab)}
-          className="flex touch-none items-center gap-0.5 pr-3 pl-1.5 text-xs font-medium text-quiet select-none hover:text-ink aria-selected:tab-open aria-selected:text-ink"
-        >
-          <GripVertical size={12} aria-hidden="true" className="text-dim" />
-          {tabNames[tab]}
-        </button>
-      ))}
-    </div>
-  );
-}
 
 function DropTarget({ drag, layout }: { drag: TabDrag; layout: Layout }) {
   const ratio = layout.split?.ratio ?? 50;
@@ -125,7 +94,9 @@ export function Panes({
             className={joinClasses("min-w-0 flex-col bg-body", isShown && "flex")}
           >
             <TabStrip
-              shown={split ? [tab] : tabs}
+              label="Open tabs"
+              tabs={(split ? [tab] : tabs).map((value) => ({ value, name: tabNames[value] }))}
+              isAtEdge={split === null || isFirst}
               active={tab}
               onSelect={(next) => onLayout({ ...layout, activeTab: next })}
               onPull={pull}

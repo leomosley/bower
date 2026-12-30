@@ -58,6 +58,7 @@
   --padding-15: calc(var(--padding-unit) * 15);
   --padding-sidebar: 0.5rem;
   --padding-row: 0.625rem;
+  --padding-tab-foot: var(--radius-lg);
   --container-composer: 28rem;
   --container-editor: 31.5rem;
   --height-topbar: 2.5rem;
@@ -137,7 +138,7 @@
     right: 100%;
   }
 
-  &:first-child {
+  &[data-at-edge] {
     border-top-left-radius: 0;
 
     &::before {
@@ -156,6 +157,7 @@
   z-index: 10;
   width: 1px;
   flex-shrink: 0;
+  margin-top: var(--height-tab-strip);
   cursor: col-resize;
   touch-action: none;
   background: var(--line);
