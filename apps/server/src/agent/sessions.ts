@@ -23,6 +23,7 @@ import { Settings } from "../settings.ts";
 import { describeTool, hiddenTools } from "./activity.ts";
 import { Chat } from "./chat.ts";
 import { Claude } from "./claude.ts";
+import { modelIdFor } from "./models.ts";
 import { agentInstructions } from "./instructions.ts";
 import { changingTools, makeTools, readingTools } from "./tools.ts";
 
@@ -299,7 +300,7 @@ export class Sessions extends Context.Service<
             permissionMode: permissionModes[project.permission],
             allowDangerouslySkipPermissions: project.permission === "full",
             canUseTool: permissionAsker(project, startedAt),
-            ...(model ? { model } : {}),
+            model: modelIdFor(model),
             ...(sessionId ? { resume: sessionId } : {}),
           },
         });

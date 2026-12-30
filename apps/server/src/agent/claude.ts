@@ -13,6 +13,7 @@ import { join } from "node:path";
 import { Changes } from "../changes.ts";
 import { lastLines, runCommand } from "../process.ts";
 import { Settings } from "../settings.ts";
+import { fallbackModels, modelsFrom } from "./models.ts";
 
 const isWindows = process.platform === "win32";
 
@@ -45,13 +46,6 @@ const claudePath = (): string | null => {
   return Bun.which("claude") ?? (existsSync(installed) ? installed : null);
 };
 
-const fallbackModels: ReadonlyArray<AgentModel> = [
-  { id: "claude-opus-5-5", name: "Opus 5.5", description: "" },
-  { id: "claude-sonnet-5-5", name: "Sonnet 5.5", description: "" },
-  { id: "claude-haiku-5-5", name: "Haiku 5.5", description: "" },
-  { id: "claude-fable-5-2", name: "Fable 5.2", description: "" },
-];
-
 const readModels = async (path: string): Promise<ReadonlyArray<AgentModel>> => {
   const finished = Promise.withResolvers<void>();
   const session = query({
@@ -61,12 +55,7 @@ const readModels = async (path: string): Promise<ReadonlyArray<AgentModel>> => {
     options: { pathToClaudeCodeExecutable: path, cwd: tmpdir(), settingSources: [] },
   });
   try {
-    const models = await session.supportedModels();
-    return models.map(({ value, displayName, description }) => ({
-      id: value,
-      name: displayName.replace(" (recommended)", ""),
-      description,
-    }));
+    return modelsFrom(await session.supportedModels());
   } finally {
     finished.resolve();
     session.close();

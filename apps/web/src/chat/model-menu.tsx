@@ -8,7 +8,7 @@ import { compactMenuClasses, compactMenuItemClasses } from "../ui/classes.ts";
 
 export function ModelMenu({ project: { id: projectId, model } }: { project: ProjectSummary }) {
   const models = useShell(({ agents }) => agents[0]?.models ?? []);
-  const current = models.find(({ id }) => id === (model ?? "default")) ?? models[0];
+  const current = models.find(({ id }) => id === model) ?? models[0];
   return (
     <Menu>
       <MenuTrigger
