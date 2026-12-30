@@ -115,9 +115,12 @@ export function Timeline({
       <div
         style={{ width, minHeight: rulerHeight + rows.length * (rowHeight + rowGap) }}
         onPointerDown={scrub}
-        className="relative h-full touch-none"
+        className="relative h-full touch-none border-l-(length:--timeline-gap) border-transparent"
       >
-        <div className="sticky top-0 z-30 bg-body">
+        <div
+          style={{ height: rulerHeight }}
+          className="sticky top-0 z-30 -ml-(--timeline-gap) border-b border-line bg-body pl-(--timeline-gap)"
+        >
           <Ruler width={width} zoom={zoom} />
         </div>
         <div ref={lane} className="absolute inset-x-0" style={{ top: rulerHeight }}>

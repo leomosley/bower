@@ -1,5 +1,4 @@
 import { memo } from "react";
-import { rulerHeight } from "./rows.ts";
 
 const steps: ReadonlyArray<number> = [0.1, 0.25, 0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600];
 const smallestGap = 70;
@@ -17,7 +16,7 @@ export const Ruler = memo(function Ruler({ width, zoom }: { width: number; zoom:
     (_, index) => index * step
   );
   return (
-    <div style={{ height: rulerHeight }} className="relative border-b border-line">
+    <div className="relative h-full">
       {marks.map((time) => (
         <span
           key={time}
