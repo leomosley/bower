@@ -20,6 +20,7 @@ import { Database } from "../database.ts";
 import { pickPaths } from "../dialogs.ts";
 import { media, projectMedia, projects } from "../schema.ts";
 import { findDroppedFiles } from "./find-files.ts";
+import { filesToRead } from "./folder-files.ts";
 import { probeMedia } from "./probe.ts";
 
 export type StoredMedia = typeof media.$inferSelect;
@@ -28,8 +29,6 @@ export interface ProjectFolder {
   readonly id: string;
   readonly path: string;
 }
-
-const settledAfter = 1500;
 
 const linkExists = (path: string): boolean => {
   try {
@@ -237,7 +236,7 @@ export class Media extends Context.Service<
         yield* shellChanged;
       });
 
-      const unreadable = new Set<string>();
+      const failedVersions = new Map<string, number>();
       const scanMediaFolder = Effect.fn("Media.scan")(function* () {
         const known = new Set(
           database
@@ -246,16 +245,17 @@ export class Media extends Context.Service<
             .all()
             .map(({ path }) => path)
         );
-        const found = readdirSync(mediaFolder, { recursive: true, withFileTypes: true })
+        const files = readdirSync(mediaFolder, { recursive: true, withFileTypes: true })
           .filter((entry) => entry.isFile() && !entry.name.startsWith("."))
           .map((entry) => join(entry.parentPath, entry.name))
-          .filter((path) => !known.has(realpathSync(path)) && !unreadable.has(path))
-          .filter((path) => Date.now() - statSync(path).ctimeMs > settledAfter);
-        yield* Effect.forEach(found, (path) =>
+          .filter((path) => !known.has(realpathSync(path)))
+          .map((path) => ({ path, changedAt: statSync(path).ctimeMs }));
+        const ready = filesToRead(files, failedVersions, Date.now());
+        yield* Effect.forEach(ready, ({ path, changedAt }) =>
           add([path]).pipe(
             Effect.catch(() =>
               Effect.sync(() => {
-                unreadable.add(path);
+                failedVersions.set(path, changedAt);
               })
             )
           )
