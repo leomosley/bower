@@ -300,7 +300,7 @@ export class Sessions extends Context.Service<
             permissionMode: permissionModes[project.permission],
             allowDangerouslySkipPermissions: project.permission === "full",
             canUseTool: permissionAsker(project, startedAt),
-            model: modelIdFor(model),
+            model: modelIdFor(model, claude.agent().models),
             ...(sessionId ? { resume: sessionId } : {}),
           },
         });
