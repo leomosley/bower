@@ -23,15 +23,8 @@
   --color-stage: var(--stage);
   --color-on-art: var(--on-art);
   --color-art-hover: var(--art-hover);
-  --color-art-mid: var(--art-mid);
-  --color-art-bright: var(--art-bright);
-  --color-art-spark: var(--art-spark);
-  --color-art-violet: var(--art-violet);
-  --background-image-art:
-    radial-gradient(70% 90% at 90% 0%, var(--art-glow), transparent),
-    radial-gradient(60% 90% at 45% 0%, var(--art-sheen), transparent),
-    radial-gradient(60% 100% at 0% 0%, var(--art-low), transparent),
-    linear-gradient(var(--art-deep), var(--art-deep));
+  --color-art-base: var(--art-base);
+  --background-image-art: url("./sidebar/bower.webp");
   --color-hover: var(--hover);
   --color-selected: var(--selected);
   --color-ready: var(--ready);
@@ -93,14 +86,7 @@
   --stage: #000000;
   --on-art: #ffffff;
   --art-hover: rgb(255 255 255 / 0.16);
-  --art-deep: light-dark(#075985, #04142b);
-  --art-low: light-dark(#075985, #08264d);
-  --art-sheen: light-dark(#1e40af, #143a8c);
-  --art-glow: light-dark(#0284c7, #0f68a6);
-  --art-mid: light-dark(#3b82f6, #2563eb);
-  --art-bright: #38bdf8;
-  --art-spark: #bae6fd;
-  --art-violet: #a5b4fc;
+  --art-base: light-dark(#1d4ed8, #000000);
   --hover: color-mix(in srgb, var(--accent) 8%, transparent);
   --selected: color-mix(in srgb, var(--accent) 15%, transparent);
   --ready: light-dark(#047857, #34d399);
