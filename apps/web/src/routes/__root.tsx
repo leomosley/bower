@@ -9,8 +9,8 @@ import {
 import { type ReactNode, useEffect } from "react";
 import { shell, startShell } from "~/app/shell.ts";
 import { useStore } from "~/app/store.ts";
-import { Sidebar } from "~/sidebar/Sidebar.tsx";
-import { Notices } from "~/ui/Notices.tsx";
+import { Sidebar } from "~/sidebar/sidebar.tsx";
+import { Notices } from "~/ui/notices.tsx";
 import appCss from "~/styles.css?url";
 
 export const Route = createRootRoute({

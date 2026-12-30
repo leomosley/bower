@@ -18,7 +18,7 @@ import { pickPaths } from "../dialogs.ts";
 import { Media } from "../media/media.ts";
 import { projects } from "../schema.ts";
 import { nextProjectName, sameName } from "./names.ts";
-import { RuntimeFiles } from "./runtimeFiles.ts";
+import { RuntimeFiles } from "./runtime-files.ts";
 
 export type Project = typeof projects.$inferSelect;
 type Worker = "agent" | "export";

@@ -27,7 +27,7 @@ import { BowerConfig } from "../config.ts";
 import { Media } from "../media/media.ts";
 import { analyseSong, type SongAnalysis } from "./music.ts";
 import { type Project, Projects } from "./projects.ts";
-import { RuntimeFiles } from "./runtimeFiles.ts";
+import { RuntimeFiles } from "./runtime-files.ts";
 
 interface OpenProject {
   readonly lock: Semaphore.Semaphore;

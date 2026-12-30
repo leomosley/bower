@@ -8,7 +8,7 @@ import { BowerConfig } from "../config.ts";
 import { Media } from "../media/media.ts";
 import { Previews } from "../media/previews.ts";
 import { Projects } from "../projects/projects.ts";
-import { RuntimeFiles } from "../projects/runtimeFiles.ts";
+import { RuntimeFiles } from "../projects/runtime-files.ts";
 import { onlyFrom } from "./access.ts";
 import { notFound, sendFile } from "./files.ts";
 

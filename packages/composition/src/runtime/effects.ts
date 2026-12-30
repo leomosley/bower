@@ -1,6 +1,6 @@
 import type { Setting } from "@b0wer/contracts";
 import type { RuntimeEffect } from "./shaders.ts";
-import { textCharacters } from "./textCharacters.ts";
+import { textCharacters } from "./text-characters.ts";
 
 const number = (
   label: string,

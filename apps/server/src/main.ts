@@ -14,7 +14,7 @@ import { Previews } from "./media/previews.ts";
 import { Editor } from "./projects/editor.ts";
 import { Exports } from "./projects/exports.ts";
 import { Projects } from "./projects/projects.ts";
-import { RuntimeFiles } from "./projects/runtimeFiles.ts";
+import { RuntimeFiles } from "./projects/runtime-files.ts";
 import { Settings } from "./settings.ts";
 import { ShellState } from "./shell.ts";
 

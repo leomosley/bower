@@ -1,7 +1,7 @@
 import { TabName } from "@b0wer/contracts";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { Schema } from "effect";
-import { ProjectPage } from "~/project/ProjectPage.tsx";
+import { ProjectPage } from "~/project/project-page.tsx";
 
 const isTabName = Schema.is(TabName);
 

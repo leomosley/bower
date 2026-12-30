@@ -19,7 +19,7 @@ import { BowerConfig } from "../config.ts";
 import { Database } from "../database.ts";
 import { pickPaths } from "../dialogs.ts";
 import { media, projectMedia, projects } from "../schema.ts";
-import { findDroppedFiles } from "./findFiles.ts";
+import { findDroppedFiles } from "./find-files.ts";
 import { probeMedia } from "./probe.ts";
 
 export type StoredMedia = typeof media.$inferSelect;
