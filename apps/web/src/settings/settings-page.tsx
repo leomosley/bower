@@ -29,11 +29,11 @@ export function SettingsPage({ section }: { section: SettingsSection }) {
       <Modal
         open
         onClose={close}
-        className="h-[calc(100%-2rem)] max-h-none w-[calc(100%-2rem)] max-w-none"
+        className="h-[min(26rem,calc(100%-2rem))] w-[min(42rem,calc(100%-2rem))]"
       >
         <nav
           aria-label="Settings sections"
-          className="flex w-64 shrink-0 flex-col gap-px border-r border-line p-2"
+          className="flex w-44 shrink-0 flex-col gap-px border-r border-line p-2"
         >
           {sectionIds.map((id) => {
             const { title: name, icon: Icon } = sections[id];
