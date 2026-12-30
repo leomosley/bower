@@ -1,12 +1,13 @@
 import type { ProjectSummary } from "@b0wer/contracts";
 import { Link, useParams } from "@tanstack/react-router";
-import { ChevronDown, PanelLeft, PanelLeftClose, Search, Settings, SquarePen } from "lucide-react";
+import { ChevronDown, PanelLeft, PanelLeftClose, Settings, SquarePen } from "lucide-react";
 import { type ComponentType, useState } from "react";
 import { useShell } from "../app/shell.ts";
 import { useCreateProject } from "../app/use-create-project.ts";
 import { buttonClasses } from "../ui/button.tsx";
 import { joinClasses } from "../ui/classes.ts";
 import { IconButton } from "../ui/icon-button.tsx";
+import { SearchField } from "../ui/search-field.tsx";
 import { FinishedRow, ProjectCard } from "./project-row.tsx";
 import { projectsOn } from "./shelves.ts";
 
@@ -92,17 +93,7 @@ export function Sidebar({ isOpen, onToggle }: { isOpen: boolean; onToggle: () =>
       <Brand isOpen={isOpen} onToggle={onToggle} />
       <div hidden={!isOpen} className="flex min-h-0 flex-1 flex-col">
         <header className="relative flex items-center gap-1 p-sidebar">
-          <label className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md px-sidebar text-quiet transition-colors focus-within:bg-hover hover:bg-hover">
-            <Search size={16} strokeWidth={1.75} aria-hidden="true" />
-            <input
-              type="search"
-              placeholder="Search"
-              aria-label="Search projects"
-              value={search}
-              onChange={({ target }) => setSearch(target.value)}
-              className="w-full min-w-0 font-medium text-ink outline-none"
-            />
-          </label>
+          <SearchField label="Search projects" value={search} onChange={setSearch} />
           <IconButton icon={SquarePen} label="New project" onClick={createProject} />
         </header>
         <div className="flex min-h-0 flex-1 flex-col gap-px overflow-auto px-sidebar">
