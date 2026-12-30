@@ -34,6 +34,12 @@
         --ready: #34d399;
         --input: #c4b5fd;
         --failed: #f87171;
+        --radius-xs: 2px;
+        --radius-sm: 3px;
+        --radius-md: 4px;
+        --radius-lg: 6px;
+        --radius-xl: 8px;
+        --radius-2xl: 10px;
         --ease: 150ms cubic-bezier(0.455, 0.03, 0.515, 0.955);
       }
       * {
@@ -61,7 +67,7 @@
         gap: 8px;
         padding: 0 11px;
         border: 1px solid var(--line);
-        border-radius: 8px;
+        border-radius: var(--radius-lg);
         background: var(--raised);
         cursor: pointer;
         transition:
@@ -104,7 +110,7 @@
         height: 28px;
         flex-shrink: 0;
         padding: 0;
-        border-radius: 8px;
+        border-radius: var(--radius-lg);
       }
       button.link {
         display: inline;
@@ -168,7 +174,7 @@
         margin: 0.75rem;
         padding: 1rem;
         border: 1px dashed var(--edge);
-        border-radius: 8px;
+        border-radius: var(--radius-lg);
         color: var(--quiet);
         text-align: center;
       }
@@ -186,7 +192,7 @@
         display: flex;
         overflow: hidden;
         border: 1px solid var(--edge);
-        border-radius: 10px;
+        border-radius: var(--radius-lg);
         background: var(--background);
       }
       #app {
@@ -242,7 +248,7 @@
         gap: 16px;
         padding: 2.5rem 2rem 2rem;
         border: 1px solid var(--line);
-        border-radius: 16px;
+        border-radius: var(--radius-2xl);
         background: var(--dialog);
       }
       .onboarding > .icon {
@@ -256,7 +262,7 @@
         gap: 1rem;
         padding: 1.5rem 2rem;
         border: 0;
-        border-radius: 12px;
+        border-radius: var(--radius-xl);
         background: none;
         height: auto;
         white-space: normal;
@@ -303,7 +309,7 @@
         min-width: 0;
         height: 32px;
         padding: 0 8px;
-        border-radius: 6px;
+        border-radius: var(--radius-md);
         color: var(--quiet);
         font-weight: 500;
       }
@@ -354,7 +360,7 @@
       .row {
         position: relative;
         flex-shrink: 0;
-        border-radius: 6px;
+        border-radius: var(--radius-md);
       }
       .row:hover {
         background: var(--hover);
@@ -496,7 +502,7 @@
         min-width: 0;
         padding: 4px 6px;
         border: 1px solid transparent;
-        border-radius: 4px;
+        border-radius: var(--radius-sm);
         background: none;
         font-weight: 500;
         margin-left: -7px;
@@ -546,7 +552,7 @@
         user-select: none;
         height: 24px;
         padding: 0 8px;
-        border-radius: 6px;
+        border-radius: var(--radius-md);
         font-size: 12px;
         font-weight: 400;
       }
@@ -580,7 +586,7 @@
         z-index: 3;
         padding: 4px 8px;
         border: 1px solid var(--edge);
-        border-radius: 6px;
+        border-radius: var(--radius-md);
         background: var(--floating);
         pointer-events: none;
         font-size: 12px;
@@ -616,7 +622,7 @@
         align-self: flex-end;
         max-width: 80%;
         padding: 12px;
-        border-radius: 16px;
+        border-radius: var(--radius-2xl);
         background: var(--floating);
         white-space: pre-wrap;
       }
@@ -635,7 +641,7 @@
       .composer {
         position: relative;
         border: 1px solid var(--line);
-        border-radius: 16px;
+        border-radius: var(--radius-2xl);
         background: var(--raised);
       }
       .composer:focus-within {
@@ -717,7 +723,7 @@
         width: 18rem;
         padding: 4px;
         border: 1px solid var(--line);
-        border-radius: 8px;
+        border-radius: var(--radius-lg);
         background: var(--floating);
         color: var(--ink);
       }
@@ -730,7 +736,7 @@
         height: auto;
         min-height: 28px;
         padding: 4px 8px;
-        border-radius: 4px;
+        border-radius: var(--radius-sm);
         font-weight: 400;
         white-space: normal;
       }
@@ -757,7 +763,7 @@
       }
       .attachments .picture {
         height: 64px;
-        border-radius: 8px;
+        border-radius: var(--radius-lg);
       }
       .attachment-names {
         display: flex;
@@ -774,7 +780,7 @@
       .stop-mark {
         width: 10px;
         height: 10px;
-        border-radius: 2px;
+        border-radius: var(--radius-xs);
         background: currentColor;
       }
       .commands {
@@ -785,7 +791,7 @@
         display: grid;
         padding: 4px;
         border: 1px solid var(--line);
-        border-radius: 16px;
+        border-radius: var(--radius-2xl);
         background: var(--raised);
       }
       .commands button {
@@ -886,7 +892,7 @@
         height: 72px;
         place-items: center;
         overflow: hidden;
-        border-radius: 6px;
+        border-radius: var(--radius-md);
         background: var(--floating);
         color: var(--quiet);
       }
@@ -918,7 +924,7 @@
         display: flex;
         overflow: hidden;
         border: 1px solid var(--edge);
-        border-radius: 16px;
+        border-radius: var(--radius-2xl);
         background: var(--dialog);
       }
       .modal header {
@@ -947,7 +953,7 @@
         justify-content: flex-start;
         border-color: transparent;
         background: none;
-        border-radius: 6px;
+        border-radius: var(--radius-md);
         padding: 0 8px;
       }
       .settings > nav button:hover,
@@ -1022,7 +1028,7 @@
         display: block;
         margin-top: 0.5rem;
         padding: 0.5rem 0.75rem;
-        border-radius: 6px;
+        border-radius: var(--radius-md);
         background: #000;
       }
       .switch {
@@ -1075,7 +1081,7 @@
         width: min(100%, 720px);
         height: auto;
         aspect-ratio: 16 / 9;
-        border-radius: 8px;
+        border-radius: var(--radius-lg);
       }
       .preview img,
       .preview video {
@@ -1095,7 +1101,7 @@
         height: 64px;
         margin-bottom: 0.5rem;
         border: 1px solid var(--edge);
-        border-radius: 8px;
+        border-radius: var(--radius-lg);
       }
       .specimens {
         display: grid;
