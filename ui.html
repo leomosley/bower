@@ -33,10 +33,14 @@
         --on-accent: #06151d;
         --on-art: #ffffff;
         --art-hover: rgb(255 255 255 / 0.16);
-        --art-deep: #03101f;
-        --art-low: #0b3f7a;
-        --art-mid: #1d4fc0;
-        --art-bright: #1fa2e8;
+        --art-deep: #04142b;
+        --art-low: #08264d;
+        --art-sheen: #143a8c;
+        --art-glow: #0f68a6;
+        --art-mid: #2563eb;
+        --art-bright: #38bdf8;
+        --art-spark: #bae6fd;
+        --art-violet: #a5b4fc;
         --ready: #34d399;
         --input: #c4b5fd;
         --failed: #f87171;
@@ -331,11 +335,17 @@
         inset: 0 0 auto;
         height: 80px;
         background:
-          radial-gradient(70% 90% at 90% 0%, var(--art-bright), transparent),
-          radial-gradient(60% 90% at 45% 0%, var(--art-mid), transparent),
+          radial-gradient(70% 90% at 90% 0%, var(--art-glow), transparent),
+          radial-gradient(60% 90% at 45% 0%, var(--art-sheen), transparent),
           radial-gradient(60% 100% at 0% 0%, var(--art-low), transparent),
           linear-gradient(var(--art-deep), var(--art-deep));
-        mask-image: linear-gradient(#000 35%, transparent 95%);
+        mask-image: linear-gradient(#000 40%, transparent 95%);
+      }
+      .brand svg {
+        display: block;
+        width: 256px;
+        height: 80px;
+        mask-image: linear-gradient(to left, #000 40%, transparent 80%);
       }
       button.sidebar-toggle {
         position: absolute;
@@ -2272,6 +2282,51 @@
           </div>`;
       };
 
+      const twigsPerLayer = 80;
+      const arch = { x: 172, y: 92, stretch: 0.8 };
+
+      const layers = [
+        { color: "--art-mid", opacity: 0.9 },
+        { color: "--art-bright", opacity: 0.45 },
+        { color: "--art-violet", opacity: 0.55 },
+        { color: "--art-bright", opacity: 0.9 },
+        { color: "--art-spark", opacity: 0.4 },
+        { color: "--art-spark", opacity: 0.75 },
+      ];
+
+      const scatter = (seed) => {
+        const value = Math.sin(seed * 127.1 + 11.7) * 43758.5453;
+        return value - Math.floor(value);
+      };
+
+      const twigPath = (seed) => {
+        const x = scatter(seed) * 270 - 7;
+        const y = scatter(seed + 0.31) * 80;
+        const drift = (scatter(seed + 0.47) - 0.5) * 0.35;
+        const angle = Math.atan2((y - arch.y) / arch.stretch, x - arch.x) + Math.PI / 2 + drift;
+        const reach = 2.5 + scatter(seed + 0.73) * 5;
+        const across = Math.cos(angle) * reach;
+        const down = Math.sin(angle) * reach;
+        return `M${(x - across).toFixed(1)} ${(y - down).toFixed(1)}l${(across * 2).toFixed(1)} ${(down * 2).toFixed(1)}`;
+      };
+
+      const twigLayers = layers.map((layer, index) => ({
+        ...layer,
+        path: Array.from({ length: twigsPerLayer }, (_, twig) =>
+          twigPath(index * twigsPerLayer + twig)
+        ).join(""),
+      }));
+
+      const bowerArtView = `
+  <svg viewBox="0 0 256 80" stroke-width="1.1" stroke-linecap="round">
+    ${twigLayers
+      .map(
+        ({ color, opacity, path }) =>
+          `<path d="${path}" stroke="var(${color})" stroke-opacity="${opacity}" />`
+      )
+      .join("")}
+  </svg>`;
+
       const sidebarToggleView = ({ sidebarOpen }) => {
         const label = sidebarOpen ? "Hide sidebar" : "Show sidebar";
         return `
@@ -2284,7 +2339,7 @@
       const sidebarView = (state) => `
         <aside class="sidebar" aria-label="Projects">
           <div class="brand">
-            <div class="art"></div>
+            <div class="art" aria-hidden="true">${bowerArtView}</div>
             <span>bower</span>
           </div>
           <header>
