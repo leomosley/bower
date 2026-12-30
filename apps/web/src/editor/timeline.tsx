@@ -117,7 +117,7 @@ export function Timeline({
         onPointerDown={scrub}
         className="relative h-full touch-none"
       >
-        <div className="sticky top-0 z-30 bg-background">
+        <div className="sticky top-0 z-30 bg-body">
           <Ruler width={width} zoom={zoom} />
         </div>
         <div ref={lane} className="absolute inset-x-0" style={{ top: rulerHeight }}>

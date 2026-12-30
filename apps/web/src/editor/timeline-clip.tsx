@@ -109,7 +109,7 @@ export function TimelineClip({
           width={width}
         />
       ) : null}
-      <span className="sticky left-0 inline-flex h-5 max-w-full items-center gap-1 rounded-br-md bg-background/80 px-1.5 text-xs">
+      <span className="sticky left-0 inline-flex h-5 max-w-full items-center gap-1 rounded-br-md bg-body/80 px-1.5 text-xs">
         <Icon size={12} aria-hidden="true" className="shrink-0" />
         <span className={joinClasses("truncate", isMissing && "text-failed")}>
           {isMissing ? "File missing" : text || name || kind}

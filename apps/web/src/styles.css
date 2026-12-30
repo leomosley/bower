@@ -5,6 +5,7 @@
 @theme inline {
   --font-sans: "Host Grotesk Variable", system-ui, sans-serif;
   --color-background: var(--background);
+  --color-body: var(--body);
   --color-raised: var(--raised);
   --color-floating: var(--floating);
   --color-dialog: var(--dialog);
@@ -25,7 +26,6 @@
   --color-art-hover: var(--art-hover);
   --color-art-base: var(--art-base);
   --background-image-art: url("./sidebar/bower.png");
-  --color-tab-strip: var(--tab-strip);
   --color-hover: var(--hover);
   --color-selected: var(--selected);
   --color-ready: var(--ready);
@@ -69,10 +69,11 @@
 
 :root {
   color-scheme: light dark;
-  --background: light-dark(#ffffff, #000000);
-  --raised: light-dark(#fdfdfd, #050505);
-  --floating: light-dark(#f6f6f6, #0b0b0b);
-  --dialog: var(--floating);
+  --background: light-dark(#eef5f9, #000000);
+  --body: light-dark(#ffffff, #111111);
+  --raised: light-dark(#fdfdfd, #181818);
+  --floating: light-dark(#f6f6f6, #181818);
+  --dialog: light-dark(#f6f6f6, #0b0b0b);
   --dialog-limit: calc(100% - 2rem);
   --backdrop: rgb(0 0 0 / 0.65);
   --backdrop-preview: rgb(0 0 0 / 0.9);
@@ -90,10 +91,6 @@
   --on-art: #ffffff;
   --art-hover: rgb(255 255 255 / 0.16);
   --art-base: light-dark(#1d4ed8, #000000);
-  --tab-strip: light-dark(
-    color-mix(in srgb, var(--accent) 16%, #ffffff),
-    color-mix(in srgb, var(--accent) 22%, #000000)
-  );
   --hover: color-mix(in srgb, var(--accent) 8%, transparent);
   --selected: color-mix(in srgb, var(--accent) 15%, transparent);
   --ready: light-dark(#047857, #34d399);
@@ -113,7 +110,7 @@
   --tab-curve: 0.625rem;
   position: relative;
   border-radius: var(--tab-curve) var(--tab-curve) 0 0;
-  background: var(--background);
+  background: var(--body);
 
   &::before,
   &::after {
@@ -125,7 +122,7 @@
     background: radial-gradient(
       circle at var(--tab-curve-from) 0,
       transparent calc(var(--tab-curve) - 0.5px),
-      var(--background) var(--tab-curve)
+      var(--body) var(--tab-curve)
     );
   }
 

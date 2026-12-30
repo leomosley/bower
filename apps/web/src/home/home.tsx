@@ -12,13 +12,13 @@ export function Home() {
   const createProject = useCreateProject();
   if (needsAgent) {
     return (
-      <main className="flex min-w-0 flex-1">
+      <main className="flex min-w-0 flex-1 bg-body">
         <ConnectAgent />
       </main>
     );
   }
   return (
-    <main className="grid min-w-0 flex-1 place-items-center p-6">
+    <main className="grid min-w-0 flex-1 place-items-center bg-body p-6">
       <p>
         Select a project or <LinkButton onClick={createProject}>create a new one</LinkButton>
       </p>

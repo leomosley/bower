@@ -23,7 +23,7 @@ function TabStrip({
   onPull: (event: PointerEvent<HTMLElement>, tab: TabName) => void;
 }) {
   return (
-    <div role="tablist" className="flex h-tab-strip shrink-0 bg-tab-strip px-5 pt-2">
+    <div role="tablist" className="flex h-tab-strip shrink-0 bg-background px-5 pt-2">
       {shown.map((tab) => (
         <button
           key={tab}
@@ -34,7 +34,7 @@ function TabStrip({
           onPointerDown={(event) => onPull(event, tab)}
           className="group/tab min-w-32 touch-none px-1.5 text-xs font-medium text-quiet select-none hover:text-ink aria-selected:tab-open aria-selected:text-ink"
         >
-          <span className="flex h-6 items-center rounded-md px-3 transition-colors group-hover/tab:bg-selected group-aria-selected/tab:bg-transparent">
+          <span className="flex h-6 items-center rounded-md px-3 transition-colors group-hover/tab:bg-body group-aria-selected/tab:bg-transparent">
             {tabNames[tab]}
           </span>
         </button>
@@ -122,7 +122,7 @@ export function Panes({
               order: isFirst ? 0 : 2,
               flex: isFirst ? `0 0 ${ratio}%` : "1 1 0",
             }}
-            className={joinClasses("min-w-0 flex-col", isShown && "flex")}
+            className={joinClasses("min-w-0 flex-col bg-body", isShown && "flex")}
           >
             <TabStrip
               shown={split ? [tab] : tabs}
