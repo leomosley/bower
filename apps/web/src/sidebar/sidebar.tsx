@@ -7,6 +7,7 @@ import { useCreateProject } from "../app/use-create-project.ts";
 import { buttonClasses } from "../ui/button.tsx";
 import { joinClasses } from "../ui/classes.ts";
 import { IconButton } from "../ui/icon-button.tsx";
+import { BowerArt } from "./bower-art.tsx";
 import { FinishedRow, ProjectCard } from "./project-row.tsx";
 import { projectsOn } from "./shelves.ts";
 
@@ -32,7 +33,7 @@ function Shelf({
         type="button"
         aria-expanded={isOpen}
         onClick={() => setOpen((open) => !open)}
-        className="flex h-8 w-full shrink-0 items-center gap-2 rounded-md px-2.5 text-xs font-medium text-quiet transition-colors hover:bg-hover"
+        className="flex h-8 w-full shrink-0 items-center gap-2 rounded-md px-row text-xs font-medium text-quiet transition-colors hover:bg-hover"
       >
         <span className="flex-1 text-left">{title}</span>
         <span className="tabular-nums">{projects.length}</span>
@@ -49,6 +50,21 @@ function Shelf({
   );
 }
 
+function Brand() {
+  return (
+    <div className="relative flex h-topbar shrink-0 items-center pl-topbar">
+      <BowerArt />
+      <Link
+        to="/"
+        aria-label="bower home"
+        className="relative font-semibold tracking-tight text-on-art"
+      >
+        bower
+      </Link>
+    </div>
+  );
+}
+
 export function Sidebar() {
   const projects = useShell((shell) => shell.projects);
   const { projectId: selectedId } = useParams({ strict: false });
@@ -59,10 +75,11 @@ export function Sidebar() {
   return (
     <aside
       aria-label="Projects"
-      className="flex min-h-0 w-64 shrink-0 flex-col gap-2 border-r border-line p-2"
+      className="flex min-h-0 w-64 shrink-0 flex-col border-r border-line"
     >
-      <header className="flex items-center gap-1">
-        <label className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md px-2 text-quiet transition-colors focus-within:bg-hover hover:bg-hover">
+      <Brand />
+      <header className="relative flex items-center gap-1 p-sidebar">
+        <label className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md px-sidebar text-quiet transition-colors focus-within:bg-hover hover:bg-hover">
           <Search size={16} strokeWidth={1.75} aria-hidden="true" />
           <input
             type="search"
@@ -75,7 +92,7 @@ export function Sidebar() {
         </label>
         <IconButton icon={SquarePen} label="New project" onClick={createProject} />
       </header>
-      <div className="flex min-h-0 flex-1 flex-col gap-px overflow-auto">
+      <div className="flex min-h-0 flex-1 flex-col gap-px overflow-auto px-sidebar">
         {projectsOn(found, "input").map((project) => (
           <ProjectCard key={project.id} project={project} isSelected={project.id === selectedId} />
         ))}
@@ -94,7 +111,7 @@ export function Sidebar() {
           />
         </div>
       </div>
-      <footer>
+      <footer className="px-row py-sidebar">
         <Link
           to="/settings/agents"
           aria-label="Settings"

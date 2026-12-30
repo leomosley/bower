@@ -53,7 +53,7 @@ function ProjectView({ project, tab }: { project: ProjectSummary; tab: TabName }
   useMarkSeen(project);
   return (
     <main className="flex min-w-0 flex-1 flex-col">
-      <header className="flex h-13 shrink-0 items-center gap-3 border-b border-line px-5">
+      <header className="flex h-topbar shrink-0 items-center gap-3 border-b border-line px-5">
         <ProjectTitle project={project} />
         <span className="flex-1" />
         <IconButton

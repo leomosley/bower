@@ -54,7 +54,7 @@ export function ProjectCard({
       <Link
         to="/projects/$projectId/$tab"
         params={{ projectId: id, tab: layout.activeTab }}
-        className="grid h-13.5 content-center gap-0.5 rounded-md px-2.5"
+        className="grid h-13.5 content-center gap-0.5 rounded-md px-row"
       >
         <span className="flex min-w-0 items-center gap-1.5">
           <span
@@ -101,7 +101,7 @@ export function FinishedRow({
       <Link
         to="/projects/$projectId/$tab"
         params={{ projectId: id, tab: layout.activeTab }}
-        className="flex h-9 items-center gap-1.5 rounded-md px-2.5"
+        className="flex h-9 items-center gap-1.5 rounded-md px-row"
       >
         <span
           className={joinClasses(
