@@ -17,6 +17,8 @@
         --sidebar: #000000;
         --raised: #050505;
         --floating: #0b0b0b;
+        --dialog: var(--floating);
+        --backdrop: rgb(0 0 0 / 0.65);
         --ink: #fafafa;
         --quiet: #a0a0a0;
         --dim: #979797;
@@ -238,7 +240,7 @@
         padding: 2.5rem 2rem 2rem;
         border: 1px solid var(--line);
         border-radius: 16px;
-        background: var(--sidebar);
+        background: var(--dialog);
       }
       .onboarding > .icon {
         position: absolute;
@@ -908,14 +910,14 @@
         display: grid;
         place-items: center;
         padding: 16px;
-        background: rgb(0 0 0 / 0.65);
+        background: var(--backdrop);
       }
       .modal {
         display: flex;
         overflow: hidden;
         border: 1px solid var(--edge);
         border-radius: 16px;
-        background: var(--sidebar);
+        background: var(--dialog);
       }
       .modal header {
         display: flex;
@@ -930,7 +932,6 @@
       .settings {
         width: min(872px, 100%);
         height: min(544px, 100%);
-        background: var(--floating);
       }
       .settings > nav {
         display: flex;
@@ -2732,9 +2733,9 @@
 
       const palette = [
         { name: "Body", property: "--background", use: "Chat and editing" },
-        { name: "Sidebar", property: "--sidebar", use: "Sidebars and media modals" },
+        { name: "Sidebar", property: "--sidebar", use: "Sidebars" },
         { name: "Raised", property: "--raised", use: "Message box and buttons" },
-        { name: "Floating", property: "--floating", use: "Menus, settings and your messages" },
+        { name: "Floating", property: "--floating", use: "Menus, modals and your messages" },
         { name: "Text", property: "--ink", use: "Names and messages" },
         { name: "Quiet text", property: "--quiet", use: "Details and labels" },
         {

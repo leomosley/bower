@@ -3,7 +3,7 @@ import { joinClasses } from "./classes.ts";
 
 const variants = {
   primary:
-    "border-transparent bg-accent text-on-accent enabled:hover:bg-[color-mix(in_srgb,var(--accent),white_20%)] disabled:bg-floating disabled:text-quiet",
+    "border-transparent bg-accent text-on-accent enabled:hover:bg-[color-mix(in_srgb,var(--accent),white_20%)] disabled:border-line disabled:bg-raised disabled:text-quiet",
   outline: "border-line bg-raised enabled:hover:bg-hover disabled:text-dim",
   plain: "border-transparent enabled:hover:bg-hover aria-expanded:bg-selected disabled:text-dim",
 } as const;

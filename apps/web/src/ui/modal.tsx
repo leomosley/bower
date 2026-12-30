@@ -8,12 +8,7 @@ import {
 import { X } from "lucide-react";
 import type { ReactNode } from "react";
 import { buttonClasses } from "./button.tsx";
-import { joinClasses } from "./classes.ts";
-
-const surfaces = {
-  background: "bg-background",
-  floating: "bg-floating",
-} as const;
+import { dialogBackdropClasses, dialogClasses, joinClasses } from "./classes.ts";
 
 export function ModalHeader({ title }: { title: string }) {
   return (
@@ -29,26 +24,18 @@ export function ModalHeader({ title }: { title: string }) {
 export function Modal({
   open,
   onClose,
-  surface = "background",
   className,
   children,
 }: {
   open: boolean;
   onClose: () => void;
-  surface?: keyof typeof surfaces;
   className?: string;
   children: ReactNode;
 }) {
   return (
     <Dialog open={open} onOpenChange={(next) => (next ? undefined : onClose())}>
-      <DialogBackdrop className="fixed inset-0 bg-black/65" />
-      <DialogContent
-        className={joinClasses(
-          "fixed inset-0 m-auto flex overflow-hidden rounded-2xl border border-edge p-0 text-ink outline-none backdrop:bg-transparent",
-          surfaces[surface],
-          className
-        )}
-      >
+      <DialogBackdrop className={dialogBackdropClasses} />
+      <DialogContent className={joinClasses(dialogClasses, "flex overflow-hidden p-0", className)}>
         {children}
       </DialogContent>
     </Dialog>

@@ -7,6 +7,8 @@
   --color-background: var(--background);
   --color-raised: var(--raised);
   --color-floating: var(--floating);
+  --color-dialog: var(--dialog);
+  --color-backdrop: var(--backdrop);
   --color-ink: var(--ink);
   --color-quiet: var(--quiet);
   --color-dim: var(--dim);
@@ -29,6 +31,8 @@
   --background: light-dark(#ffffff, #000000);
   --raised: light-dark(#fdfdfd, #050505);
   --floating: light-dark(#f6f6f6, #0b0b0b);
+  --dialog: var(--floating);
+  --backdrop: rgb(0 0 0 / 0.65);
   --ink: light-dark(#0a0a0a, #fafafa);
   --quiet: light-dark(#5c5c5c, #a0a0a0);
   --dim: light-dark(#666666, #979797);

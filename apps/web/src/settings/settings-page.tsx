@@ -29,7 +29,6 @@ export function SettingsPage({ section }: { section: SettingsSection }) {
       <Modal
         open
         onClose={close}
-        surface="floating"
         className="h-[min(34rem,calc(100%-2rem))] w-[min(54.5rem,calc(100%-2rem))]"
       >
         <nav
