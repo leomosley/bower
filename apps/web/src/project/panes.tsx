@@ -23,7 +23,7 @@ function TabStrip({
   onPull: (event: PointerEvent<HTMLElement>, tab: TabName) => void;
 }) {
   return (
-    <div role="tablist" className="flex shrink-0 gap-1 border-b border-line px-5 py-2">
+    <div role="tablist" className="flex h-tab-strip shrink-0 bg-tab-strip px-5 pt-2">
       {shown.map((tab) => (
         <button
           key={tab}
@@ -32,9 +32,11 @@ function TabStrip({
           aria-selected={tab === active}
           onClick={() => onSelect(tab)}
           onPointerDown={(event) => onPull(event, tab)}
-          className="h-6 touch-none rounded-md px-2 text-xs text-quiet transition-colors select-none hover:bg-hover aria-selected:bg-selected aria-selected:text-ink"
+          className="group/tab min-w-32 touch-none px-1.5 text-xs font-medium text-quiet select-none hover:text-ink aria-selected:tab-open aria-selected:text-ink"
         >
-          {tabNames[tab]}
+          <span className="flex h-6 items-center rounded-md px-3 transition-colors group-hover/tab:bg-selected group-aria-selected/tab:bg-transparent">
+            {tabNames[tab]}
+          </span>
         </button>
       ))}
     </div>

@@ -25,6 +25,7 @@
   --color-art-hover: var(--art-hover);
   --color-art-base: var(--art-base);
   --background-image-art: url("./sidebar/bower.png");
+  --color-tab-strip: var(--tab-strip);
   --color-hover: var(--hover);
   --color-selected: var(--selected);
   --color-ready: var(--ready);
@@ -56,6 +57,7 @@
   --padding-row: 0.625rem;
   --padding-topbar: 3.125rem;
   --height-topbar: 2.5rem;
+  --height-tab-strip: 2.375rem;
   --height-dialog-header: 3.25rem;
   --radius-xs: 2px;
   --radius-sm: 3px;
@@ -88,6 +90,10 @@
   --on-art: #ffffff;
   --art-hover: rgb(255 255 255 / 0.16);
   --art-base: light-dark(#1d4ed8, #000000);
+  --tab-strip: light-dark(
+    color-mix(in srgb, var(--accent) 16%, #ffffff),
+    color-mix(in srgb, var(--accent) 22%, #000000)
+  );
   --hover: color-mix(in srgb, var(--accent) 8%, transparent);
   --selected: color-mix(in srgb, var(--accent) 15%, transparent);
   --ready: light-dark(#047857, #34d399);
@@ -101,6 +107,37 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
+}
+
+@utility tab-open {
+  --tab-curve: 0.625rem;
+  position: relative;
+  border-radius: var(--tab-curve) var(--tab-curve) 0 0;
+  background: var(--background);
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    width: var(--tab-curve);
+    height: var(--tab-curve);
+    background: radial-gradient(
+      circle at var(--tab-curve-from) 0,
+      transparent calc(var(--tab-curve) - 0.5px),
+      var(--background) var(--tab-curve)
+    );
+  }
+
+  &::before {
+    --tab-curve-from: 0;
+    right: 100%;
+  }
+
+  &::after {
+    --tab-curve-from: 100%;
+    left: 100%;
+  }
 }
 
 @layer base {
