@@ -1,4 +1,5 @@
 import type { Layout, ProjectSummary, TabName } from "@b0wer/contracts";
+import { GripVertical } from "lucide-react";
 import { type KeyboardEvent, type PointerEvent, useRef, useState } from "react";
 import { followPointer } from "../app/follow-pointer.ts";
 import { Chat } from "../chat/chat.tsx";
@@ -32,8 +33,9 @@ function TabStrip({
           aria-selected={tab === active}
           onClick={() => onSelect(tab)}
           onPointerDown={(event) => onPull(event, tab)}
-          className="touch-none px-3 text-xs font-medium text-quiet select-none hover:text-ink aria-selected:tab-open aria-selected:text-ink"
+          className="flex touch-none items-center gap-0.5 pr-3 pl-1.5 text-xs font-medium text-quiet select-none hover:text-ink aria-selected:tab-open aria-selected:text-ink"
         >
+          <GripVertical size={12} aria-hidden="true" className="text-dim" />
           {tabNames[tab]}
         </button>
       ))}
