@@ -52,16 +52,6 @@
         border-top: 1px solid var(--line);
         scroll-margin-top: 1rem;
       }
-      section > header {
-        display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-        gap: 1rem;
-      }
-      section > header a {
-        flex-shrink: 0;
-        font-size: 0.9rem;
-      }
       ul,
       ol {
         margin: 0.25rem 0 0;
@@ -77,10 +67,7 @@
   </head>
   <body>
     <h1>bower ux</h1>
-    <p>
-      How bower works for the person using it. The screens are drawn in
-      <a href="ui.html">ui.html</a>, and each one links back to its section here.
-    </p>
+    <p>How bower works for the person using it.</p>
     <p>
       This is a living document. Change it as bower changes, so it always says how bower works now.
     </p>
@@ -108,10 +95,7 @@
     </nav>
 
     <section id="onboarding">
-      <header>
-        <h2>Onboarding</h2>
-        <a href="ui.html#onboarding">See it</a>
-      </header>
+      <h2>Onboarding</h2>
       <ul>
         <li>A centred message briefly explains what bower is, with the bower logo above it.</li>
         <li>It says: "An agent first local application for creating edits."</li>
@@ -124,10 +108,7 @@
     </section>
 
     <section id="connect-agent">
-      <header>
-        <h2>Home, no agent configured</h2>
-        <a href="ui.html#connect-agent">See it</a>
-      </header>
+      <h2>Home, no agent configured</h2>
       <ul>
         <li>A message centred in the page says "Connect an agent".</li>
         <li>It shows all the different agent logos, cleanly, slightly overlapped.</li>
@@ -144,10 +125,7 @@
     </section>
 
     <section id="settings">
-      <header>
-        <h2>Settings</h2>
-        <a href="ui.html#settings">See it</a>
-      </header>
+      <h2>Settings</h2>
       <ul>
         <li>
           Settings is a modal in the middle of the screen. It stays the same size in every section.
@@ -190,10 +168,7 @@
     </section>
 
     <section id="home">
-      <header>
-        <h2>Home, no project selected</h2>
-        <a href="ui.html#home">See it</a>
-      </header>
+      <h2>Home, no project selected</h2>
       <ul>
         <li>This shows when an agent is configured and no project is selected.</li>
         <li>You always land here when you reopen bower, not in your last project.</li>
@@ -215,10 +190,7 @@
     </section>
 
     <section id="sidebar">
-      <header>
-        <h2>Left sidebar</h2>
-        <a href="ui.html#sidebar">See it</a>
-      </header>
+      <h2>Left sidebar</h2>
       <ul>
         <li>The sidebar is on the left and is global. It is the same whichever project is open.</li>
         <li>It takes the design and flow of the T3 Code sidebar: an inbox.</li>
@@ -297,10 +269,7 @@
     </section>
 
     <section id="new-project">
-      <header>
-        <h2>New project</h2>
-        <a href="ui.html#new-project">See it</a>
-      </header>
+      <h2>New project</h2>
       <ul>
         <li>Creating a project drops you straight into the editing view.</li>
         <li>The left sidebar is still there.</li>
@@ -309,10 +278,7 @@
     </section>
 
     <section id="title">
-      <header>
-        <h2>Project title</h2>
-        <a href="ui.html#title">See it</a>
-      </header>
+      <h2>Project title</h2>
       <ul>
         <li>The top header has the project name, left aligned. You can edit it there.</li>
         <li>bower generates the first name: "New Project".</li>
@@ -329,10 +295,7 @@
     </section>
 
     <section id="tabs">
-      <header>
-        <h2>Agent and editing tabs</h2>
-        <a href="ui.html#tabs">See it</a>
-      </header>
+      <h2>Agent and editing tabs</h2>
       <ul>
         <li>By default the main body is a tab view.</li>
         <li>You switch between two tabs: the agent and the editing.</li>
@@ -345,10 +308,7 @@
     </section>
 
     <section id="chat">
-      <header>
-        <h2>Agent chat</h2>
-        <a href="ui.html#chat">See it</a>
-      </header>
+      <h2>Agent chat</h2>
       <ul>
         <li>Each project has one conversation with the agent.</li>
         <li>You can clear the context, or compact it with <code>/compact</code>.</li>
@@ -394,10 +354,7 @@
     </section>
 
     <section id="split">
-      <header>
-        <h2>Split view</h2>
-        <a href="ui.html#split">See it</a>
-      </header>
+      <h2>Split view</h2>
       <ul>
         <li>You can pull a tab out to see both side by side in a split window view.</li>
         <li>You can resize the split.</li>
@@ -408,10 +365,7 @@
     </section>
 
     <section id="media">
-      <header>
-        <h2>Media sidebar</h2>
-        <a href="ui.html#media">See it</a>
-      </header>
+      <h2>Media sidebar</h2>
       <ul>
         <li>A sidebar on the right, similar to T3 Code's. It is not a tab.</li>
         <li>It collapses, and is collapsed by default.</li>
@@ -455,10 +409,7 @@
     </section>
 
     <section id="preview">
-      <header>
-        <h2>Media preview</h2>
-        <a href="ui.html#preview">See it</a>
-      </header>
+      <h2>Media preview</h2>
       <ul>
         <li>
           Clicking a file in the media sidebar pops it out over the dimmed page, filling most of the
@@ -469,10 +420,7 @@
     </section>
 
     <section id="remembered-layout">
-      <header>
-        <h2>Remembered layout</h2>
-        <a href="ui.html#remembered-layout">See it</a>
-      </header>
+      <h2>Remembered layout</h2>
       <ul>
         <li>Each project remembers the UI configuration it was using.</li>
         <li>

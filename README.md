@@ -4,7 +4,7 @@ An agent-first local application for creating edits.
 
 You bring a song and some media. You, your agent, or both of you turn them into an edit. Everything stays on your machine.
 
-[spec.md](spec.md) describes what bower does and the tools it uses. [ux.html](ux.html) and [ui.html](ui.html) describe how it works and looks.
+[spec.md](spec.md) describes what bower does and the tools it uses. [ux.html](ux.html) describes how it works for the person using it.
 
 ## Run it
 
