@@ -1,0 +1,3117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>bower ui</title>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..600&display=swap"
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        --page: #000;
+        --background: #000000;
+        --sidebar: #000000;
+        --raised: #050505;
+        --floating: #0b0b0b;
+        --ink: #fafafa;
+        --quiet: #a0a0a0;
+        --dim: #979797;
+        --line: rgb(255 255 255 / 0.11);
+        --edge: rgb(255 255 255 / 0.2);
+        --hover: color-mix(in srgb, var(--accent) 8%, transparent);
+        --selected: color-mix(in srgb, var(--accent) 15%, transparent);
+        --accent: #0ea5e9;
+        --on-accent: #06151d;
+        --ready: #34d399;
+        --input: #c4b5fd;
+        --failed: #f87171;
+        --ease: 150ms cubic-bezier(0.455, 0.03, 0.515, 0.955);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 1rem;
+        background: var(--page);
+        color: var(--ink);
+        font:
+          14px/20px "Host Grotesk",
+          system-ui,
+          sans-serif;
+      }
+      button,
+      input {
+        color: inherit;
+        font: inherit;
+      }
+      button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 0 11px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--raised);
+        cursor: pointer;
+        transition:
+          background-color var(--ease),
+          border-color var(--ease),
+          color var(--ease);
+        height: 32px;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+      button:hover {
+        background: var(--floating);
+      }
+      button:disabled {
+        color: var(--quiet);
+        cursor: default;
+      }
+      button.primary {
+        border-color: transparent;
+        background: var(--accent);
+        color: var(--on-accent);
+        font-weight: 500;
+      }
+      button.primary:hover {
+        background: color-mix(in srgb, var(--accent), white 20%);
+      }
+      button.primary:disabled {
+        background: var(--floating);
+        color: var(--quiet);
+      }
+      button.plain {
+        border-color: transparent;
+        background: none;
+      }
+      button.plain:hover {
+        background: var(--hover);
+      }
+      button.icon {
+        width: 28px;
+        height: 28px;
+        flex-shrink: 0;
+        padding: 0;
+        border-radius: 8px;
+      }
+      button.link {
+        display: inline;
+        padding: 0;
+        border: 0;
+        background: none;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        height: auto;
+        font-weight: 400;
+      }
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: -1px;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 3px;
+      }
+      p,
+      h1,
+      h2,
+      h3 {
+        margin: 0;
+      }
+      h1,
+      h2,
+      h3 {
+        font-size: 1rem;
+        font-weight: 500;
+      }
+      svg {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+      }
+      .quiet {
+        color: var(--quiet);
+      }
+      .spacer {
+        flex: 1;
+      }
+      .truncate {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .center {
+        display: grid;
+        flex: 1;
+        place-items: center;
+        place-content: center;
+        gap: 0.9rem;
+        padding: 1.5rem;
+        text-align: center;
+      }
+      .placeholder {
+        display: grid;
+        flex: 1;
+        place-items: center;
+        margin: 0.75rem;
+        padding: 1rem;
+        border: 1px dashed var(--edge);
+        border-radius: 8px;
+        color: var(--quiet);
+        text-align: center;
+      }
+
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.4rem 1rem;
+        min-height: 32px;
+        margin-bottom: 0.75rem;
+      }
+      .app {
+        position: relative;
+        display: flex;
+        overflow: hidden;
+        border: 1px solid var(--edge);
+        border-radius: 10px;
+        background: var(--background);
+      }
+      #app {
+        height: calc(100vh - 5rem);
+        min-height: 520px;
+      }
+      .screen {
+        margin-top: 4rem;
+        scroll-margin-top: 1rem;
+      }
+      .screen > header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.25rem 1rem;
+        margin-bottom: 0.75rem;
+      }
+      .screen > header h2 {
+        font-size: 1.25rem;
+        line-height: 1.75rem;
+      }
+      .screen > header p {
+        flex-basis: 100%;
+        color: var(--quiet);
+      }
+      .screen h3 {
+        margin: 1.25rem 0 0.5rem;
+        font-size: 0.875rem;
+      }
+      .examples {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(256px, 1fr));
+        gap: 1rem 1.5rem;
+      }
+      .examples > div {
+        max-width: 300px;
+      }
+      .examples .row {
+        margin-bottom: 0.4rem;
+        border: 1px solid var(--line);
+      }
+
+      .logo {
+        font-size: 72px;
+        font-weight: 600;
+        line-height: 1;
+      }
+      .onboarding {
+        position: relative;
+        display: grid;
+        width: min(24rem, 100%);
+        justify-items: center;
+        gap: 16px;
+        padding: 2.5rem 2rem 2rem;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: var(--sidebar);
+      }
+      .onboarding > .icon {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+      }
+      .connect {
+        display: grid;
+        justify-items: center;
+        gap: 1rem;
+        padding: 1.5rem 2rem;
+        border: 0;
+        border-radius: 12px;
+        background: none;
+        height: auto;
+        white-space: normal;
+      }
+      .agents {
+        display: flex;
+        padding-left: 12px;
+      }
+      .agent {
+        display: grid;
+        width: 52px;
+        height: 52px;
+        place-items: center;
+        margin-left: -12px;
+        border: 2px solid var(--background);
+        border-radius: 50%;
+        background: var(--floating);
+      }
+      .agent svg {
+        width: 26px;
+        height: 26px;
+      }
+
+      .sidebar {
+        display: flex;
+        flex: 0 0 256px;
+        flex-direction: column;
+        gap: 8px;
+        min-height: 0;
+        padding: 8px;
+        border-right: 1px solid var(--line);
+        background: var(--sidebar);
+      }
+      .sidebar > header {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .search {
+        display: flex;
+        flex: 1;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        height: 32px;
+        padding: 0 8px;
+        border-radius: 6px;
+        color: var(--quiet);
+        font-weight: 500;
+      }
+      .search:hover,
+      .search:focus-within {
+        background: var(--hover);
+      }
+      .search input {
+        width: 100%;
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        outline: 0;
+        background: none;
+      }
+      .rows {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 1px;
+        min-height: 0;
+        overflow: auto;
+      }
+      .shelves {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+        margin-top: auto;
+      }
+      .shelf {
+        width: 100%;
+        height: 32px;
+        flex-shrink: 0;
+        justify-content: flex-start;
+        gap: 8px;
+        padding: 0 10px;
+        color: var(--quiet);
+        font-size: 12px;
+        font-weight: 500;
+      }
+      .shelf svg {
+        width: 12px;
+        height: 12px;
+      }
+      .shelf[aria-expanded="false"] svg {
+        rotate: -90deg;
+      }
+      .row {
+        position: relative;
+        flex-shrink: 0;
+        border-radius: 6px;
+      }
+      .row:hover {
+        background: var(--hover);
+      }
+      .row.selected {
+        background: var(--selected);
+      }
+      .row > .open {
+        display: grid;
+        width: 100%;
+        padding: 0 10px;
+        border: 0;
+        background: none;
+        text-align: left;
+        height: auto;
+        font-weight: 400;
+        white-space: normal;
+      }
+      .card {
+        margin: 2px 0;
+      }
+      .card > .open {
+        height: 54px;
+        align-content: center;
+        justify-content: stretch;
+        gap: 2px;
+      }
+      .slim > .open {
+        height: 36px;
+        align-items: center;
+        justify-content: stretch;
+      }
+      .line {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+      }
+      .line > .truncate {
+        flex: 1;
+      }
+      .name {
+        font-weight: 500;
+      }
+      .receding .name {
+        color: #c9c9c9;
+        font-weight: 400;
+      }
+      .slim .name {
+        color: var(--dim);
+        font-weight: 400;
+      }
+      .row:hover .name,
+      .selected .name {
+        color: var(--ink);
+      }
+      .detail,
+      .time {
+        color: var(--dim);
+        font-size: 12px;
+        line-height: 16px;
+        font-variant-numeric: tabular-nums;
+      }
+      .detail svg {
+        width: 14px;
+        height: 14px;
+      }
+      .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 12px;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+      }
+      .status svg {
+        width: 14px;
+        height: 14px;
+      }
+      .status-working {
+        color: var(--accent);
+      }
+      .status-ready {
+        color: var(--ready);
+      }
+      .status-input {
+        color: var(--input);
+      }
+      .status-failed {
+        color: var(--failed);
+      }
+      .row > .finish {
+        position: absolute;
+        top: 8px;
+        right: 4px;
+        height: 20px;
+        gap: 4px;
+        padding: 0 6px;
+        border: 0;
+        background: none;
+        color: var(--quiet);
+        font-size: 12px;
+        opacity: 0;
+        font-weight: 400;
+      }
+      .row > .finish:hover {
+        color: var(--ink);
+      }
+      .row > .finish svg {
+        width: 14px;
+        height: 14px;
+      }
+      .row:hover > .finish,
+      .row > .finish:focus-visible {
+        opacity: 1;
+      }
+      .row:has(.finish):hover .slot,
+      .row:has(.finish:focus-visible) .slot {
+        opacity: 0;
+      }
+
+      .project {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-width: 0;
+      }
+      .project > header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        height: 52px;
+        flex-shrink: 0;
+        padding: 0 20px;
+        border-bottom: 1px solid var(--line);
+      }
+      .title {
+        width: 20rem;
+        min-width: 0;
+        padding: 4px 6px;
+        border: 1px solid transparent;
+        border-radius: 4px;
+        background: none;
+        font-weight: 500;
+        margin-left: -7px;
+      }
+      .title:hover,
+      .title:focus {
+        border-color: var(--line);
+      }
+      .title[aria-invalid="true"] {
+        border-color: var(--failed);
+      }
+      .title-error {
+        color: var(--failed);
+        font-size: 12px;
+      }
+      .workspace {
+        display: flex;
+        flex: 1;
+        min-height: 0;
+      }
+      .panes {
+        position: relative;
+        display: flex;
+        flex: 1;
+        min-width: 0;
+      }
+      .pane {
+        display: flex;
+        flex: 1 1 0;
+        flex-direction: column;
+        min-width: 0;
+      }
+      .split > .pane:first-child {
+        flex: 0 0 var(--ratio);
+      }
+      .tabs {
+        display: flex;
+        gap: 4px;
+        padding: 8px 20px;
+        border-bottom: 1px solid var(--line);
+      }
+      .tab {
+        border-color: transparent;
+        background: none;
+        color: var(--quiet);
+        touch-action: none;
+        user-select: none;
+        height: 24px;
+        padding: 0 8px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 400;
+      }
+      .tab[aria-selected="true"] {
+        background: var(--selected);
+        color: var(--ink);
+      }
+      .divider {
+        flex: 0 0 7px;
+        border: solid var(--line);
+        border-width: 0 1px;
+        background: var(--sidebar);
+        cursor: col-resize;
+        touch-action: none;
+      }
+      .divider:hover {
+        background: var(--edge);
+      }
+      .target {
+        position: absolute;
+        z-index: 1;
+        inset-block: 0;
+        display: grid;
+        place-items: center;
+        border: 2px dashed var(--accent);
+        background: color-mix(in srgb, var(--accent) 18%, transparent);
+        pointer-events: none;
+      }
+      .ghost {
+        position: fixed;
+        z-index: 3;
+        padding: 4px 8px;
+        border: 1px solid var(--edge);
+        border-radius: 6px;
+        background: var(--floating);
+        pointer-events: none;
+        font-size: 12px;
+      }
+      .chat {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 0;
+        min-height: 0;
+        padding: 0 20px 16px;
+      }
+      .messages {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+      }
+      .conversation,
+      .composer {
+        width: 100%;
+        max-width: 46rem;
+        margin-inline: auto;
+      }
+      .conversation {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding-block: 20px;
+        line-height: 1.625;
+        overflow-wrap: anywhere;
+      }
+      .conversation .user {
+        align-self: flex-end;
+        max-width: 80%;
+        padding: 12px;
+        border-radius: 16px;
+        background: var(--floating);
+        white-space: pre-wrap;
+      }
+      .fold,
+      .divider-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--quiet);
+      }
+      .fold {
+        padding-bottom: 6px;
+        border-bottom: 1px solid var(--line);
+        padding: 4px 4px 8px;
+      }
+      .composer {
+        position: relative;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: var(--raised);
+      }
+      .composer:focus-within {
+        border-color: var(--edge);
+      }
+      .composer textarea {
+        display: block;
+        width: 100%;
+        height: 69px;
+        padding: 15px 16px 4px;
+        border: 0;
+        outline: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        resize: none;
+        line-height: 1.625;
+      }
+      .composer footer {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        padding: 0 8px 8px;
+        color: var(--quiet);
+      }
+      .composer .send {
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: var(--accent);
+        color: var(--on-accent);
+      }
+      .composer .send:disabled {
+        background: var(--floating);
+        color: var(--quiet);
+      }
+      .composer .control {
+        height: 24px;
+        padding: 0 7px;
+        color: var(--quiet);
+        font-size: 12px;
+        gap: 6px;
+        font-weight: 400;
+      }
+      .composer .control svg {
+        width: 14px;
+        height: 14px;
+      }
+      .setting p {
+        font-size: 12px;
+        line-height: 18px;
+      }
+      .setting > div,
+      .setting > span:first-child {
+        font-weight: 500;
+      }
+      .setting p,
+      .step p + p {
+        font-weight: 400;
+      }
+      .composer .control:hover,
+      .composer .control[aria-expanded="true"] {
+        color: var(--ink);
+      }
+      .composer .recording {
+        color: var(--failed);
+      }
+      .menu-anchor {
+        position: relative;
+      }
+      .popover {
+        position: absolute;
+        right: 0;
+        bottom: calc(100% + 8px);
+        z-index: 1;
+        display: grid;
+        width: 18rem;
+        padding: 4px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--floating);
+        color: var(--ink);
+      }
+      .popover button {
+        justify-content: flex-start;
+        gap: 8px;
+        border: 0;
+        background: none;
+        text-align: left;
+        height: auto;
+        min-height: 28px;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-weight: 400;
+        white-space: normal;
+      }
+      .popover button:hover,
+      .popover button[aria-pressed="true"] {
+        background: var(--selected);
+      }
+      .popover small {
+        display: block;
+        color: var(--quiet);
+        font-size: 12px;
+        line-height: 16px;
+      }
+      .attachments {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 16px 16px 0;
+      }
+      .attachments .thumbnail {
+        width: 64px;
+        padding: 0;
+        border: 0;
+      }
+      .attachments .picture {
+        height: 64px;
+        border-radius: 8px;
+      }
+      .attachment-names {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 10px;
+        color: var(--quiet);
+        font-size: 12px;
+      }
+      .attachment-names span {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .stop-mark {
+        width: 10px;
+        height: 10px;
+        border-radius: 2px;
+        background: currentColor;
+      }
+      .commands {
+        position: absolute;
+        right: 0;
+        bottom: calc(100% + 8px);
+        left: 0;
+        display: grid;
+        padding: 4px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: var(--raised);
+      }
+      .commands button {
+        justify-content: flex-start;
+        gap: 8px;
+        border: 0;
+        background: none;
+        font-size: 12px;
+        font-weight: 400;
+      }
+      .commands button:hover,
+      .commands button:first-child {
+        background: var(--selected);
+      }
+      .commands b {
+        font-weight: 500;
+      }
+      ::placeholder {
+        color: var(--quiet);
+        opacity: 1;
+      }
+
+      .media {
+        display: flex;
+        flex: 0 0 280px;
+        flex-direction: column;
+        gap: 12px;
+        padding: 12px;
+        overflow: auto;
+        border-left: 1px solid var(--line);
+        background: var(--sidebar);
+      }
+      .media.dropping,
+      .composer.dropping {
+        outline: 2px dashed var(--accent);
+        outline-offset: -4px;
+      }
+      .media .placeholder {
+        margin: 0;
+      }
+      .sources button {
+        white-space: nowrap;
+        padding: 0 8px;
+        height: 28px;
+      }
+      .sources {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5rem;
+      }
+      .thumbnails {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+        gap: 8px;
+      }
+      .thumbnail {
+        display: grid;
+        justify-content: stretch;
+        gap: 4px;
+        min-width: 0;
+        padding: 4px;
+        font-size: 12px;
+        line-height: 16px;
+        height: auto;
+        font-weight: 400;
+      }
+      .thumbnail[aria-pressed="true"] {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 1px var(--accent);
+      }
+      .tile {
+        position: relative;
+        display: grid;
+        min-width: 0;
+      }
+      .remove {
+        position: absolute;
+        top: -6px;
+        right: -6px;
+        width: 20px;
+        height: 20px;
+        padding: 0;
+        border-color: var(--edge);
+        border-radius: 50%;
+        background: var(--floating);
+        opacity: 0;
+      }
+      .remove svg {
+        width: 12px;
+        height: 12px;
+      }
+      .tile:hover .remove,
+      .remove:focus-visible,
+      #media .tile:first-child .remove {
+        opacity: 1;
+      }
+      .picture {
+        display: grid;
+        height: 72px;
+        place-items: center;
+        overflow: hidden;
+        border-radius: 6px;
+        background: var(--floating);
+        color: var(--quiet);
+      }
+      .picture.missing {
+        border: 1px dashed var(--failed);
+        color: var(--failed);
+      }
+      .picture svg {
+        width: 22px;
+        height: 22px;
+      }
+      .picture img,
+      .picture video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .overlay {
+        position: absolute;
+        z-index: 2;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        padding: 16px;
+        background: rgb(0 0 0 / 0.65);
+      }
+      .modal {
+        display: flex;
+        overflow: hidden;
+        border: 1px solid var(--edge);
+        border-radius: 16px;
+        background: var(--sidebar);
+      }
+      .modal header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        height: 52px;
+        flex-shrink: 0;
+        padding: 0 8px 0 20px;
+        border-bottom: 1px solid var(--line);
+      }
+      .settings {
+        width: 100%;
+        height: 100%;
+      }
+      .settings > nav {
+        display: flex;
+        flex: 0 0 256px;
+        flex-direction: column;
+        padding: 8px;
+        border-right: 1px solid var(--line);
+        gap: 1px;
+      }
+      .settings > nav button {
+        justify-content: flex-start;
+        border-color: transparent;
+        background: none;
+        border-radius: 6px;
+        padding: 0 8px;
+      }
+      .settings > nav button:hover,
+      .settings > nav button[aria-current="page"],
+      .choices button[aria-pressed="true"] {
+        background: var(--selected);
+      }
+      .choices {
+        display: flex;
+        gap: 4px;
+      }
+      .settings > div {
+        flex: 1;
+        min-width: 0;
+      }
+      .setting {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--line);
+      }
+      .setting svg {
+        width: 22px;
+        height: 22px;
+      }
+      .steps {
+        display: grid;
+        gap: 12px;
+        margin: 0;
+        padding: 12px 16px 16px 50px;
+        border-bottom: 1px solid var(--line);
+        list-style: none;
+      }
+      .step {
+        display: flex;
+        gap: 0.75rem;
+      }
+      .step.todo {
+        color: var(--dim);
+      }
+      .step-number {
+        display: grid;
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+        place-items: center;
+        border: 1px solid var(--line);
+        border-radius: 50%;
+        font-size: 12px;
+      }
+      .step.current .step-number {
+        background: var(--ink);
+        color: #111;
+      }
+      .step.done .step-number {
+        border: 0;
+        color: var(--ready);
+      }
+      .step-number svg {
+        width: 14px;
+        height: 14px;
+      }
+      .step-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 0.75rem;
+        margin-top: 0.5rem;
+      }
+      .steps code {
+        display: block;
+        margin-top: 0.5rem;
+        padding: 0.5rem 0.75rem;
+        border-radius: 6px;
+        background: #000;
+      }
+      .switch {
+        width: 30px;
+        height: 18px;
+        justify-content: flex-start;
+        padding: 2px;
+        border-radius: 9px;
+        background: var(--edge);
+        border: 0;
+      }
+      .switch::before {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: white;
+        content: "";
+      }
+      .switch[aria-checked="true"] {
+        justify-content: flex-end;
+        background: var(--accent);
+      }
+      .store,
+      .preview {
+        width: min(44rem, 100%);
+        max-height: 100%;
+        flex-direction: column;
+      }
+      .store > .thumbnails {
+        min-height: 12rem;
+        align-content: start;
+        padding: 16px 20px;
+        overflow: auto;
+      }
+      .store > footer {
+        display: flex;
+        justify-content: flex-end;
+        padding: 16px 20px;
+        border-top: 1px solid var(--line);
+      }
+      .preview .picture {
+        min-height: 16rem;
+        height: auto;
+        padding: 1rem;
+        border-radius: 0;
+      }
+      .preview img,
+      .preview video {
+        max-height: 55vh;
+        object-fit: contain;
+      }
+      .preview .picture svg {
+        width: 48px;
+        height: 48px;
+      }
+      .palette {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 1rem;
+      }
+      .palette .swatch {
+        display: block;
+        height: 64px;
+        margin-bottom: 0.5rem;
+        border: 1px solid var(--edge);
+        border-radius: 8px;
+      }
+      .specimens {
+        display: grid;
+        gap: 0.75rem;
+      }
+      .specimens > div,
+      .samples {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 1rem;
+      }
+      .specimens .quiet {
+        flex-basis: 14rem;
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="logo-claude" viewBox="0 0 256 257" fill="#d97757">
+        <path
+          fill-rule="evenodd"
+          d="m50.228 170.321 50.357-28.257.843-2.463-.843-1.361h-2.462l-8.426-.518-28.775-.778-24.952-1.037-24.175-1.296-6.092-1.297L0 125.796l.583-3.759 5.12-3.434 7.324.648 16.202 1.101 24.304 1.685 17.629 1.037 26.118 2.722h4.148l.583-1.685-1.426-1.037-1.101-1.037-25.147-17.045-27.22-18.017-14.258-10.37-7.713-5.25-3.888-4.925-1.685-10.758 7-7.713 9.397.649 2.398.648 9.527 7.323 20.35 15.75L94.817 91.9l3.889 3.24 1.555-1.102.195-.777-1.75-2.917-14.453-26.118-15.425-26.572-6.87-11.018-1.814-6.61c-.648-2.723-1.102-4.991-1.102-7.778l7.972-10.823L71.42 0 82.05 1.426l4.472 3.888 6.61 15.101 10.694 23.786 16.591 32.34 4.861 9.592 2.592 8.879.973 2.722h1.685v-1.556l1.36-18.211 2.528-22.36 2.463-28.776.843-8.1 4.018-9.722 7.971-5.25 6.222 2.981 5.12 7.324-.713 4.73-3.046 19.768-5.962 30.98-3.889 20.739h2.268l2.593-2.593 10.499-13.934 17.628-22.036 7.778-8.749 9.073-9.657 5.833-4.601h11.018l8.1 12.055-3.628 12.443-11.342 14.388-9.398 12.184-13.48 18.147-8.426 14.518.778 1.166 2.01-.194 30.46-6.481 16.462-2.982 19.637-3.37 8.88 4.148.971 4.213-3.5 8.62-20.998 5.184-24.628 4.926-36.682 8.685-.454.324.519.648 16.526 1.555 7.065.389h17.304l32.21 2.398 8.426 5.574 5.055 6.805-.843 5.184-12.962 6.611-17.498-4.148-40.83-9.721-14-3.5h-1.944v1.167l11.666 11.406 21.387 19.314 26.767 24.887 1.36 6.157-3.434 4.86-3.63-.518-23.526-17.693-9.073-7.972-20.545-17.304h-1.36v1.814l4.73 6.935 25.017 37.59 1.296 11.536-1.814 3.76-6.481 2.268-7.13-1.297-14.647-20.544-15.1-23.138-12.185-20.739-1.49.843-7.194 77.448-3.37 3.953-7.778 2.981-6.48-4.925-3.436-7.972 3.435-15.749 4.148-20.544 3.37-16.333 3.046-20.285 1.815-6.74-.13-.454-1.49.194-15.295 20.999-23.267 31.433-18.406 19.702-4.407 1.75-7.648-3.954.713-7.064 4.277-6.286 25.47-32.405 15.36-20.092 9.917-11.6-.065-1.686h-.583L44.07 198.125l-12.055 1.555-5.185-4.86.648-7.972 2.463-2.593 20.35-13.999-.064.065Z"
+        />
+      </symbol>
+
+      <symbol
+        id="icon-eraser"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21"
+        />
+        <path d="m5.082 11.09 8.828 8.828" />
+      </symbol>
+      <symbol
+        id="icon-minimize-2"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="m14 10 7-7" />
+        <path d="M20 10h-6V4" />
+        <path d="m3 21 7-7" />
+        <path d="M4 14h6v6" />
+      </symbol>
+      <symbol
+        id="icon-bot"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M12 8V4H8" />
+        <rect width="16" height="12" x="4" y="8" rx="2" />
+        <path d="M2 14h2" />
+        <path d="M20 14h2" />
+        <path d="M15 13v2" />
+        <path d="M9 13v2" />
+      </symbol>
+      <symbol
+        id="icon-palette"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"
+        />
+        <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
+        <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
+        <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
+        <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
+      </symbol>
+      <symbol
+        id="icon-chevron-right"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="m9 18 6-6-6-6" />
+      </symbol>
+      <symbol
+        id="icon-paperclip"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"
+        />
+      </symbol>
+      <symbol
+        id="icon-mic"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M12 19v3" />
+        <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+        <rect x="9" y="2" width="6" height="13" rx="3" />
+      </symbol>
+      <symbol
+        id="icon-lock"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+      </symbol>
+      <symbol
+        id="icon-pen-line"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M13 21h8" />
+        <path
+          d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"
+        />
+      </symbol>
+      <symbol
+        id="icon-shield-check"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"
+        />
+        <path d="m9 12 2 2 4-4" />
+      </symbol>
+      <symbol
+        id="icon-shield-off"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="m2 2 20 20" />
+        <path
+          d="M5 5a1 1 0 0 0-1 1v7c0 5 3.5 7.5 7.67 8.94a1 1 0 0 0 .67.01c2.35-.82 4.48-1.97 5.9-3.71"
+        />
+        <path
+          d="M9.309 3.652A12.252 12.252 0 0 0 11.24 2.28a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1v7a9.784 9.784 0 0 1-.08 1.264"
+        />
+      </symbol>
+      <symbol
+        id="icon-search"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="m21 21-4.34-4.34" />
+        <circle cx="11" cy="11" r="8" />
+      </symbol>
+      <symbol
+        id="icon-square-pen"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+        <path
+          d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"
+        />
+      </symbol>
+      <symbol
+        id="icon-settings"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"
+        />
+        <circle cx="12" cy="12" r="3" />
+      </symbol>
+      <symbol
+        id="icon-chevron-down"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="m6 9 6 6 6-6" />
+      </symbol>
+      <symbol
+        id="icon-check"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M20 6 9 17l-5-5" />
+      </symbol>
+      <symbol
+        id="icon-undo-2"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M9 14 4 9l5-5" />
+        <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" />
+      </symbol>
+      <symbol
+        id="icon-circle-dashed"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M10.1 2.182a10 10 0 0 1 3.8 0" />
+        <path d="M13.9 21.818a10 10 0 0 1-3.8 0" />
+        <path d="M17.609 3.721a10 10 0 0 1 2.69 2.7" />
+        <path d="M2.182 13.9a10 10 0 0 1 0-3.8" />
+        <path d="M20.279 17.609a10 10 0 0 1-2.7 2.69" />
+        <path d="M21.818 10.1a10 10 0 0 1 0 3.8" />
+        <path d="M3.721 6.391a10 10 0 0 1 2.7-2.69" />
+        <path d="M6.391 20.279a10 10 0 0 1-2.69-2.7" />
+      </symbol>
+      <symbol
+        id="icon-panel-right"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <rect width="18" height="18" x="3" y="3" rx="2" />
+        <path d="M15 3v18" />
+      </symbol>
+      <symbol
+        id="icon-plus"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M5 12h14" />
+        <path d="M12 5v14" />
+      </symbol>
+      <symbol
+        id="icon-x"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M18 6 6 18" />
+        <path d="m6 6 12 12" />
+      </symbol>
+      <symbol
+        id="icon-music"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M21 16V3a1 1 0 0 0-1.28-.96l-10 2.917a1 1 0 0 0-.72.96V19" />
+        <circle cx="18" cy="16" r="3" />
+        <circle cx="6" cy="19" r="3" />
+      </symbol>
+      <symbol
+        id="icon-image"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+        <circle cx="9" cy="9" r="2" />
+        <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+      </symbol>
+      <symbol
+        id="icon-film"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <rect width="18" height="18" x="3" y="3" rx="2" />
+        <path d="M7 3v18" />
+        <path d="M3 7.5h4" />
+        <path d="M3 12h18" />
+        <path d="M3 16.5h4" />
+        <path d="M17 3v18" />
+        <path d="M17 7.5h4" />
+        <path d="M17 16.5h4" />
+      </symbol>
+      <symbol
+        id="icon-library"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="m16 6 4 14" />
+        <path d="M12 6v14" />
+        <path d="M8 8v12" />
+        <path d="M4 4v16" />
+      </symbol>
+      <symbol
+        id="icon-ready"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="12" cy="12" r="11" fill="currentColor" />
+        <path d="m7.5 12 3 3 6-6" stroke="#111" />
+      </symbol>
+      <symbol
+        id="icon-failed"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="12" cy="12" r="11" fill="currentColor" />
+        <path d="M12 7v5.5M12 16.5h.01" stroke="#111" />
+      </symbol>
+      <symbol
+        id="icon-input"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="12" cy="12" r="11" fill="currentColor" />
+        <path d="M9.1 9a3 3 0 0 1 5.82 1c0 2-2.91 3-2.91 3M12 17h.01" stroke="#111" />
+      </symbol>
+    </svg>
+    <input id="files" type="file" accept="image/*,video/*,audio/*" multiple hidden />
+
+    <section id="wireframe" aria-label="Interactive wireframe">
+      <div class="toolbar" id="notes"></div>
+      <div class="app" id="app"></div>
+    </section>
+    <section class="screen" id="about">
+      <header>
+        <h2>About this document</h2>
+        <p>
+          This is a living document. Change it as bower changes. The wireframes are guidance for the
+          high level layout, not exact requirements.
+        </p>
+      </header>
+    </section>
+    <section class="screen" id="look">
+      <header>
+        <h2>Look</h2>
+        <p>
+          Black, with thin lines between the parts and sky blue for the things that matter. Sizes
+          and spacing are T3 Code's.
+        </p>
+      </header>
+      <h3>Colours</h3>
+      <div class="palette"></div>
+      <h3>Type: Host Grotesk</h3>
+      <div class="specimens">
+        <div>
+          <span class="quiet">Names, headings and buttons, 14px medium</span
+          ><b class="name">Owl edit</b>
+        </div>
+        <div>
+          <span class="quiet">Everything else, 14px</span><span>Cut on every kick drum</span>
+        </div>
+        <div>
+          <span class="quiet">Details, 12px</span><span class="detail">Agent is editing</span>
+        </div>
+      </div>
+      <h3>Buttons</h3>
+      <div class="samples" inert>
+        <button class="primary">Get started</button>
+        <button>Media store</button>
+        <button class="primary" disabled>Add to project</button>
+        <button class="link">Other ways to sign in</button>
+      </div>
+    </section>
+    <div id="screens"></div>
+
+    <script type="module">
+      const minute = 60_000;
+      const hour = 60 * minute;
+      const day = 24 * hour;
+      const loadedAt = Date.now();
+      const pretendWorkLasts = 8000;
+
+      const agents = [{ id: "claude", name: "Claude Code" }];
+
+      const tabNames = { agent: "Agent", editing: "Editing" };
+      const workNames = {
+        editing: "Agent is editing",
+        rendering: "Rendering video",
+        compacting: "Compacting context",
+      };
+      const workingTitles = {
+        editing: "Working for",
+        rendering: "Rendering for",
+        compacting: "Compacting context for",
+      };
+      const commands = [
+        {
+          name: "/compact",
+          description: "Summarise the conversation so far to free up context",
+          run: (state) => startWork(state, state.selectedId, "compacting", Date.now() + 3000),
+        },
+        {
+          name: "/clear",
+          description: "Start again with empty context. Earlier messages stay visible",
+          run: (state) => addMessages(state, state.selectedId, [newSession]),
+        },
+      ];
+      const newSession = { from: "divider", icon: "eraser", text: "New session" };
+      const compacted = { from: "divider", icon: "minimize-2", text: "Context compacted" };
+      const stopped = { from: "fold", text: "You stopped this response" };
+      const models = ["Opus 5.5", "Sonnet 5.5", "Haiku 5.5", "Fable 5.2"];
+      const permissionModes = [
+        {
+          name: "Supervised",
+          icon: "lock",
+          description: "Ask before commands and file changes.",
+        },
+        {
+          name: "Auto-accept edits",
+          icon: "pen-line",
+          description: "Approve edits, ask before other actions.",
+        },
+        {
+          name: "Auto",
+          icon: "shield-check",
+          description: "Claude approves routine actions and asks about risky ones.",
+        },
+        {
+          name: "Full access",
+          icon: "shield-off",
+          description: "Allow commands and edits without asking.",
+        },
+      ];
+      const installCommand = "curl -fsSL https://claude.ai/install.sh | bash";
+      const setupSteps = { installing: 0, signIn: 1, signingIn: 1 };
+      const nextSetupPhase = { installing: "signIn", signingIn: "ready" };
+      const transcript = "What you said goes here.";
+      const themes = ["System", "Light", "Dark"];
+      const statusNames = { working: "Working", ready: "Ready", input: "Input", failed: "Failed" };
+      const statusIcons = {
+        working: "circle-dashed",
+        ready: "ready",
+        input: "input",
+        failed: "failed",
+      };
+      const mediaIcons = { image: "image", video: "film", audio: "music" };
+
+      const defaultLayout = { activeTab: "agent", split: null, mediaOpen: false };
+
+      const firstOpen = {
+        onboarded: false,
+        connectedAgents: [],
+        setup: { phase: "notSetUp", endsAt: null },
+        openDetail: null,
+        projects: [],
+        store: [],
+        selectedId: null,
+        typedName: null,
+        search: "",
+        openShelves: [],
+        modal: null,
+        previewId: null,
+        pickedIds: [],
+        settingsSection: "agents",
+        theme: "Dark",
+        openMenu: null,
+      };
+
+      const nameKey = (name) => name.trim().toLowerCase();
+
+      const isNameTaken = (projects, name) =>
+        projects.some((project) => nameKey(project.name) === nameKey(name));
+
+      const nextProjectName = (projects, number = 0) => {
+        const name = number === 0 ? "New Project" : `New Project ${number}`;
+        return isNameTaken(projects, name) ? nextProjectName(projects, number + 1) : name;
+      };
+
+      const createProject = (state, now = Date.now()) => {
+        const project = {
+          id: `project-${state.projects.length + 1}`,
+          name: nextProjectName(state.projects),
+          finished: false,
+          work: null,
+          notice: null,
+          movedAt: now,
+          changedAt: now,
+          messages: [],
+          draft: "",
+          model: models[0],
+          permissions: "Full access",
+          attachedIds: [],
+          recordingSince: null,
+          mediaIds: [],
+          layout: defaultLayout,
+        };
+        return { ...state, projects: [...state.projects, project], selectedId: project.id };
+      };
+
+      const changeProject = (state, id, change) => ({
+        ...state,
+        projects: state.projects.map((project) =>
+          project.id === id ? { ...project, ...change(project) } : project
+        ),
+      });
+
+      const changeSelected = (state, change) => changeProject(state, state.selectedId, change);
+
+      const changeLayout = (state, layout) =>
+        changeSelected(state, (project) => ({ layout: { ...project.layout, ...layout } }));
+
+      const enterSetupPhase = (state, phase, lasts = null) => ({
+        ...state,
+        openDetail: null,
+        connectedAgents: phase === "ready" ? ["claude"] : state.connectedAgents,
+        setup: { phase, endsAt: lasts && Date.now() + lasts },
+      });
+
+      const isNameTakenByOther = (state, id, name) =>
+        isNameTaken(
+          state.projects.filter((project) => project.id !== id),
+          name
+        );
+
+      const renameProject = (state, id, typedName) => {
+        const name = typedName.trim();
+        if (name === "" || isNameTakenByOther(state, id, name)) return state;
+        return changeProject(state, id, () => ({ name }));
+      };
+
+      const reopened = (project, now) => ({
+        finished: false,
+        changedAt: now,
+        movedAt: project.finished ? now : project.movedAt,
+      });
+
+      const changesEdit = { editing: true, rendering: false, compacting: false };
+
+      const addMessages = (state, id, added) =>
+        changeProject(state, id, ({ messages }) => ({ messages: [...messages, ...added] }));
+
+      const workResults = {
+        editing: ({ startedAt }) => [
+          { from: "fold", text: `Worked for ${durationLabel(startedAt)}` },
+          { from: "agent", text: "The agent's reply goes here." },
+        ],
+        rendering: () => [],
+        compacting: () => [compacted],
+      };
+
+      const startWork = (state, id, kind, endsAt = Date.now() + pretendWorkLasts) =>
+        changeProject(state, id, ({ finished }) => {
+          const now = Date.now();
+          return {
+            finished: finished && !changesEdit[kind],
+            notice: null,
+            work: { kind, startedAt: now, endsAt },
+            movedAt: now,
+            changedAt: now,
+          };
+        });
+
+      const endWork = (state, id, results) =>
+        changeProject(state, id, ({ messages, finished }) => {
+          const now = Date.now();
+          return {
+            work: null,
+            notice: id === state.selectedId || finished ? null : "ready",
+            messages: [...messages, ...results],
+            movedAt: now,
+            changedAt: now,
+          };
+        });
+
+      const completeWork = (state, { id, work }) =>
+        endWork(state, id, workResults[work.kind](work));
+
+      const attachedMedia = ({ attachedIds }, { store }) =>
+        store.filter(({ id }) => attachedIds.includes(id));
+
+      const sendMessage = (state, text) => {
+        const project = selectedProject(state);
+        const files = attachedMedia(project, state).map(({ name }) => name);
+        const cleared = changeSelected(state, () => ({ draft: "", attachedIds: [] }));
+        const sent = addMessages(cleared, project.id, [{ from: "user", text, files }]);
+        return project.work ? sent : startWork(sent, project.id, "editing");
+      };
+
+      const finishRecording = (state) =>
+        changeSelected(state, ({ recordingSince, draft }) => ({
+          recordingSince: null,
+          draft: recordingSince ? `${draft} ${transcript}`.trim() : draft,
+        }));
+
+      const discardRecording = (state) => changeSelected(state, () => ({ recordingSince: null }));
+
+      const toggleRecording = (state) => {
+        if (selectedProject(state).recordingSince) return finishRecording(state);
+        return changeSelected(state, () => ({ recordingSince: Date.now() }));
+      };
+
+      const matchingCommands = ({ draft }) =>
+        draft.startsWith("/") ? commands.filter(({ name }) => name.startsWith(draft.trim())) : [];
+
+      const runCommand = (state, name) => {
+        if (selectedProject(state).work) return state;
+        const cleared = changeSelected(state, () => ({ draft: "" }));
+        return commands.find((command) => command.name === name).run(cleared);
+      };
+
+      const removeMedia = (state, mediaId) =>
+        changeSelected(state, (project) => ({
+          ...reopened(project, Date.now()),
+          mediaIds: project.mediaIds.filter((id) => id !== mediaId),
+          attachedIds: project.attachedIds.filter((id) => id !== mediaId),
+        }));
+
+      const useMedia = (state, ids) =>
+        changeSelected(state, (project) => ({
+          ...reopened(project, Date.now()),
+          mediaIds: [...new Set([...project.mediaIds, ...ids])],
+        }));
+
+      const addFiles = (state, files, purpose = "project") => {
+        if (files.length === 0) return state;
+        const media = files.map((file, index) => ({
+          id: `media-${state.store.length + index + 1}`,
+          name: file.name,
+          kind: file.type.split("/")[0],
+          url: URL.createObjectURL(file),
+        }));
+        const ids = media.map(({ id }) => id);
+        const added = useMedia({ ...state, store: [...state.store, ...media] }, ids);
+        if (purpose === "project") return added;
+        return changeSelected(added, ({ attachedIds }) => ({
+          attachedIds: [...attachedIds, ...ids],
+        }));
+      };
+
+      const splitWith = (tab, side) => {
+        const other = tab === "agent" ? "editing" : "agent";
+        return { order: side === "left" ? [tab, other] : [other, tab], ratio: 50 };
+      };
+
+      const selectedProject = (state) =>
+        state.projects.find((project) => project.id === state.selectedId);
+
+      const sectionOf = (project) => {
+        if (project.work) return "working";
+        return project.finished ? "finished" : "input";
+      };
+
+      const projectsIn = (projects, section) =>
+        projects
+          .filter((project) => sectionOf(project) === section)
+          .toSorted((a, b) => b.movedAt - a.movedAt);
+
+      const home = { ...firstOpen, onboarded: true };
+      const connected = {
+        ...home,
+        connectedAgents: ["claude"],
+        setup: { phase: "ready", endsAt: null },
+      };
+      const inProject = createProject(connected);
+      const inSplit = changeLayout(inProject, { split: splitWith("editing", "right") });
+      const sampleStore = [
+        { id: "media-1", name: "idioteque.mp3", kind: "audio", url: null },
+        { id: "media-2", name: "eye.mp4", kind: "video", url: null },
+        { id: "media-3", name: "cover.jpg", kind: "image", url: null },
+        { id: "media-4", name: "xtal.mp3", kind: "audio", url: null },
+        { id: "media-5", name: "owl.mp4", kind: "video", url: null, missing: true },
+      ];
+      const stocked = { ...inProject, store: sampleStore };
+      const withMedia = changeLayout(useMedia(stocked, ["media-1", "media-2", "media-5"]), {
+        mediaOpen: true,
+      });
+
+      const sampleProject = (state, name, age, change = {}) => {
+        const at = loadedAt - age;
+        const created = createProject(state, at);
+        return changeSelected(created, () => ({ name, ...change }));
+      };
+      const sampleWork = (kind, age) => ({
+        work: { kind, startedAt: loadedAt - age, endsAt: Infinity },
+      });
+
+      const workdays = [
+        ["Owl edit", 2 * minute, { notice: "ready" }],
+        ["Idioteque eyes", 12 * minute, { notice: "input" }],
+        ["Night drive", 3 * hour, {}],
+        ["Kitchen timelapse", 2 * day, {}],
+        ["Xtal visuals", 14_000, sampleWork("editing", 14_000)],
+        ["Summer trip", 3 * minute, sampleWork("rendering", 3 * minute)],
+        ["First test", 6 * day, { finished: true }],
+        ["Birthday video", 20 * day, { finished: true }],
+      ].reduce((state, [name, age, change]) => sampleProject(state, name, age, change), connected);
+
+      const fullSidebar = {
+        ...workdays,
+        selectedId: "project-3",
+        openShelves: ["working", "finished"],
+      };
+
+      const chatted = changeSelected(inProject, () => ({
+        name: "Owl edit",
+        messages: [
+          { from: "user", text: "Cut the owl clip to the beat" },
+          { from: "fold", text: "Worked for 42s" },
+          { from: "agent", text: "The agent's reply goes here." },
+          compacted,
+          { from: "user", text: "Make the background black" },
+          { from: "fold", text: "Worked for 18s" },
+          { from: "agent", text: "The agent's reply goes here." },
+          newSession,
+        ],
+      }));
+
+      const screens = [
+        {
+          id: "onboarding",
+          title: "Onboarding",
+          caption: "The x and Get started both reveal the home page.",
+          height: 440,
+          frames: [{ state: firstOpen }],
+        },
+        {
+          id: "connect-agent",
+          title: "Home, no agent configured",
+          caption: "Selecting the message opens settings.",
+          height: 480,
+          frames: [{ state: home }],
+        },
+        {
+          id: "settings",
+          title: "Settings",
+          caption: "A modal over most of the screen, with its own sidebar.",
+          height: 480,
+          frames: [
+            { label: "Claude is not set up", state: { ...home, modal: "settings" } },
+            {
+              label: "Setting up, step 1",
+              state: {
+                ...home,
+                modal: "settings",
+                setup: { phase: "installing", endsAt: null },
+                openDetail: "command",
+              },
+            },
+            {
+              label: "Setting up, step 2",
+              state: {
+                ...home,
+                modal: "settings",
+                setup: { phase: "signIn", endsAt: null },
+              },
+            },
+            { label: "Claude is ready", state: { ...connected, modal: "settings" } },
+            {
+              label: "Appearance. The wireframe itself is always dark",
+              state: { ...home, modal: "settings", settingsSection: "appearance" },
+            },
+          ],
+        },
+        {
+          id: "home",
+          title: "Home, no project selected",
+          caption: "Create a new one makes a project and opens it.",
+          height: 480,
+          frames: [{ state: connected }],
+        },
+        {
+          id: "sidebar",
+          title: "Left sidebar",
+          caption:
+            "The same for every project. Input is the top section and has no heading. Working and Finished sit at the bottom.",
+          height: 640,
+          frames: [
+            { label: "All sections open", state: fullSidebar },
+            {
+              label: "Working and Finished collapsed, as they start",
+              state: { ...fullSidebar, openShelves: [] },
+            },
+          ],
+        },
+        {
+          id: "new-project",
+          title: "New project",
+          caption: "Opens on the agent chat with the left sidebar still there.",
+          height: 520,
+          frames: [{ state: inProject }],
+        },
+        {
+          id: "title",
+          title: "Project title",
+          caption: "Left aligned in the header and editable. Names are generated in order.",
+          height: 320,
+          frames: [
+            { label: "Generated names", state: createProject(createProject(inProject)) },
+            {
+              label: "Typing a name another project has",
+              state: { ...createProject(createProject(inProject)), typedName: "new project" },
+            },
+          ],
+        },
+        {
+          id: "tabs",
+          title: "Agent and editing tabs",
+          caption: "One tab shows at a time by default. This is the editing tab.",
+          height: 520,
+          frames: [{ state: changeLayout(inProject, { activeTab: "editing" }) }],
+        },
+        {
+          id: "chat",
+          title: "Agent chat",
+          caption: "One conversation for each project, copied from T3 Code. Type / for commands.",
+          height: 620,
+          frames: [
+            { label: "After compacting, then clearing", state: chatted },
+            {
+              label: "While the agent is working",
+              state: changeSelected(chatted, ({ messages }) => ({
+                messages: [...messages, { from: "user", text: "Now add the title" }],
+                ...sampleWork("editing", 14_000),
+              })),
+            },
+            {
+              label: "Typing a command",
+              state: changeSelected(chatted, () => ({ draft: "/" })),
+            },
+            {
+              label: "Files attached, recording your voice",
+              state: changeSelected(
+                useMedia({ ...chatted, store: sampleStore }, ["media-2", "media-3"]),
+                () => ({
+                  attachedIds: ["media-2", "media-3"],
+                  recordingSince: loadedAt - 5000,
+                })
+              ),
+            },
+            { label: "Choosing a model", state: { ...chatted, openMenu: "model" } },
+            { label: "Choosing permissions", state: { ...chatted, openMenu: "permissions" } },
+          ],
+        },
+        {
+          id: "split",
+          title: "Split view",
+          caption: "Pull a tab out to see both. Drag the divider to resize.",
+          height: 520,
+          frames: [{ state: inSplit }],
+        },
+        {
+          id: "media",
+          title: "Media sidebar",
+          caption:
+            "Belongs to the open project. Add from the computer or from the media store. A file that was moved or deleted shows as missing.",
+          height: 560,
+          frames: [
+            {
+              label: "Media in this project, with the pointer over the first file",
+              state: withMedia,
+            },
+            {
+              label: "Choosing from the media store",
+              state: { ...withMedia, modal: "store", pickedIds: ["media-4"] },
+            },
+          ],
+        },
+        {
+          id: "preview",
+          title: "Media preview",
+          caption: "Clicking a thumbnail opens it in a modal.",
+          height: 520,
+          frames: [{ state: { ...withMedia, modal: "preview", previewId: "media-2" } }],
+        },
+        {
+          id: "remembered-layout",
+          title: "Remembered layout",
+          caption: "Each project comes back the way you left it.",
+          height: 440,
+          frames: [
+            {
+              label: "New Project, left in split view",
+              state: { ...createProject(inSplit), selectedId: "project-1" },
+            },
+            {
+              label: "New Project 1, left with the media sidebar open",
+              state: changeLayout(createProject(inSplit), { mediaOpen: true }),
+            },
+          ],
+        },
+      ];
+
+      const escapeHtml = (text) =>
+        text.replace(/[&<>"']/g, (character) => `&#${character.charCodeAt(0)};`);
+
+      const when = (condition, view) => (condition ? view() : "");
+
+      const icon = (name) => `<svg aria-hidden="true"><use href="#icon-${name}" /></svg>`;
+      const agentLogo = (id) => `<svg aria-hidden="true"><use href="#logo-${id}" /></svg>`;
+
+      const ageLabel = (since) => {
+        const age = Date.now() - since;
+        if (age < minute) return "now";
+        if (age < hour) return `${Math.floor(age / minute)}m`;
+        if (age < day) return `${Math.floor(age / hour)}h`;
+        return `${Math.floor(age / day)}d`;
+      };
+
+      const durationLabel = (since) => {
+        const age = Date.now() - since;
+        return age < minute ? `${Math.floor(age / 1000)}s` : ageLabel(since);
+      };
+
+      const closeButton = () =>
+        `<button class="plain icon" data-action="close-modal" aria-label="Close">${icon("x")}</button>`;
+
+      const onboardingView = () => `
+        <main class="center">
+          <div class="onboarding">
+            <button class="plain icon" data-action="finish-onboarding" aria-label="Close">
+              ${icon("x")}
+            </button>
+            <div class="logo" role="img" aria-label="bower">b</div>
+            <h1>bower</h1>
+            <p>An agent first local application for creating edits.</p>
+            <button class="primary" data-action="finish-onboarding">Get started</button>
+          </div>
+        </main>`;
+
+      const connectAgentView = () => `
+        <div class="center">
+          <button class="connect" data-action="open-settings">
+            <span class="agents">
+              ${agents.map(({ id }) => `<span class="agent">${agentLogo(id)}</span>`).join("")}
+            </span>
+            <span>Connect an agent</span>
+          </button>
+        </div>`;
+
+      const noProjectView = () => `
+        <main class="center">
+          <p>
+            Select a project or
+            <button class="link" data-action="create-project">create a new one</button>
+          </p>
+        </main>`;
+
+      const statusView = ({ work, notice, changedAt }) => {
+        const status = work ? "working" : notice;
+        if (!status) return `<span class="time">${ageLabel(changedAt)}</span>`;
+        const duration = when(
+          work,
+          () => `<span data-since="${work.startedAt}">${durationLabel(work.startedAt)}</span>`
+        );
+        return `
+          <span class="status status-${status}">
+            ${icon(statusIcons[status])}${statusNames[status]} ${duration}
+          </span>`;
+      };
+
+      const cardView = (project, { selectedId, connectedAgents }) => {
+        const agent = agents.find(({ id }) => id === connectedAgents[0]);
+        const selected = project.id === selectedId;
+        const receding = !selected && !project.notice;
+        const idleDetail = agent ? "" : "No agent";
+        const detail = project.work ? workNames[project.work.kind] : idleDetail;
+        return `
+          <div class="row card ${selected ? "selected" : ""} ${receding ? "receding" : ""}">
+            <button class="open" data-action="open-project" data-id="${project.id}">
+              <span class="line">
+                <span class="name truncate" data-name-of="${project.id}">${escapeHtml(project.name)}</span>
+                <span class="slot">${statusView(project)}</span>
+              </span>
+              <span class="line detail">
+                <span class="truncate">${detail}</span>
+                ${when(agent, () => agentLogo(agent.id))}
+              </span>
+            </button>
+            ${when(
+              !project.work,
+              () => `
+                <button class="finish" data-action="toggle-finished" data-id="${project.id}">
+                  ${icon("check")}Finish
+                </button>`
+            )}
+          </div>`;
+      };
+
+      const slimView = (project, { selectedId }) => `
+        <div class="row slim ${project.id === selectedId ? "selected" : ""}">
+          <button class="open" data-action="open-project" data-id="${project.id}">
+            <span class="line">
+              <span class="name truncate" data-name-of="${project.id}">${escapeHtml(project.name)}</span>
+              <span class="slot time">${ageLabel(project.movedAt)}</span>
+            </span>
+          </button>
+          <button class="finish" data-action="toggle-finished" data-id="${project.id}"
+            aria-label="Move out of Finished">${icon("undo-2")}</button>
+        </div>`;
+
+      const shelves = [
+        { id: "working", title: "Working", rowView: cardView },
+        { id: "finished", title: "Finished", rowView: slimView },
+      ];
+
+      const shelfView = ({ id, title, rowView }, projects, state) => {
+        if (projects.length === 0) return "";
+        const open = state.openShelves.includes(id);
+        const shown = open
+          ? projects
+          : projects.filter((project) => project.id === state.selectedId);
+        return `
+          <button class="plain shelf" data-action="toggle-shelf" data-shelf="${id}"
+            aria-expanded="${open}">
+            ${title}<span class="spacer"></span>${projects.length}${icon("chevron-down")}
+          </button>
+          ${shown.map((project) => rowView(project, state)).join("")}`;
+      };
+
+      const rowsView = (state) => {
+        const found = state.projects.filter((project) =>
+          nameKey(project.name).includes(nameKey(state.search))
+        );
+        return `
+          ${projectsIn(found, "input")
+            .map((project) => cardView(project, state))
+            .join("")}
+          <div class="shelves">
+            ${shelves.map((shelf) => shelfView(shelf, projectsIn(found, shelf.id), state)).join("")}
+          </div>`;
+      };
+
+      const sidebarView = (state) => `
+        <aside class="sidebar" aria-label="Projects">
+          <header>
+            <label class="search">
+              ${icon("search")}
+              <input data-field="search" placeholder="Search" aria-label="Search projects"
+                value="${escapeHtml(state.search)}" />
+            </label>
+            <button class="plain icon" data-action="create-project" aria-label="New project"
+              title="New project">${icon("square-pen")}</button>
+          </header>
+          <div class="rows">${rowsView(state)}</div>
+          <footer>
+            <button class="plain icon" data-action="open-settings" aria-label="Settings"
+              title="Settings">${icon("settings")}</button>
+          </footer>
+        </aside>`;
+
+      const fileNamesView = (files) =>
+        `<span class="attachment-names">${files
+          .map((name) => `<span>${icon("paperclip")}${escapeHtml(name)}</span>`)
+          .join("")}</span>`;
+
+      const messageViews = {
+        user: ({ text, files = [] }) => `
+          <div class="user">${escapeHtml(text)}${when(files.length > 0, () => fileNamesView(files))}</div>`,
+        agent: ({ text }) => `<p>${escapeHtml(text)}</p>`,
+        fold: ({ text }) => `<p class="fold">${text}${icon("chevron-right")}</p>`,
+        divider: (message) => `<p class="divider-row">${icon(message.icon)}${message.text}</p>`,
+      };
+
+      const messagesView = ({ messages, work }) => `
+        <div class="conversation">
+          ${messages.map((message) => messageViews[message.from](message)).join("")}
+          ${when(
+            work,
+            () => `
+              <p class="fold">
+                ${workingTitles[work.kind]}
+                <span data-since="${work.startedAt}">${durationLabel(work.startedAt)}</span>
+              </p>`
+          )}
+        </div>`;
+
+      const commandMenuView = (project) => {
+        const matches = matchingCommands(project);
+        if (matches.length === 0) return "";
+        return `
+          <div class="commands" role="group" aria-label="Commands">
+            ${matches
+              .map(
+                ({ name, description }) => `
+                  <button type="button" data-action="run-command" data-name="${name}"
+                    ${project.work ? "disabled" : ""}>
+                    <b>${name}</b><span class="quiet">${description}</span>
+                  </button>`
+              )
+              .join("")}
+          </div>`;
+      };
+
+      const sendButtonView = ({ draft, work, attachedIds, recordingSince }) => {
+        const empty = draft.trim() === "" && attachedIds.length === 0 && !recordingSince;
+        const canStop = work && work.kind !== "rendering" && empty;
+        if (canStop) {
+          return `
+            <button type="button" class="send" data-action="stop-work" aria-label="Stop">
+              <span class="stop-mark"></span>
+            </button>`;
+        }
+        return `
+          <button class="send" aria-label="Send" ${empty ? "disabled" : ""}>
+            <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 11.5V2.5M7 2.5L3 6.5M7 2.5L11 6.5" />
+            </svg>
+          </button>`;
+      };
+
+      const attachmentsView = (project, state) => {
+        const media = attachedMedia(project, state);
+        if (media.length === 0) return "";
+        return `
+          <div class="attachments">
+            ${media
+              .map(
+                (item) => `
+                  <div class="tile">
+                    <button type="button" class="thumbnail" data-action="open-preview"
+                      data-id="${item.id}">
+                      ${pictureView(item)}
+                      <span class="truncate">${escapeHtml(item.name)}</span>
+                    </button>
+                    <button type="button" class="remove" data-action="detach-media"
+                      data-id="${item.id}"
+                      aria-label="Remove ${escapeHtml(item.name)} from this message">
+                      ${icon("x")}
+                    </button>
+                  </div>`
+              )
+              .join("")}
+          </div>`;
+      };
+
+      const modelMenuView = ({ model }) =>
+        models
+          .map(
+            (name) => `
+              <button type="button" data-action="choose-model" data-name="${name}"
+                aria-pressed="${name === model}">${agentLogo("claude")}${name}</button>`
+          )
+          .join("");
+
+      const permissionMenuView = ({ permissions }) =>
+        permissionModes
+          .map(
+            (mode) => `
+              <button type="button" data-action="choose-permissions" data-name="${mode.name}"
+                aria-pressed="${mode.name === permissions}">
+                ${icon(mode.icon)}<span>${mode.name}<small>${mode.description}</small></span>
+              </button>`
+          )
+          .join("");
+
+      const menuViews = { model: modelMenuView, permissions: permissionMenuView };
+
+      const menuButtonView = (menu, title, content, project, { openMenu }) => `
+        <span class="menu-anchor">
+          <button type="button" class="plain control" data-action="toggle-menu" data-menu="${menu}"
+            aria-label="${title}" title="${title}" aria-expanded="${menu === openMenu}">
+            ${content}
+          </button>
+          ${when(menu === openMenu, () => `<div class="popover">${menuViews[menu](project)}</div>`)}
+        </span>`;
+
+      const voiceButtonView = ({ recordingSince }) => {
+        if (!recordingSince) {
+          return `
+            <button type="button" class="plain icon" data-action="toggle-recording"
+              aria-label="Start voice input" title="Start voice input">${icon("mic")}</button>`;
+        }
+        return `
+          <button type="button" class="plain control recording" data-action="toggle-recording"
+            aria-label="Stop voice input" title="Stop voice input">
+            <span class="stop-mark"></span>
+            <span data-since="${recordingSince}">${durationLabel(recordingSince)}</span>
+          </button>`;
+      };
+
+      const agentView = (project, state) => {
+        if (state.connectedAgents.length === 0) return connectAgentView();
+        const mode = permissionModes.find(({ name }) => name === project.permissions);
+        return `
+          <div class="chat">
+            <div class="messages">${messagesView(project)}</div>
+            <form class="composer">
+              <div class="command-menu">${commandMenuView(project)}</div>
+              ${attachmentsView(project, state)}
+              <textarea data-field="message" aria-label="Message the agent"
+                placeholder="Ask anything. / for commands">${escapeHtml(project.draft)}</textarea>
+              <footer>
+                <button type="button" class="plain icon" data-action="browse-files"
+                  data-purpose="message" aria-label="Attach files" title="Attach files">
+                  ${icon("paperclip")}
+                </button>
+                <span class="spacer"></span>
+                ${menuButtonView("model", "Model", `${agentLogo("claude")}${project.model}`, project, state)}
+                ${menuButtonView("permissions", "Permissions", `${icon(mode.icon)}${mode.name}`, project, state)}
+                ${voiceButtonView(project)}
+                <span class="send-button">${sendButtonView(project)}</span>
+              </footer>
+            </form>
+          </div>`;
+      };
+
+      const editingView = () => `
+        <div class="placeholder">
+          <p>The editing client goes here.<br />It runs on the extended HyperFrames engine.</p>
+        </div>`;
+
+      const tabViews = { agent: agentView, editing: editingView };
+
+      const paneView = (project, state, tabs, activeTab) => `
+        <section class="pane" data-pane="${activeTab}">
+          <div class="tabs" role="tablist">
+            ${tabs
+              .map(
+                (tab) => `
+                  <button class="tab" role="tab" data-action="select-tab" data-tab="${tab}"
+                    aria-selected="${tab === activeTab}">${tabNames[tab]}</button>`
+              )
+              .join("")}
+          </div>
+          ${tabViews[activeTab](project, state)}
+        </section>`;
+
+      const panesView = (project, state) => {
+        const { split, activeTab } = project.layout;
+        if (!split) {
+          const pane = paneView(project, state, ["agent", "editing"], activeTab);
+          return `<div class="panes">${pane}</div>`;
+        }
+        const [left, right] = split.order;
+        return `
+          <div class="panes split" style="--ratio: ${split.ratio}%">
+            ${paneView(project, state, [left], left)}
+            <div class="divider" role="separator" aria-label="Resize split"
+              aria-orientation="vertical"></div>
+            ${paneView(project, state, [right], right)}
+          </div>`;
+      };
+
+      const mediaElements = {
+        image: ({ url }) => `<img src="${url}" alt="" />`,
+        video: ({ url }, controls) => `<video src="${url}" ${controls}></video>`,
+        audio: ({ url }, controls) =>
+          controls ? `<audio src="${url}" controls></audio>` : icon("music"),
+      };
+
+      const pictureContent = (item, controls) => {
+        if (item.missing) return "<span>File missing</span>";
+        return item.url ? mediaElements[item.kind](item, controls) : icon(mediaIcons[item.kind]);
+      };
+
+      const pictureView = (item, controls = "") => `
+        <span class="picture ${item.missing ? "missing" : ""}">
+          ${pictureContent(item, controls)}
+        </span>`;
+
+      const mediaView = ({ mediaIds }, { store }) => {
+        const media = store.filter(({ id }) => mediaIds.includes(id));
+        return `
+          <aside class="media" aria-label="Media">
+            <h2>Media</h2>
+            <div class="sources">
+              <button data-action="browse-files" data-purpose="project">${icon("plus")}Add files</button>
+              <button data-action="open-store">${icon("library")}Media store</button>
+            </div>
+            <div class="thumbnails">
+              ${media
+                .map(
+                  (item) => `
+                    <div class="tile">
+                      <button class="thumbnail" data-action="open-preview" data-id="${item.id}">
+                        ${pictureView(item)}
+                        <span class="truncate">${escapeHtml(item.name)}</span>
+                      </button>
+                      <button class="remove" data-action="remove-media" data-id="${item.id}"
+                        aria-label="Remove ${escapeHtml(item.name)} from this project">
+                        ${icon("x")}
+                      </button>
+                    </div>`
+                )
+                .join("")}
+            </div>
+            <div class="placeholder">Drop media and music files here</div>
+          </aside>`;
+      };
+
+      const titleErrorText = (state, id, name) =>
+        isNameTakenByOther(state, id, name) ? "Another project has that name" : "";
+
+      const titleView = ({ id, name }, state) => {
+        const shownName = state.typedName ?? name;
+        const error = titleErrorText(state, id, shownName);
+        return `
+          <input class="title" data-field="title" aria-label="Project name"
+            aria-invalid="${error !== ""}" value="${escapeHtml(shownName)}" />
+          <span class="title-error" role="alert">${error}</span>`;
+      };
+
+      const projectView = (project, state) => `
+        <main class="project">
+          <header>
+            ${titleView(project, state)}
+            <span class="spacer"></span>
+            <button class="plain icon" data-action="toggle-media" aria-label="Media"
+              title="Media" aria-expanded="${project.layout.mediaOpen}">
+              ${icon("panel-right")}
+            </button>
+          </header>
+          <div class="workspace">
+            ${panesView(project, state)}
+            ${when(project.layout.mediaOpen, () => mediaView(project, state))}
+          </div>
+        </main>`;
+
+      const setupStepView = (title, position, current, content) => {
+        const status = position < current ? "done" : "current";
+        return `
+          <li class="step ${position > current ? "todo" : status}">
+            <span class="step-number">${position < current ? icon("check") : position + 1}</span>
+            <div><p>${title}</p>${when(position === current, content)}</div>
+          </li>`;
+      };
+
+      const installStepView = (openDetail) => `
+        <p class="quiet">Installing…</p>
+        <div class="step-actions">
+          <button class="link quiet" data-action="toggle-detail" data-detail="command"
+            aria-expanded="${openDetail === "command"}">
+            ${openDetail === "command" ? "Hide command" : "Show command"}
+          </button>
+        </div>
+        ${when(openDetail === "command", () => `<code>${installCommand}</code>`)}`;
+
+      const signInStepView = (phase, openDetail) => {
+        const opened = phase === "signingIn";
+        const explanation = opened
+          ? "Finish signing in at claude.ai. This page updates when you are done."
+          : "This opens claude.ai in a new tab. Sign in with your account, then come back here.";
+        return `
+          <p class="quiet">${explanation}</p>
+          <div class="step-actions">
+            <button class="${opened ? "" : "primary"}" data-action="open-sign-in">${opened ? "Open again" : "Open claude.ai"}</button>
+            ${when(
+              openDetail !== "signIn",
+              () => `
+                <button class="link quiet" data-action="toggle-detail" data-detail="signIn">
+                  Other ways to sign in
+                </button>`
+            )}
+            ${when(
+              openDetail === "signIn",
+              () => `
+                <button data-action="open-sign-in">Anthropic Console</button>
+                <button data-action="open-sign-in">Use a terminal</button>`
+            )}
+          </div>`;
+      };
+
+      const setupView = ({ setup, openDetail }) => {
+        const current = setupSteps[setup.phase];
+        return `
+          <ol class="steps">
+            ${setupStepView(current > 0 ? "Installed" : "Install Claude Code", 0, current, () => installStepView(openDetail))}
+            ${setupStepView("Sign in at claude.ai", 1, current, () => signInStepView(setup.phase, openDetail))}
+          </ol>`;
+      };
+
+      const agentRows = {
+        notSetUp: () => ({
+          detail: "Not set up",
+          control: `<button class="primary" data-action="set-up-agent">Set up</button>`,
+        }),
+        installing: () => ({
+          detail: "Step 1 of 2",
+          control: `<button data-action="cancel-setup">Cancel</button>`,
+        }),
+        signIn: () => ({
+          detail: "Step 2 of 2",
+          control: `<button data-action="cancel-setup">Cancel</button>`,
+        }),
+        ready: (id, connected) => ({
+          detail: "Claude subscription",
+          control: `
+            <span class="status status-ready">${icon("ready")}Ready</span>
+            <button class="switch" role="switch" data-action="toggle-agent" data-id="${id}"
+              aria-label="Use Claude Code" aria-checked="${connected}"></button>`,
+        }),
+      };
+      const agentRowPhases = { ...agentRows, signingIn: agentRows.signIn };
+
+      const agentSettingsView = (state) =>
+        agents
+          .map(({ id, name }) => {
+            const { phase } = state.setup;
+            const row = agentRowPhases[phase](id, state.connectedAgents.includes(id));
+            return `
+              <div class="setting">
+                ${agentLogo(id)}
+                <div>${name}<p class="quiet">${row.detail}</p></div>
+                <span class="spacer"></span>
+                ${row.control}
+              </div>
+              ${when(phase in setupSteps, () => setupView(state))}`;
+          })
+          .join("");
+
+      const appearanceSettingsView = ({ theme }) => `
+        <div class="setting">
+          <span>Theme</span>
+          <span class="spacer"></span>
+          <div class="choices">
+            ${themes
+              .map(
+                (name) => `
+                  <button data-action="choose-theme" data-name="${name}"
+                    aria-pressed="${name === theme}">${name}</button>`
+              )
+              .join("")}
+          </div>
+        </div>`;
+
+      const settingsSections = {
+        agents: { title: "Agents", icon: "bot", view: agentSettingsView },
+        appearance: { title: "Appearance", icon: "palette", view: appearanceSettingsView },
+      };
+
+      const settingsView = (state) => {
+        const current = settingsSections[state.settingsSection];
+        return `
+          <div class="modal settings" role="dialog" aria-modal="true" aria-label="Settings">
+            <nav aria-label="Settings sections">
+              ${Object.entries(settingsSections)
+                .map(
+                  ([id, section]) => `
+                    <button data-action="open-settings-section" data-id="${id}"
+                      ${section === current ? 'aria-current="page"' : ""}>
+                      ${icon(section.icon)}${section.title}
+                    </button>`
+                )
+                .join("")}
+            </nav>
+            <div>
+              <header><h2>${current.title}</h2>${closeButton()}</header>
+              ${current.view(state)}
+            </div>
+          </div>`;
+      };
+
+      const storeItemView = (item, inUse, picked) => `
+        <button class="thumbnail" data-action="pick-media" data-id="${item.id}"
+          aria-pressed="${picked}" ${inUse ? "disabled" : ""}>
+          ${pictureView(item)}
+          <span class="truncate">${escapeHtml(item.name)}</span>
+          <span class="quiet">${inUse ? "In this project" : "&nbsp;"}</span>
+        </button>`;
+
+      const storeView = (state) => {
+        const { store, pickedIds } = state;
+        const { mediaIds } = selectedProject(state);
+        return `
+          <div class="modal store" role="dialog" aria-modal="true" aria-label="Media store">
+            <header><h2>Media store</h2>${closeButton()}</header>
+            <div class="thumbnails">
+              ${store
+                .map((item) =>
+                  storeItemView(item, mediaIds.includes(item.id), pickedIds.includes(item.id))
+                )
+                .join("")}
+              ${when(store.length === 0, () => `<p class="quiet">Nothing here yet</p>`)}
+            </div>
+            <footer>
+              <button class="primary" data-action="use-picked" ${pickedIds.length === 0 ? "disabled" : ""}>
+                Add to project
+              </button>
+            </footer>
+          </div>`;
+      };
+
+      const previewView = ({ store, previewId }) => {
+        const item = store.find(({ id }) => id === previewId);
+        return `
+          <div class="modal preview" role="dialog" aria-modal="true" aria-label="Preview">
+            <header><h2 class="truncate">${escapeHtml(item.name)}</h2>${closeButton()}</header>
+            ${pictureView(item, "controls")}
+          </div>`;
+      };
+
+      const modalViews = { settings: settingsView, store: storeView, preview: previewView };
+
+      const mainView = (state) => {
+        const project = selectedProject(state);
+        if (project) return projectView(project, state);
+        if (state.connectedAgents.length === 0) return connectAgentView();
+        return noProjectView();
+      };
+
+      const appView = (state) => {
+        if (!state.onboarded) return onboardingView();
+        const modal = when(
+          state.modal,
+          () => `
+            <div class="overlay" data-action="close-modal">${modalViews[state.modal](state)}</div>`
+        );
+        return `${sidebarView(state)}${mainView(state)}${modal}`;
+      };
+
+      const rowExample = (label, project, section, state = connected) => `
+        <div>
+          ${section.rowView({ ...inProject.projects[0], ...project }, state)}
+          <p class="quiet">${label}</p>
+        </div>`;
+
+      const rowExamplesView = () => {
+        const [working, finished] = shelves;
+        const work = (kind, age) => sampleWork(kind, age).work;
+        const at = (age) => ({ changedAt: loadedAt - age, movedAt: loadedAt - age });
+        const open = { ...connected, selectedId: "project-1" };
+        return `
+          <h3>Every kind of row</h3>
+          <div class="examples" inert>
+            ${rowExample("Input. Nothing is running and it is not finished.", { name: "Night drive", ...at(3 * hour) }, working)}
+            ${rowExample("Input, open.", { name: "Night drive", ...at(3 * hour) }, working, open)}
+            ${rowExample("Input. Work ended since you last looked.", { name: "Owl edit", notice: "ready" }, working)}
+            ${rowExample("Input. The agent asked you something.", { name: "Idioteque eyes", notice: "input" }, working)}
+            ${rowExample("Input. The last run failed.", { name: "City lights", notice: "failed" }, working)}
+            ${rowExample("Working. The agent is editing.", { name: "Xtal visuals", work: work("editing", 14_000) }, working)}
+            ${rowExample("Working. The video is rendering.", { name: "Summer trip", work: work("rendering", 3 * minute) }, working)}
+            ${rowExample("Finished.", { name: "First test", finished: true, ...at(6 * day) }, finished)}
+          </div>`;
+      };
+
+      const screenView = ({ id, title, caption, height, frames }) => `
+        <section class="screen" id="${id}">
+          <header>
+            <h2>${title}</h2>
+            <span class="spacer"></span>
+            <a href="ux.html#${id}">How it works</a>
+            <button data-screen="${id}">Try it</button>
+            <p>${caption}</p>
+          </header>
+          ${frames
+            .map(
+              ({ label, state }) => `
+                ${when(label, () => `<h3>${label}</h3>`)}
+                <div class="app" style="height: ${height}px" inert>${appView(state)}</div>`
+            )
+            .join("")}
+          ${when(id === "sidebar", rowExamplesView)}
+        </section>`;
+
+      const notesView = (state) => `
+        <h1>Interactive wireframe</h1>
+        <a href="ux.html">How bower works</a>
+        <span class="spacer"></span>
+        ${when(
+          selectedProject(state),
+          () => `<button data-action="pretend-render">Pretend to render</button>`
+        )}
+        ${when(
+          state.onboarded && state.setup.phase !== "ready",
+          () => `
+            <button data-action="pretend-set-up">Pretend Claude is already set up</button>`
+        )}
+        <button data-action="start-over">Start over</button>`;
+
+      const palette = [
+        { name: "Body", property: "--background", use: "Chat and editing" },
+        { name: "Sidebar", property: "--sidebar", use: "Sidebars and settings" },
+        { name: "Raised", property: "--raised", use: "Message box and buttons" },
+        { name: "Floating", property: "--floating", use: "Menus and your messages" },
+        { name: "Text", property: "--ink", use: "Names and messages" },
+        { name: "Quiet text", property: "--quiet", use: "Details and labels" },
+        {
+          name: "Accent",
+          property: "--accent",
+          use: "Main button, running work, selected rows, focus",
+        },
+        { name: "Ready", property: "--ready", use: "Work that has ended" },
+        { name: "Input", property: "--input", use: "The agent asked something" },
+        { name: "Failed", property: "--failed", use: "Errors and missing files" },
+      ];
+
+      const paletteView = (styles) =>
+        palette
+          .map(
+            ({ name, property, use }) => `
+              <div>
+                <span class="swatch" style="background: var(${property})"></span>
+                <b class="name">${name}</b> <span class="quiet">${styles.getPropertyValue(property)}</span>
+                <p class="quiet">${use}</p>
+              </div>`
+          )
+          .join("");
+
+      const wireframe = document.querySelector("#wireframe");
+      const app = document.querySelector("#app");
+      const notes = document.querySelector("#notes");
+      const fileInput = document.querySelector("#files");
+      let state = firstOpen;
+
+      const showLatestMessages = (container) =>
+        container
+          .querySelectorAll(".messages")
+          .forEach((messages) => (messages.scrollTop = messages.scrollHeight));
+
+      const render = () => {
+        app.innerHTML = appView(state);
+        notes.innerHTML = notesView(state);
+        showLatestMessages(app);
+      };
+
+      const refreshComposer = () => {
+        if (!app.querySelector(".composer")) return;
+        const project = selectedProject(state);
+        app.querySelector(".command-menu").innerHTML = commandMenuView(project);
+        app.querySelector(".send-button").innerHTML = sendButtonView(project);
+      };
+
+      const update = (nextState) => {
+        state = nextState;
+        render();
+      };
+
+      const refreshLiveParts = () => {
+        const rows = app.querySelector(".rows");
+        const messages = app.querySelector(".messages");
+        if (rows) rows.innerHTML = rowsView(state);
+        if (messages) messages.innerHTML = messagesView(selectedProject(state));
+        refreshComposer();
+        showLatestMessages(app);
+      };
+
+      const toggle = (list, item) =>
+        list.includes(item) ? list.filter((other) => other !== item) : [...list, item];
+
+      const openProject = (id) =>
+        changeProject({ ...state, selectedId: id }, id, ({ notice }) => ({
+          notice: notice === "ready" ? null : notice,
+        }));
+
+      const actions = {
+        "finish-onboarding": () => ({ ...state, onboarded: true }),
+        "open-settings": () => ({ ...state, modal: "settings", settingsSection: "agents" }),
+        "open-settings-section": ({ id }) => ({ ...state, settingsSection: id }),
+        "choose-theme": ({ name }) => ({ ...state, theme: name }),
+        "run-command": ({ name }) => runCommand(state, name),
+        "stop-work": () => endWork(state, state.selectedId, [stopped]),
+        "remove-media": ({ id }) => removeMedia(state, id),
+        "close-modal": () => ({ ...state, modal: null, pickedIds: [] }),
+        "set-up-agent": () => enterSetupPhase(state, "installing", 3000),
+        "open-sign-in": () => enterSetupPhase(state, "signingIn", 3000),
+        "cancel-setup": () => enterSetupPhase(state, "notSetUp"),
+        "pretend-set-up": () => enterSetupPhase(state, "ready"),
+        "toggle-detail": ({ detail }) => ({
+          ...state,
+          openDetail: state.openDetail === detail ? null : detail,
+        }),
+        "toggle-agent": ({ id }) => ({
+          ...state,
+          connectedAgents: toggle(state.connectedAgents, id),
+        }),
+        "create-project": () => createProject(discardRecording(state)),
+        "open-project": ({ id }) => {
+          state = discardRecording(state);
+          return openProject(id);
+        },
+        "toggle-finished": ({ id }) =>
+          changeProject(state, id, ({ finished }) => ({
+            finished: !finished,
+            notice: null,
+            movedAt: Date.now(),
+          })),
+        "toggle-shelf": ({ shelf }) => ({
+          ...state,
+          openShelves: toggle(state.openShelves, shelf),
+        }),
+        "select-tab": ({ tab }) => changeLayout(state, { activeTab: tab }),
+        "toggle-media": () =>
+          changeLayout(state, { mediaOpen: !selectedProject(state).layout.mediaOpen }),
+        "toggle-menu": ({ menu }) => ({
+          ...state,
+          openMenu: state.openMenu === menu ? null : menu,
+        }),
+        "choose-model": ({ name }) => changeSelected(state, () => ({ model: name })),
+        "choose-permissions": ({ name }) => changeSelected(state, () => ({ permissions: name })),
+        "toggle-recording": () => toggleRecording(state),
+        "detach-media": ({ id: detachedId }) =>
+          changeSelected(state, ({ attachedIds }) => ({
+            attachedIds: attachedIds.filter((id) => id !== detachedId),
+          })),
+        "browse-files": ({ purpose }) => {
+          fileInput.dataset.purpose = purpose;
+          fileInput.click();
+          return state;
+        },
+        "open-store": () => ({ ...state, modal: "store" }),
+        "pick-media": ({ id }) => ({ ...state, pickedIds: toggle(state.pickedIds, id) }),
+        "use-picked": () => ({
+          ...useMedia(state, state.pickedIds),
+          modal: null,
+          pickedIds: [],
+        }),
+        "open-preview": ({ id }) => ({ ...state, modal: "preview", previewId: id }),
+        "pretend-render": () => startWork(state, state.selectedId, "rendering"),
+        "start-over": () => firstOpen,
+      };
+
+      const closeMenu = () => {
+        state = { ...state, openMenu: null };
+        app.querySelector(".popover")?.remove();
+        app
+          .querySelector('[data-action="toggle-menu"][aria-expanded="true"]')
+          ?.setAttribute("aria-expanded", "false");
+      };
+
+      wireframe.addEventListener("click", (event) => {
+        const target = event.target.closest("[data-action]");
+        if (target?.dataset.action !== "toggle-menu") closeMenu();
+        if (!target) return;
+        const clickedInsideModal = target.classList.contains("overlay") && event.target !== target;
+        if (clickedInsideModal) return;
+        update(actions[target.dataset.action](target.dataset));
+      });
+
+      document.querySelector("#screens").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-screen]");
+        if (!button) return;
+        update(screens.find(({ id }) => id === button.dataset.screen).frames[0].state);
+        wireframe.scrollIntoView();
+      });
+
+      const typeName = (input, typedName) => {
+        state = { ...state, typedName };
+        const name = typedName ?? selectedProject(state).name;
+        if (input.value !== name) input.value = name;
+        const error = titleErrorText(state, state.selectedId, name);
+        input.setAttribute("aria-invalid", error !== "");
+        app.querySelector(".title-error").textContent = error;
+      };
+
+      const handleTitleKey = (event) => {
+        const input = event.target;
+        if (event.key === "Escape") {
+          typeName(input, null);
+          input.blur();
+        }
+        if (event.key !== "Enter") return;
+        event.preventDefault();
+        if (!isNameTakenByOther(state, state.selectedId, input.value)) input.blur();
+      };
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && state.modal) return update(actions["close-modal"]());
+        if (event.key === "Escape" && state.openMenu) return closeMenu();
+        if (event.key === "Escape" && selectedProject(state)?.recordingSince) {
+          return update(discardRecording(state));
+        }
+        if (event.target.dataset.field === "title") return handleTitleKey(event);
+        const sends =
+          event.key === "Enter" && !event.shiftKey && event.target.dataset.field === "message";
+        if (!sends) return;
+        event.preventDefault();
+        event.target.form.requestSubmit();
+      });
+
+      const fieldInputs = {
+        title: (value, input) => typeName(input, value),
+        search: (value) => {
+          state = { ...state, search: value };
+          app.querySelector(".rows").innerHTML = rowsView(state);
+        },
+        message: (value) => {
+          state = changeSelected(state, () => ({ draft: value }));
+          refreshComposer();
+        },
+      };
+
+      wireframe.addEventListener("input", (event) => {
+        fieldInputs[event.target.dataset.field]?.(event.target.value, event.target);
+      });
+
+      wireframe.addEventListener("change", (event) => {
+        if (event.target.dataset.field !== "title") return;
+        state = renameProject(state, state.selectedId, event.target.value);
+        const { id, name } = selectedProject(state);
+        typeName(event.target, null);
+        app
+          .querySelectorAll(`[data-name-of="${id}"]`)
+          .forEach((label) => (label.textContent = name));
+      });
+
+      wireframe.addEventListener("submit", (event) => {
+        event.preventDefault();
+        closeMenu();
+        state = finishRecording(state);
+        const project = selectedProject(state);
+        const text = project.draft.trim();
+        if (text === "" && project.attachedIds.length === 0) return;
+        const [command] = matchingCommands(project);
+        update(command ? runCommand(state, command.name) : sendMessage(state, text));
+        app.querySelector('[data-field="message"]').focus();
+      });
+
+      const followPointer = (onMove, onEnd) => {
+        const stop = new AbortController();
+        const end = (event) => {
+          stop.abort();
+          onEnd(event);
+        };
+        document.addEventListener("pointermove", onMove, { signal: stop.signal });
+        document.addEventListener("pointerup", end, { signal: stop.signal });
+        document.addEventListener("pointercancel", end, { signal: stop.signal });
+      };
+
+      const resizeSplit = () => {
+        const panes = app.querySelector(".panes");
+        const bounds = panes.getBoundingClientRect();
+        const ratioAt = ({ clientX }) =>
+          Math.min(80, Math.max(20, ((clientX - bounds.left) / bounds.width) * 100));
+        const show = (event) => panes.style.setProperty("--ratio", `${ratioAt(event)}%`);
+        const save = (event) => {
+          const { split } = selectedProject(state).layout;
+          update(changeLayout(state, { split: { ...split, ratio: ratioAt(event) } }));
+        };
+        followPointer(show, save);
+      };
+
+      const findDrop = (tab, { clientX, clientY }) => {
+        const pane = document.elementFromPoint(clientX, clientY)?.closest("#app .pane");
+        if (!pane) return null;
+        const { split } = selectedProject(state).layout;
+        const bounds = pane.getBoundingClientRect();
+        if (split) {
+          if (pane.dataset.pane === tab) return null;
+          return { layout: { split: null, activeTab: tab }, label: "Join tabs", bounds };
+        }
+        const overTabs = clientY < pane.querySelector(".tabs").getBoundingClientRect().bottom;
+        if (overTabs) return null;
+        const half = bounds.width / 2;
+        const side = clientX < bounds.left + half ? "left" : "right";
+        return {
+          layout: { split: splitWith(tab, side) },
+          label: `Split ${side}`,
+          bounds: { left: side === "left" ? bounds.left : bounds.left + half, width: half },
+        };
+      };
+
+      const pullTab = (start, tab) => {
+        const panes = app.querySelector(".panes");
+        const ghost = Object.assign(document.createElement("div"), {
+          className: "ghost",
+          textContent: tabNames[tab],
+        });
+        const target = Object.assign(document.createElement("div"), { className: "target" });
+        const isPulled = ({ clientX, clientY }) =>
+          Math.hypot(clientX - start.clientX, clientY - start.clientY) > 6;
+
+        const show = (event) => {
+          if (!isPulled(event)) return;
+          document.body.append(ghost);
+          ghost.style.left = `${event.clientX + 8}px`;
+          ghost.style.top = `${event.clientY + 8}px`;
+          const drop = findDrop(tab, event);
+          if (!drop) return target.remove();
+          panes.append(target);
+          target.textContent = drop.label;
+          target.style.left = `${drop.bounds.left - panes.getBoundingClientRect().left}px`;
+          target.style.width = `${drop.bounds.width}px`;
+        };
+
+        const finish = (event) => {
+          ghost.remove();
+          target.remove();
+          if (event.type === "pointercancel" || !isPulled(event)) return;
+          const drop = findDrop(tab, event);
+          if (drop) update(changeLayout(state, drop.layout));
+        };
+
+        followPointer(show, finish);
+      };
+
+      app.addEventListener("pointerdown", (event) => {
+        if (event.button !== 0) return;
+        const tab = event.target.closest(".tab");
+        if (tab) return pullTab(event, tab.dataset.tab);
+        if (event.target.closest(".divider")) {
+          event.preventDefault();
+          resizeSplit();
+        }
+      });
+
+      const mediaFiles = (files) =>
+        [...files].filter((file) => /^(image|video|audio)\//.test(file.type));
+
+      fileInput.addEventListener("change", () => {
+        update(addFiles(state, mediaFiles(fileInput.files), fileInput.dataset.purpose));
+        fileInput.value = "";
+      });
+
+      const dropAreaAt = (event) => event.target.closest?.("#app .media, #app .composer") ?? null;
+
+      const markDropArea = (area) =>
+        app
+          .querySelectorAll(".media, .composer")
+          .forEach((element) => element.classList.toggle("dropping", element === area));
+
+      document.addEventListener("dragover", (event) => {
+        event.preventDefault();
+        markDropArea(dropAreaAt(event));
+      });
+
+      document.addEventListener("drop", (event) => {
+        event.preventDefault();
+        const area = dropAreaAt(event);
+        markDropArea(null);
+        if (!area) return;
+        const purpose = area.matches(".media") ? "project" : "message";
+        update(addFiles(state, mediaFiles(event.dataTransfer.files), purpose));
+      });
+
+      const advanceSetup = () => {
+        const { phase, endsAt } = state.setup;
+        const isTyping = document.activeElement?.matches("#app [data-field]");
+        if (isTyping) return;
+        if (endsAt && endsAt <= Date.now()) update(enterSetupPhase(state, nextSetupPhase[phase]));
+      };
+
+      const tick = () => {
+        advanceSetup();
+        const ended = state.projects.filter(({ work }) => work && work.endsAt <= Date.now());
+        if (ended.length > 0) {
+          state = ended.reduce(completeWork, state);
+          refreshLiveParts();
+        }
+        document
+          .querySelectorAll("[data-since]")
+          .forEach((label) => (label.textContent = durationLabel(Number(label.dataset.since))));
+      };
+
+      const staticScreens = document.querySelector("#screens");
+      staticScreens.innerHTML = screens.map(screenView).join("");
+      showLatestMessages(staticScreens);
+      render();
+      document.querySelector(".palette").innerHTML = paletteView(
+        getComputedStyle(document.documentElement)
+      );
+      setInterval(tick, 1000);
+      if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+    </script>
+  </body>
+</html>

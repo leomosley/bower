@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>bower ux</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --page: #0a0a0a;
+        --ink: #f5f5f5;
+        --quiet: #a3a3a3;
+        --line: #333;
+        --soft: #191919;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        max-width: 46rem;
+        margin: 0 auto;
+        padding: 3rem 1.5rem 6rem;
+        background: var(--page);
+        color: var(--ink);
+        font:
+          16px/1.6 Geist,
+          system-ui,
+          sans-serif;
+      }
+      h1,
+      h2,
+      h3 {
+        line-height: 1.25;
+      }
+      h2 {
+        margin: 0;
+        font-size: 1.35rem;
+      }
+      h3 {
+        margin: 1.5rem 0 0.25rem;
+        color: var(--quiet);
+        font-size: 0.9rem;
+        font-weight: 600;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 3px;
+      }
+      section {
+        margin-top: 3rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--line);
+        scroll-margin-top: 1rem;
+      }
+      section > header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+      section > header a {
+        flex-shrink: 0;
+        font-size: 0.9rem;
+      }
+      ul,
+      ol {
+        margin: 0.25rem 0 0;
+        padding-left: 1.4rem;
+      }
+      li {
+        margin: 0.3rem 0;
+      }
+      .reference {
+        color: var(--quiet);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>bower ux</h1>
+    <p>
+      How bower works for the person using it. The screens are drawn in
+      <a href="ui.html">ui.html</a>, and each one links back to its section here.
+    </p>
+    <p>
+      This is a living document. Change it as bower changes, so it always says how bower works now.
+    </p>
+    <p>
+      The main lists are what Leo decided. Parts taken from T3 Code are marked, and describe how
+      that app works today. There are no open questions.
+    </p>
+
+    <nav aria-label="Sections">
+      <ol>
+        <li><a href="#onboarding">Onboarding</a></li>
+        <li><a href="#connect-agent">Home, no agent configured</a></li>
+        <li><a href="#settings">Settings</a></li>
+        <li><a href="#home">Home, no project selected</a></li>
+        <li><a href="#sidebar">Left sidebar</a></li>
+        <li><a href="#new-project">New project</a></li>
+        <li><a href="#title">Project title</a></li>
+        <li><a href="#tabs">Agent and editing tabs</a></li>
+        <li><a href="#chat">Agent chat</a></li>
+        <li><a href="#split">Split view</a></li>
+        <li><a href="#media">Media sidebar</a></li>
+        <li><a href="#preview">Media preview</a></li>
+        <li><a href="#remembered-layout">Remembered layout</a></li>
+      </ol>
+    </nav>
+
+    <section id="onboarding">
+      <header>
+        <h2>Onboarding</h2>
+        <a href="ui.html#onboarding">See it</a>
+      </header>
+      <ul>
+        <li>A centred message briefly explains what bower is, with the bower logo above it.</li>
+        <li>It says: "An agent first local application for creating edits."</li>
+        <li>There is an x at the top and a "Get started" button in the middle.</li>
+        <li>Clicking either one reveals the home page.</li>
+        <li>It only shows the first time bower is opened.</li>
+        <li>It stays simple.</li>
+        <li>The logo is just a "b" for now. The real one comes later.</li>
+      </ul>
+    </section>
+
+    <section id="connect-agent">
+      <header>
+        <h2>Home, no agent configured</h2>
+        <a href="ui.html#connect-agent">See it</a>
+      </header>
+      <ul>
+        <li>A message centred in the page says "Connect an agent".</li>
+        <li>It shows all the different agent logos, cleanly, slightly overlapped.</li>
+        <li>
+          Claude is the only agent at first, so there is one logo. bower will be open source and
+          people can add other agents.
+        </li>
+        <li>Selecting it opens the <a href="#settings">settings modal</a>.</li>
+        <li>
+          The left sidebar is already there and you can create projects. The agent tab of a project
+          asks you to connect an agent.
+        </li>
+      </ul>
+    </section>
+
+    <section id="settings">
+      <header>
+        <h2>Settings</h2>
+        <a href="ui.html#settings">See it</a>
+      </header>
+      <ul>
+        <li>Settings is a modal that fills most of the screen.</li>
+        <li>It has its own sidebar.</li>
+        <li>It can be modelled on the T3 Code desktop app.</li>
+        <li>It has two sections for now: Agents, and Appearance for theming. Keep it simple.</li>
+        <li>Appearance has one choice: a System, Light or Dark theme.</li>
+      </ul>
+      <h3>Setting up Claude, taken from T3 Code</h3>
+      <ul class="reference">
+        <li>
+          bower checks whether Claude Code is installed and signed in. If it is, Claude is ready
+          straight away and "Connect an agent" never shows.
+        </li>
+        <li>If it isn't, Claude is listed as "Not set up" with a Set up button.</li>
+        <li>
+          Step 1 installs Claude Code with Anthropic's own installer. "Show command" shows what
+          runs. bower skips this step if Claude Code is already installed.
+        </li>
+        <li>
+          Step 2 signs in. A button opens claude.ai in your browser, and bower notices when you are
+          done. bower never asks for your password.
+        </li>
+        <li>
+          "Other ways to sign in" has an Anthropic Console account, or doing it in a terminal.
+        </li>
+        <li>Cancel stops the setup. If a step fails, you see why and can retry.</li>
+        <li>Once it is ready, a switch turns Claude off and on.</li>
+      </ul>
+      <h3>In T3 Code</h3>
+      <ul class="reference">
+        <li>The modal sits over the app with a margin around it.</li>
+        <li>
+          Its sidebar has a search box, then sections in groups. One group is called Agents, and its
+          first section, Providers, is where you set up an agent.
+        </li>
+        <li>The right side has the section name and a close button above the settings.</li>
+      </ul>
+    </section>
+
+    <section id="home">
+      <header>
+        <h2>Home, no project selected</h2>
+        <a href="ui.html#home">See it</a>
+      </header>
+      <ul>
+        <li>This shows when an agent is configured and no project is selected.</li>
+        <li>You always land here when you reopen bower, not in your last project.</li>
+        <li>
+          The main page is empty except for a message: "Select a project or
+          <u>create a new one</u>".
+        </li>
+        <li>
+          "Create a new one" is underlined. Pressing it creates a
+          <a href="#new-project">new project</a>.
+        </li>
+      </ul>
+    </section>
+
+    <section id="sidebar">
+      <header>
+        <h2>Left sidebar</h2>
+        <a href="ui.html#sidebar">See it</a>
+      </header>
+      <ul>
+        <li>The sidebar is on the left and is global. It is the same whichever project is open.</li>
+        <li>It takes the design and flow of the T3 Code sidebar: an inbox.</li>
+        <li>It has three sections, in this order: Input, Working, Finished.</li>
+      </ul>
+      <h3>Input</h3>
+      <ul>
+        <li>The top section. It has no label. Its place at the top shows what it is.</li>
+        <li>
+          It holds every project where nothing is being done but the project isn't finished. The
+          agent doesn't have to be asking for something.
+        </li>
+      </ul>
+      <h3>Working</h3>
+      <ul>
+        <li>
+          Projects where something is happening, such as the agent editing or a video rendering.
+        </li>
+      </ul>
+      <h3>Finished</h3>
+      <ul>
+        <li>Projects you marked as finished yourself. bower never does this for you.</li>
+        <li>It means you don't expect to touch the project again.</li>
+        <li>You can't finish a project while it is working.</li>
+        <li>
+          Any change to the content of the edit brings the project back out of Finished. A change to
+          anything else, such as its name or layout, doesn't.
+        </li>
+      </ul>
+      <h3>Taken from T3 Code</h3>
+      <ul class="reference">
+        <li>
+          Working and Finished are headings with a count, at the bottom of the sidebar. They start
+          collapsed. If the open project is in a collapsed section, its row still shows.
+        </li>
+        <li>
+          Rows in Input and Working are cards. Rows in Finished are one line, 36 pixels high, with
+          dimmer text. T3 Code's card has three lines and is 78 pixels high. bower's has two and is
+          54, because a row has no separate project name to show.
+        </li>
+        <li>
+          The right of each row says how long ago the project changed. While something is running it
+          has a dashed blue circle and a running time instead, such as "Working 14s".
+        </li>
+        <li>
+          Working rows are quieter than rows that want your attention. When the work ends, the
+          project goes to the top of Input with a green "Ready" until you open it. T3 Code calls
+          this "Done", which is too close to Finished.
+        </li>
+        <li>
+          A row in Input can also show "Input" in purple when the agent asked you something, or
+          "Failed" in red.
+        </li>
+        <li>
+          The Claude icon is at the bottom right of a card. While something is running, the text
+          beside it says what.
+        </li>
+        <li>Hovering a card swaps its status for a Finish button. Finished rows get an undo.</li>
+        <li>Rendering a finished project shows it in Working, then it goes back to Finished.</li>
+        <li>Search and new project are at the top. Settings is at the bottom.</li>
+      </ul>
+    </section>
+
+    <section id="new-project">
+      <header>
+        <h2>New project</h2>
+        <a href="ui.html#new-project">See it</a>
+      </header>
+      <ul>
+        <li>Creating a project drops you straight into the editing view.</li>
+        <li>The left sidebar is still there.</li>
+        <li>The editing view opens instantly on the agent chat.</li>
+      </ul>
+    </section>
+
+    <section id="title">
+      <header>
+        <h2>Project title</h2>
+        <a href="ui.html#title">See it</a>
+      </header>
+      <ul>
+        <li>The top header has the project name, left aligned. You can edit it there.</li>
+        <li>bower generates the first name: "New Project".</li>
+        <li>If "New Project" exists, the next one is "New Project 1".</li>
+        <li>The check for an existing name ignores upper and lower case.</li>
+        <li>A name can't start or end with a space. bower trims the spaces for you.</li>
+        <li>If you clear the name and leave the title, the old name comes back.</li>
+        <li>
+          You can't submit a name another project has. bower says the name is taken and keeps you in
+          the title.
+        </li>
+        <li>If you click away while the name is taken, the old name comes back.</li>
+      </ul>
+    </section>
+
+    <section id="tabs">
+      <header>
+        <h2>Agent and editing tabs</h2>
+        <a href="ui.html#tabs">See it</a>
+      </header>
+      <ul>
+        <li>By default the main body is a tab view.</li>
+        <li>You switch between two tabs: the agent and the editing.</li>
+        <li>
+          The editing tab holds the editing client, which uses the extended HyperFrames engine.
+        </li>
+      </ul>
+    </section>
+
+    <section id="chat">
+      <header>
+        <h2>Agent chat</h2>
+        <a href="ui.html#chat">See it</a>
+      </header>
+      <ul>
+        <li>Each project has one conversation with the agent.</li>
+        <li>You can clear the context, or compact it with <code>/compact</code>.</li>
+        <li>The chat copies T3 Code's.</li>
+        <li>
+          The message box has file attachments, voice input, a model picker and permission modes.
+        </li>
+        <li>Files you attach also join the project's media.</li>
+      </ul>
+      <h3>Taken from T3 Code</h3>
+      <ul class="reference">
+        <li>
+          <code>/clear</code> gives the agent an empty context in the same conversation. Earlier
+          messages stay visible above a "New session" line.
+        </li>
+        <li>
+          <code>/compact</code> has the agent summarise the conversation to free up context. It
+          leaves a "Context compacted" line.
+        </li>
+        <li>Typing / lists the commands above the message box.</li>
+        <li>
+          You attach files with the paperclip or by dropping them on the message box. Removing one
+          from the message leaves it in the project.
+        </li>
+        <li>
+          The microphone records until you press stop. Your words go into the message box to check
+          before you send. Escape discards the recording. T3 Code can turn speech into text on your
+          own computer.
+        </li>
+        <li>
+          The permission modes are Supervised, Auto-accept edits, Auto and Full access. Full access
+          is the default.
+        </li>
+        <li>
+          Your messages are bubbles on the right. The agent's replies are plain text. Above each
+          reply a line says how long the agent worked.
+        </li>
+        <li>
+          Enter sends and Shift+Enter adds a line. While the agent works, the send button becomes a
+          stop button until you type.
+        </li>
+      </ul>
+    </section>
+
+    <section id="split">
+      <header>
+        <h2>Split view</h2>
+        <a href="ui.html#split">See it</a>
+      </header>
+      <ul>
+        <li>You can pull a tab out to see both side by side in a split window view.</li>
+        <li>You can resize the split.</li>
+        <li>Drag a tab to the left or right half of the body to split it.</li>
+        <li>Drag a tab onto the other pane to join them again.</li>
+        <li>Tabs stay in their own project. You can't drag one into another project.</li>
+      </ul>
+    </section>
+
+    <section id="media">
+      <header>
+        <h2>Media sidebar</h2>
+        <a href="ui.html#media">See it</a>
+      </header>
+      <ul>
+        <li>A sidebar on the right, similar to T3 Code's. It is not a tab.</li>
+        <li>It collapses, and is collapsed by default.</li>
+        <li>It is specific to the open project and shows the media selected for it.</li>
+        <li>
+          You can add media from here in three ways: drag and drop media and music files, pick files
+          with the computer's own file viewer, or choose something already in the media store.
+        </li>
+        <li>Files you add here also go into the media store, so other projects can use them.</li>
+        <li>bower never moves or copies the files. It records the path to each one.</li>
+        <li>
+          If a file is moved or deleted, bower shows "File missing" in the media store, and in the
+          timeline if the edit uses it.
+        </li>
+        <li>The files show as thumbnails.</li>
+        <li>Clicking one opens a <a href="#preview">preview</a>.</li>
+        <li>
+          Hovering a thumbnail shows a small x in a circle at its top right. Clicking it takes the
+          file out of the project and leaves it in the media store.
+        </li>
+        <li>
+          If the edit uses the file, bower asks you to confirm first. The file then shows as "File
+          missing" in the timeline.
+        </li>
+      </ul>
+      <h3>In T3 Code</h3>
+      <ul class="reference">
+        <li>A button at the right end of the header opens and closes the right panel.</li>
+        <li>The panel sits beside the main body and takes width from it.</li>
+      </ul>
+    </section>
+
+    <section id="preview">
+      <header>
+        <h2>Media preview</h2>
+        <a href="ui.html#preview">See it</a>
+      </header>
+      <ul>
+        <li>Clicking a file in the media sidebar previews it in a modal.</li>
+      </ul>
+    </section>
+
+    <section id="remembered-layout">
+      <header>
+        <h2>Remembered layout</h2>
+        <a href="ui.html#remembered-layout">See it</a>
+      </header>
+      <ul>
+        <li>Each project remembers the UI configuration it was using.</li>
+        <li>
+          That covers the open tab, the split and its size, and whether the media sidebar is open.
+        </li>
+      </ul>
+    </section>
+  </body>
+</html>
