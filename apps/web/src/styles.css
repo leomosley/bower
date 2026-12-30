@@ -36,6 +36,18 @@
 }
 
 @theme {
+  --padding-unit: 0.1875rem;
+  --padding-1: calc(var(--padding-unit) * 1);
+  --padding-1\.5: calc(var(--padding-unit) * 1.5);
+  --padding-2: calc(var(--padding-unit) * 2);
+  --padding-2\.5: calc(var(--padding-unit) * 2.5);
+  --padding-3: calc(var(--padding-unit) * 3);
+  --padding-4: calc(var(--padding-unit) * 4);
+  --padding-5: calc(var(--padding-unit) * 5);
+  --padding-6: calc(var(--padding-unit) * 6);
+  --padding-8: calc(var(--padding-unit) * 8);
+  --padding-10: calc(var(--padding-unit) * 10);
+  --padding-15: calc(var(--padding-unit) * 15);
   --radius-xs: 2px;
   --radius-sm: 3px;
   --radius-md: 4px;
@@ -123,11 +135,11 @@
 }
 .prose ul {
   list-style: disc;
-  padding-left: 1.25rem;
+  padding-left: var(--padding-6);
 }
 .prose ol {
   list-style: decimal;
-  padding-left: 1.25rem;
+  padding-left: var(--padding-6);
 }
 .prose a {
   color: var(--accent-ink);
@@ -145,7 +157,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   background: var(--floating);
-  padding: 12px;
+  padding: var(--padding-3);
 }
 .prose pre code {
   background: none;
@@ -153,6 +165,6 @@
 }
 .prose :is(th, td) {
   border: 1px solid var(--line);
-  padding: 4px 8px;
+  padding: var(--padding-1) var(--padding-2);
   text-align: left;
 }

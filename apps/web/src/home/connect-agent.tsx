@@ -10,7 +10,7 @@ export function ConnectAgent() {
         to="/settings/agents"
         className="grid justify-items-center gap-4 rounded-xl px-8 py-6 font-medium transition-colors hover:bg-hover"
       >
-        <span className="flex pl-3">
+        <span className="flex pl-4">
           {agents.map(({ id }) => (
             <span
               key={id}

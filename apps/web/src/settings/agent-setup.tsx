@@ -125,7 +125,7 @@ export function AgentSetup({ agent }: { agent: Agent }) {
   const { _tag: phase } = agent.phase;
   const current = phase === "Installing" || phase === "InstallFailed" ? 1 : 2;
   return (
-    <ol className="grid gap-3 border-b border-line py-3 pr-4 pb-4 pl-12">
+    <ol className="grid gap-3 border-b border-line py-3 pr-4 pb-4 pl-15">
       <Step number={1} title={current > 1 ? "Installed" : "Install Claude Code"} current={current}>
         <InstallStep agent={agent} />
       </Step>

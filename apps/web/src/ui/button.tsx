@@ -9,9 +9,9 @@ const variants = {
 } as const;
 
 const sizes = {
-  regular: "h-8 rounded-lg px-[11px]",
+  regular: "h-8 rounded-lg px-3",
   small: "h-7 rounded-lg px-2",
-  control: "h-6 rounded-md px-[7px] text-xs font-normal",
+  control: "h-6 rounded-md px-2 text-xs font-normal",
   icon: "size-7 rounded-lg",
   tiny: "size-6 rounded-md",
 } as const;

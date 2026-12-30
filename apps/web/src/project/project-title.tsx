@@ -40,7 +40,7 @@ export function ProjectTitle({ project: { id, name } }: { project: ProjectSummar
         onChange={({ target }) => setTyped(target.value)}
         onBlur={leave}
         onKeyDown={handleKey}
-        className="-ml-[7px] w-80 min-w-0 rounded-md border border-transparent px-1.5 py-1 font-medium outline-none hover:border-line focus:border-line aria-invalid:border-failed"
+        className="-ml-1 w-80 min-w-0 rounded-md border border-transparent px-1 py-1 font-medium outline-none hover:border-line focus:border-line aria-invalid:border-failed"
       />
       <span role="alert" className="shrink-0 text-xs text-failed">
         {isTaken ? "Another project has that name" : ""}

@@ -145,7 +145,7 @@ export function Composer({ project, isWaiting }: { project: ProjectSummary; isWa
           setHighlighted(0);
           changeDraft((current) => ({ ...current, text: target.value }));
         }}
-        className="block field-sizing-content max-h-60 min-h-[69px] w-full resize-none px-4 pt-[15px] pb-1 outline-none"
+        className="block field-sizing-content max-h-60 min-h-[69px] w-full resize-none px-4 pt-4 pb-1 outline-none"
       />
       <footer className="flex items-center gap-1 px-2 pb-2">
         <IconButton
