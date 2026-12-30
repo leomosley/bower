@@ -10,10 +10,10 @@ import { useFileDrop } from "../media/use-file-drop.ts";
 import { joinClasses } from "../ui/classes.ts";
 import { IconButton } from "../ui/icon-button.tsx";
 import { SendButton, VoiceButton } from "./composer-buttons.tsx";
-import { ModelMenu, PermissionMenu } from "./composer-menus.tsx";
 import { CommandMenu } from "./command-menu.tsx";
 import { type Command, commandsFor } from "./commands.ts";
 import { emptyDraft, useDraft } from "./drafts.ts";
+import { ModelMenu } from "./model-menu.tsx";
 import { useVoice } from "./use-voice.ts";
 
 function Attachments({
@@ -156,7 +156,6 @@ export function Composer({ project, isWaiting }: { project: ProjectSummary; isWa
         />
         <span className="flex-1" />
         <ModelMenu project={project} />
-        <PermissionMenu project={project} />
         <VoiceButton voice={voice} />
         <SendButton
           canSend={canSend}
