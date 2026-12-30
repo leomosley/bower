@@ -107,7 +107,7 @@
 }
 
 @utility tab-open {
-  --tab-curve: 0.625rem;
+  --tab-curve: var(--radius-lg);
   position: relative;
   border-radius: var(--tab-curve) var(--tab-curve) 0 0;
   background: var(--body);
