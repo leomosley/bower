@@ -17,6 +17,9 @@
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
   --color-accent-ink: var(--accent-ink);
+  --color-accent-hover: var(--accent-hover);
+  --color-knob: var(--knob);
+  --color-stage: var(--stage);
   --color-hover: var(--hover);
   --color-selected: var(--selected);
   --color-ready: var(--ready);
@@ -41,6 +44,9 @@
   --accent: #0ea5e9;
   --on-accent: #06151d;
   --accent-ink: light-dark(#0369a1, #0ea5e9);
+  --accent-hover: color-mix(in srgb, var(--accent), white 20%);
+  --knob: #ffffff;
+  --stage: #000000;
   --hover: color-mix(in srgb, var(--accent) 8%, transparent);
   --selected: color-mix(in srgb, var(--accent) 15%, transparent);
   --ready: light-dark(#047857, #34d399);

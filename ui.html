@@ -27,6 +27,8 @@
         --hover: color-mix(in srgb, var(--accent) 8%, transparent);
         --selected: color-mix(in srgb, var(--accent) 15%, transparent);
         --accent: #0ea5e9;
+        --accent-hover: color-mix(in srgb, var(--accent), white 20%);
+        --knob: #ffffff;
         --on-accent: #06151d;
         --ready: #34d399;
         --input: #c4b5fd;
@@ -83,7 +85,7 @@
         font-weight: 500;
       }
       button.primary:hover {
-        background: color-mix(in srgb, var(--accent), white 20%);
+        background: var(--accent-hover);
       }
       button.primary:disabled {
         background: var(--floating);
@@ -1036,7 +1038,7 @@
         width: 14px;
         height: 14px;
         border-radius: 50%;
-        background: white;
+        background: var(--knob);
         content: "";
       }
       .switch[aria-checked="true"] {

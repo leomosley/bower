@@ -27,7 +27,7 @@ export function CommandMenu({
             aria-selected={index === highlighted}
             disabled={isWorking}
             onClick={() => onRun(command)}
-            className="flex min-h-7 items-center gap-2 rounded-[4px] px-2 py-1 text-left hover:bg-selected disabled:text-dim aria-selected:bg-selected"
+            className="flex min-h-7 items-center gap-2 rounded-sm px-2 py-1 text-left hover:bg-selected disabled:text-dim aria-selected:bg-selected"
           >
             <Icon size={14} aria-hidden="true" />
             {name}

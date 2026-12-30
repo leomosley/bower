@@ -33,7 +33,7 @@ export function VoiceButton({
       onClick={finish}
       className={buttonClasses("plain", "control", "text-failed")}
     >
-      <span className="size-2.5 rounded-[2px] bg-current" />
+      <span className="size-2.5 rounded-xs bg-current" />
       <RecordingTime since={voice.since} />
     </button>
   );
@@ -60,7 +60,7 @@ export function SendButton({
         className={roundClasses}
         onClick={onStop}
       >
-        <span className="size-2.5 rounded-[2px] bg-current" />
+        <span className="size-2.5 rounded-xs bg-current" />
       </button>
     );
   }

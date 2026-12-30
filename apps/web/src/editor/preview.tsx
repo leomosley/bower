@@ -64,7 +64,7 @@ export function Preview({ composition, onPick }: { composition: Composition; onP
         {hasPlayer && scale > 0 ? (
           <div
             style={{ width: width * scale, height: height * scale }}
-            className="relative overflow-hidden bg-black outline outline-line"
+            className="relative overflow-hidden bg-stage outline outline-line"
           >
             {[...new Set([shown, wanted])].map((version) => (
               <PlayerFrame
