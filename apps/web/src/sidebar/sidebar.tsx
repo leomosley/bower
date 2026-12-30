@@ -52,7 +52,7 @@ function Shelf({
 function Brand() {
   return (
     <div className="relative flex h-topbar shrink-0 items-center pl-topbar">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-art-base bg-art bg-cover bg-blend-screen mask-b-from-40% mask-b-to-95%" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-art-base bg-art bg-cover bg-top-left bg-blend-screen mask-b-from-60% mask-b-to-100% [image-rendering:pixelated]" />
       <Link
         to="/"
         aria-label="bower home"

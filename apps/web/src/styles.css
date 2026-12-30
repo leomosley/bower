@@ -24,7 +24,7 @@
   --color-on-art: var(--on-art);
   --color-art-hover: var(--art-hover);
   --color-art-base: var(--art-base);
-  --background-image-art: url("./sidebar/bower.webp");
+  --background-image-art: url("./sidebar/bower.png");
   --color-hover: var(--hover);
   --color-selected: var(--selected);
   --color-ready: var(--ready);
