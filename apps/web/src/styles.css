@@ -31,6 +31,8 @@
   --color-ready: var(--ready);
   --color-input: var(--input);
   --color-failed: var(--failed);
+  --width-sidebar: 16rem;
+  --width-sidebar-closed: 3rem;
   --width-dialog-small: min(26rem, var(--dialog-limit));
   --width-dialog: min(44rem, var(--dialog-limit));
   --width-dialog-large: min(54.5rem, var(--dialog-limit));
@@ -55,7 +57,6 @@
   --padding-15: calc(var(--padding-unit) * 15);
   --padding-sidebar: 0.5rem;
   --padding-row: 0.625rem;
-  --padding-topbar: 3.125rem;
   --height-topbar: 2.5rem;
   --height-tab-strip: 1.625rem;
   --height-dialog-header: 3.25rem;

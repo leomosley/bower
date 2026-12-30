@@ -1,6 +1,6 @@
 import type { ProjectSummary } from "@b0wer/contracts";
 import { Link, useParams } from "@tanstack/react-router";
-import { ChevronDown, Search, Settings, SquarePen } from "lucide-react";
+import { ChevronDown, PanelLeft, PanelLeftClose, Search, Settings, SquarePen } from "lucide-react";
 import { type ComponentType, useState } from "react";
 import { useShell } from "../app/shell.ts";
 import { useCreateProject } from "../app/use-create-project.ts";
@@ -49,22 +49,32 @@ function Shelf({
   );
 }
 
-function Brand() {
+function Brand({ isOpen, onToggle }: { isOpen: boolean; onToggle: () => void }) {
   return (
-    <div className="relative flex h-topbar shrink-0 items-center pl-topbar">
+    <div className="relative flex h-topbar shrink-0 items-center gap-3 px-row">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-11 bg-art-base bg-art bg-cover bg-top-left bg-blend-screen mask-b-from-70% mask-b-to-100% [image-rendering:pixelated]" />
-      <Link
-        to="/"
-        aria-label="bower home"
-        className="relative font-semibold tracking-tight text-on-art"
-      >
-        bower
-      </Link>
+      <IconButton
+        icon={isOpen ? PanelLeftClose : PanelLeft}
+        label={isOpen ? "Collapse sidebar" : "Expand sidebar"}
+        variant="art"
+        aria-expanded={isOpen}
+        onClick={onToggle}
+        className="relative"
+      />
+      {isOpen ? (
+        <Link
+          to="/"
+          aria-label="bower home"
+          className="relative font-semibold tracking-tight text-on-art"
+        >
+          bower
+        </Link>
+      ) : null}
     </div>
   );
 }
 
-export function Sidebar({ isOpen }: { isOpen: boolean }) {
+export function Sidebar({ isOpen, onToggle }: { isOpen: boolean; onToggle: () => void }) {
   const projects = useShell((shell) => shell.projects);
   const { projectId: selectedId } = useParams({ strict: false });
   const [search, setSearch] = useState("");
@@ -74,47 +84,52 @@ export function Sidebar({ isOpen }: { isOpen: boolean }) {
   return (
     <aside
       aria-label="Projects"
-      inert={!isOpen}
       className={joinClasses(
-        "flex min-h-0 w-64 shrink-0 flex-col border-r border-line transition-[margin]",
-        !isOpen && "-ml-64"
+        "flex min-h-0 shrink-0 flex-col border-r border-line",
+        isOpen ? "w-sidebar" : "w-sidebar-closed"
       )}
     >
-      <Brand />
-      <header className="relative flex items-center gap-1 p-sidebar">
-        <label className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md px-sidebar text-quiet transition-colors focus-within:bg-hover hover:bg-hover">
-          <Search size={16} strokeWidth={1.75} aria-hidden="true" />
-          <input
-            type="search"
-            placeholder="Search"
-            aria-label="Search projects"
-            value={search}
-            onChange={({ target }) => setSearch(target.value)}
-            className="w-full min-w-0 font-medium text-ink outline-none"
-          />
-        </label>
-        <IconButton icon={SquarePen} label="New project" onClick={createProject} />
-      </header>
-      <div className="flex min-h-0 flex-1 flex-col gap-px overflow-auto px-sidebar">
-        {projectsOn(found, "input").map((project) => (
-          <ProjectCard key={project.id} project={project} isSelected={project.id === selectedId} />
-        ))}
-        <div className="mt-auto flex flex-col gap-px">
-          <Shelf
-            title="Working"
-            projects={projectsOn(found, "working")}
-            selectedId={selectedId}
-            Row={ProjectCard}
-          />
-          <Shelf
-            title="Finished"
-            projects={projectsOn(found, "finished")}
-            selectedId={selectedId}
-            Row={FinishedRow}
-          />
+      <Brand isOpen={isOpen} onToggle={onToggle} />
+      <div hidden={!isOpen} className="flex min-h-0 flex-1 flex-col">
+        <header className="relative flex items-center gap-1 p-sidebar">
+          <label className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md px-sidebar text-quiet transition-colors focus-within:bg-hover hover:bg-hover">
+            <Search size={16} strokeWidth={1.75} aria-hidden="true" />
+            <input
+              type="search"
+              placeholder="Search"
+              aria-label="Search projects"
+              value={search}
+              onChange={({ target }) => setSearch(target.value)}
+              className="w-full min-w-0 font-medium text-ink outline-none"
+            />
+          </label>
+          <IconButton icon={SquarePen} label="New project" onClick={createProject} />
+        </header>
+        <div className="flex min-h-0 flex-1 flex-col gap-px overflow-auto px-sidebar">
+          {projectsOn(found, "input").map((project) => (
+            <ProjectCard
+              key={project.id}
+              project={project}
+              isSelected={project.id === selectedId}
+            />
+          ))}
+          <div className="mt-auto flex flex-col gap-px">
+            <Shelf
+              title="Working"
+              projects={projectsOn(found, "working")}
+              selectedId={selectedId}
+              Row={ProjectCard}
+            />
+            <Shelf
+              title="Finished"
+              projects={projectsOn(found, "finished")}
+              selectedId={selectedId}
+              Row={FinishedRow}
+            />
+          </div>
         </div>
       </div>
-      <footer className="px-row py-sidebar">
+      <footer className="mt-auto px-row py-sidebar">
         <Link
           to="/settings/agents"
           aria-label="Settings"

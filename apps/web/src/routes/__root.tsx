@@ -6,13 +6,11 @@ import {
   Scripts,
   useLocation,
 } from "@tanstack/react-router";
-import { PanelLeft, PanelLeftClose } from "lucide-react";
 import { type ReactNode, useEffect } from "react";
 import { shell, startShell } from "~/app/shell.ts";
 import { useStore } from "~/app/store.ts";
 import { Sidebar } from "~/sidebar/sidebar.tsx";
 import { useSidebar } from "~/sidebar/use-sidebar.ts";
-import { IconButton } from "~/ui/icon-button.tsx";
 import { Notices } from "~/ui/notices.tsx";
 import appCss from "~/styles.css?url";
 
@@ -43,19 +41,8 @@ function Workspace({ isWelcome }: { isWelcome: boolean }) {
   return isWelcome ? (
     <Navigate to="/" replace />
   ) : (
-    <div
-      data-sidebar={isOpen ? "open" : "closed"}
-      className="group/workspace relative flex h-full overflow-hidden"
-    >
-      <div className="absolute top-0 left-2.5 z-10 flex h-topbar items-center">
-        <IconButton
-          icon={isOpen ? PanelLeftClose : PanelLeft}
-          label={isOpen ? "Hide sidebar" : "Show sidebar"}
-          variant={isOpen ? "art" : "plain"}
-          onClick={toggle}
-        />
-      </div>
-      <Sidebar isOpen={isOpen} />
+    <div className="flex h-full overflow-hidden">
+      <Sidebar isOpen={isOpen} onToggle={toggle} />
       <Outlet />
     </div>
   );
