@@ -132,8 +132,12 @@
     right: 100%;
   }
 
-  &:first-child::before {
-    display: none;
+  &:first-child {
+    border-top-left-radius: 0;
+
+    &::before {
+      display: none;
+    }
   }
 
   &::after {
