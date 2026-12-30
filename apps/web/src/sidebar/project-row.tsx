@@ -11,7 +11,7 @@ import { useShell } from "../app/shell.ts";
 import { AgentLogo } from "../ui/agent-logo.tsx";
 import { joinClasses } from "../ui/classes.ts";
 import { aspectLabel, lengthLabel } from "./content-labels.ts";
-import { Age, ProjectStatus } from "./project-status.tsx";
+import { Age, ProjectStatus, WorkSpinner } from "./project-status.tsx";
 
 const workNames: Readonly<Record<WorkKind, string>> = {
   editing: "Agent is editing",
@@ -37,6 +37,13 @@ function ContentFacts({ content }: { content: ContentShape }) {
       <span title="Length">{lengthLabel(content.duration)}</span>
     </span>
   );
+}
+
+function CardIcon({ isWorking, hasAgent }: { isWorking: boolean; hasAgent: boolean }) {
+  if (isWorking) {
+    return <WorkSpinner />;
+  }
+  return hasAgent ? <AgentLogo className="size-3.5" /> : null;
 }
 
 const rowClasses = (isSelected: boolean) =>
@@ -88,7 +95,7 @@ export function ProjectCard({
         <span className="flex h-4 items-center gap-1.5 text-xs text-dim">
           {content ? <ContentFacts content={content} /> : null}
           <span className="flex-1 truncate text-right">{detail}</span>
-          {hasAgent ? <AgentLogo className="size-3.5" /> : null}
+          <CardIcon isWorking={work !== null} hasAgent={hasAgent} />
         </span>
       </Link>
       {work ? null : (

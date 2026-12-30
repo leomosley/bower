@@ -15,9 +15,18 @@ function WorkingStatus({ work: { startedAt } }: { work: Work }) {
   const now = useNow(1000);
   return (
     <span className={joinClasses(statusClasses, "text-accent-ink")}>
-      <CircleDashed size={14} aria-hidden="true" />
       Working {durationLabel(now - startedAt)}
     </span>
+  );
+}
+
+export function WorkSpinner() {
+  return (
+    <CircleDashed
+      size={14}
+      aria-hidden="true"
+      className="shrink-0 text-accent-ink motion-safe:animate-spin"
+    />
   );
 }
 
