@@ -64,7 +64,7 @@ const readModels = async (path: string): Promise<ReadonlyArray<AgentModel>> => {
     const models = await session.supportedModels();
     return models.map(({ value, displayName, description }) => ({
       id: value,
-      name: displayName,
+      name: displayName.replace(" (recommended)", ""),
       description,
     }));
   } finally {
