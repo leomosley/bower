@@ -34,7 +34,7 @@ function TabStrip({
           onPointerDown={(event) => onPull(event, tab)}
           className="group/tab touch-none px-1 text-xs font-medium text-quiet select-none hover:text-ink aria-selected:tab-open aria-selected:text-ink"
         >
-          <span className="flex h-6 items-center rounded-md px-2 transition-colors group-hover/tab:bg-body group-aria-selected/tab:bg-transparent">
+          <span className="flex h-5 items-center rounded-md px-2 transition-colors group-hover/tab:bg-body group-aria-selected/tab:bg-transparent">
             {tabNames[tab]}
           </span>
         </button>
