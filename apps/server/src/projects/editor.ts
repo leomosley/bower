@@ -26,7 +26,7 @@ import { Changes } from "../changes.ts";
 import { BowerConfig } from "../config.ts";
 import { Media } from "../media/media.ts";
 import { analyseSong, type SongAnalysis } from "./music.ts";
-import { type Project, Projects } from "./projects.ts";
+import { compositionFile, type Project, Projects } from "./projects.ts";
 import { RuntimeFiles } from "./runtime-files.ts";
 
 interface OpenProject {
@@ -45,8 +45,6 @@ interface OpenProject {
 
 const historyLimit = 200;
 const emptyCanvas: Composition = { width: 1080, height: 1920, duration: 0, clips: [] };
-
-const compositionFile = ({ path }: Pick<Project, "path">) => join(path, "index.html");
 
 const writeFileWhole = (path: string, content: string): void => {
   const unfinished = `${path}.saving`;

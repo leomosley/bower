@@ -17,6 +17,7 @@ import { Database } from "../database.ts";
 import { pickPaths } from "../dialogs.ts";
 import { Media } from "../media/media.ts";
 import { projects } from "../schema.ts";
+import { makeContentShapes } from "./content-shapes.ts";
 import { nextProjectName, sameName } from "./names.ts";
 import { RuntimeFiles } from "./runtime-files.ts";
 
@@ -26,8 +27,11 @@ type Changeable = Partial<
   Pick<Project, "layout" | "model" | "permission" | "sessionId" | "notice" | "finished" | "movedAt">
 >;
 
+export const compositionFile = ({ path }: Pick<Project, "path">): string =>
+  join(path, "index.html");
+
 export const isMissing = ({ path }: Pick<Project, "path">): boolean =>
-  !existsSync(join(path, "index.html"));
+  !existsSync(compositionFile({ path }));
 
 export class Projects extends Context.Service<
   Projects,
@@ -55,6 +59,7 @@ export class Projects extends Context.Service<
       const { shellChanged } = yield* Changes;
       const runtimeFiles = yield* RuntimeFiles;
       const media = yield* Media;
+      const contentShapeOf = makeContentShapes();
       const working = new Map<string, Partial<Record<Worker, Work>>>();
 
       const all = () => database.select().from(projects).all();
@@ -79,6 +84,7 @@ export class Projects extends Context.Service<
         missing: isMissing(project),
         work: workOf(project.id),
         media: [...media.linksOf(project.id)].map(([id, src]) => ({ id, src })),
+        content: contentShapeOf(compositionFile(project)),
       });
 
       const create = Effect.gen(function* () {

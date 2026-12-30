@@ -56,6 +56,13 @@ export type PermissionLevel = typeof PermissionLevel.Type;
 export const ProjectMedia = Schema.Struct({ id: Schema.String, src: Schema.String });
 export type ProjectMedia = typeof ProjectMedia.Type;
 
+export const ContentShape = Schema.Struct({
+  width: Schema.Finite,
+  height: Schema.Finite,
+  duration: Schema.Finite,
+});
+export type ContentShape = typeof ContentShape.Type;
+
 export const ProjectSummary = Schema.Struct({
   id: Schema.String,
   name: Schema.String,
@@ -70,6 +77,7 @@ export const ProjectSummary = Schema.Struct({
   model: Schema.NullOr(Schema.String),
   permission: PermissionLevel,
   media: Schema.Array(ProjectMedia),
+  content: Schema.NullOr(ContentShape),
 });
 export type ProjectSummary = typeof ProjectSummary.Type;
 

@@ -1,10 +1,16 @@
-import { isConnected, type ProjectSummary, type WorkKind } from "@b0wer/contracts";
+import {
+  type ContentShape,
+  isConnected,
+  type ProjectSummary,
+  type WorkKind,
+} from "@b0wer/contracts";
 import { Link } from "@tanstack/react-router";
 import { Check, Undo2 } from "lucide-react";
 import { call } from "../app/rpc.ts";
 import { useShell } from "../app/shell.ts";
 import { AgentLogo } from "../ui/agent-logo.tsx";
 import { joinClasses } from "../ui/classes.ts";
+import { aspectLabel, lengthLabel } from "./content-labels.ts";
 import { Age, ProjectStatus } from "./project-status.tsx";
 
 const workNames: Readonly<Record<WorkKind, string>> = {
@@ -22,6 +28,16 @@ const detailOf = ({ work, missing }: ProjectSummary, hasAgent: boolean): string 
   }
   return hasAgent ? "" : "No agent";
 };
+
+function ContentFacts({ content }: { content: ContentShape }) {
+  return (
+    <span className="flex gap-1.5 tabular-nums">
+      <span title="Aspect ratio">{aspectLabel(content)}</span>
+      <span aria-hidden="true">·</span>
+      <span title="Length">{lengthLabel(content.duration)}</span>
+    </span>
+  );
+}
 
 const rowClasses = (isSelected: boolean) =>
   joinClasses(
@@ -45,7 +61,7 @@ export function ProjectCard({
   project: ProjectSummary;
   isSelected: boolean;
 }) {
-  const { id, name, work, notice, layout } = project;
+  const { id, name, work, notice, layout, content } = project;
   const hasAgent = useShell(({ agents }) => agents.some(isConnected));
   const isQuiet = !isSelected && !notice;
   const detail = detailOf(project, hasAgent);
@@ -70,7 +86,8 @@ export function ProjectCard({
           </span>
         </span>
         <span className="flex h-4 items-center gap-1.5 text-xs text-dim">
-          <span className="flex-1 truncate">{detail}</span>
+          {content ? <ContentFacts content={content} /> : null}
+          <span className="flex-1 truncate text-right">{detail}</span>
           {hasAgent ? <AgentLogo className="size-3.5" /> : null}
         </span>
       </Link>
