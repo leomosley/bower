@@ -29,7 +29,7 @@ export function SettingsPage({ section }: { section: SettingsSection }) {
       <Modal
         open
         onClose={close}
-        className="h-[min(26rem,calc(100%-2rem))] w-[min(42rem,calc(100%-2rem))]"
+        className="h-[min(34rem,calc(100%-2rem))] w-[min(54.5rem,calc(100%-2rem))]"
       >
         <nav
           aria-label="Settings sections"
