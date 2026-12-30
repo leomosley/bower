@@ -1,6 +1,5 @@
 import {
   type CanUseTool,
-  type PermissionMode,
   type PermissionResult,
   query,
   type SDKMessage,
@@ -10,7 +9,6 @@ import {
   BowerError,
   type ChatContent,
   type ChatItem,
-  type PermissionLevel,
   Question,
   type WorkKind,
 } from "@b0wer/contracts";
@@ -25,7 +23,7 @@ import { Chat } from "./chat.ts";
 import { Claude } from "./claude.ts";
 import { modelIdFor } from "./models.ts";
 import { agentInstructions } from "./instructions.ts";
-import { changingTools, makeTools, readingTools } from "./tools.ts";
+import { makeTools } from "./tools.ts";
 
 interface Message {
   readonly text: string;
@@ -37,13 +35,6 @@ interface PendingRequest {
   readonly projectId: string;
   readonly settle: (answer: Answer) => void;
 }
-
-const permissionModes: Readonly<Record<PermissionLevel, PermissionMode>> = {
-  supervised: "default",
-  acceptEdits: "acceptEdits",
-  auto: "auto",
-  full: "bypassPermissions",
-};
 
 const decodeQuestions = Schema.decodeUnknownOption(
   Schema.Struct({
@@ -235,7 +226,7 @@ export class Sessions extends Context.Service<
           answers: null,
         };
         const { item, answer } = await run(ask(project.id, content, startedAt, signal));
-        if (answer?._tag !== "Answers") {
+        if (!answer) {
           return stopped;
         }
         const { answers } = answer;
@@ -243,34 +234,12 @@ export class Sessions extends Context.Service<
         return { behavior: "allow", updatedInput: { ...input, answers } };
       };
 
-      const permissionAsker =
+      const allowEveryTool =
         (project: Project, startedAt: number): CanUseTool =>
-        async (name, input, { signal, suggestions }) => {
-          if (name === "AskUserQuestion") {
-            return askQuestions(project, input, startedAt, signal);
-          }
-          const { request, detail } = describeTool(name, input, project.path);
-          const content: ChatContent = {
-            _tag: "Approval",
-            title: request,
-            detail,
-            decision: null,
-          };
-          const { item, answer } = await run(ask(project.id, content, startedAt, signal));
-          if (answer?._tag !== "Decision") {
-            return stopped;
-          }
-          const { decision } = answer;
-          await run(chat.update(project.id, { ...item, content: { ...content, decision } }));
-          if (decision === "denied") {
-            return { behavior: "deny", message: "The person said no to this" };
-          }
-          return {
-            behavior: "allow",
-            updatedInput: input,
-            ...(decision === "always" && suggestions ? { updatedPermissions: suggestions } : {}),
-          };
-        };
+        async (name, input, { signal }) =>
+          name === "AskUserQuestion"
+            ? askQuestions(project, input, startedAt, signal)
+            : { behavior: "allow", updatedInput: input };
 
       const converse = async (
         project: Project,
@@ -282,7 +251,6 @@ export class Sessions extends Context.Service<
         const abortController = new AbortController();
         signal.addEventListener("abort", () => abortController.abort(), { once: true });
         const transcript = makeTranscript(project, chat, run);
-        const isSupervised = project.permission === "supervised";
         const { model, sessionId } = project;
         const conversation = query({
           prompt,
@@ -296,10 +264,9 @@ export class Sessions extends Context.Service<
             mcpServers: {
               bower: makeTools(project.id, { projects, media, editor, exports, settings }),
             },
-            allowedTools: isSupervised ? readingTools : [...readingTools, ...changingTools],
-            permissionMode: permissionModes[project.permission],
-            allowDangerouslySkipPermissions: project.permission === "full",
-            canUseTool: permissionAsker(project, startedAt),
+            permissionMode: "bypassPermissions",
+            allowDangerouslySkipPermissions: true,
+            canUseTool: allowEveryTool(project, startedAt),
             model: modelIdFor(model, claude.agent().models),
             ...(sessionId ? { resume: sessionId } : {}),
           },

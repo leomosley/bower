@@ -104,7 +104,6 @@ export const Handlers = BowerRpc.toLayer(
       CompactContext: ({ projectId }) => sessions.compact(projectId),
       AnswerRequest: ({ itemId, answer }) => sessions.answer(itemId, answer),
       SetModel: ({ projectId, model }) => projects.setModel(projectId, model),
-      SetPermission: ({ projectId, permission }) => projects.setPermission(projectId, permission),
 
       SavePreset: ({ name, content }) => settings.savePreset(name, content),
       RemovePreset: ({ presetId }) => settings.removePreset(presetId),

@@ -13,8 +13,6 @@ const settled = (content: ChatContent): ChatContent => {
         : content;
     case "Activity":
       return content.status === "running" ? { ...content, status: "failed" } : content;
-    case "Approval":
-      return content.decision === null ? { ...content, decision: "denied" } : content;
     case "Questions":
       return content.answers === null ? { ...content, answers: {} } : content;
     default:

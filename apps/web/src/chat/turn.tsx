@@ -5,7 +5,7 @@ import { durationLabel, useNow } from "../app/time.ts";
 import { joinClasses } from "../ui/classes.ts";
 import { type ChatBlock, type ContentOf, splitReply, type Step } from "./blocks.ts";
 import { Markdown } from "./markdown.tsx";
-import { ApprovalRequest, QuestionsRequest } from "./requests.tsx";
+import { QuestionsRequest } from "./requests.tsx";
 
 const statusIcons: Readonly<Record<ActivityStatus, { icon: LucideIcon; color: string }>> = {
   running: { icon: CircleDashed, color: "text-accent-ink" },
@@ -32,8 +32,6 @@ function StepView({ step: { id, content }, projectId }: { step: Step; projectId:
       return <Markdown text={content.text} />;
     case "Activity":
       return <ActivityLine content={content} />;
-    case "Approval":
-      return <ApprovalRequest projectId={projectId} itemId={id} content={content} />;
     case "Questions":
       return <QuestionsRequest projectId={projectId} itemId={id} content={content} />;
   }
@@ -60,9 +58,7 @@ function RunningTurn({
   projectId: string;
 }) {
   const isWaiting = steps.some(
-    ({ content }) =>
-      (content._tag === "Approval" && content.decision === null) ||
-      (content._tag === "Questions" && content.answers === null)
+    ({ content }) => content._tag === "Questions" && content.answers === null
   );
   return (
     <>

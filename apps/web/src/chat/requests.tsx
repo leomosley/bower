@@ -7,12 +7,6 @@ import type { ContentOf } from "./blocks.ts";
 
 const cardClasses = "grid gap-3 rounded-lg border border-edge bg-raised p-3";
 
-const decisionNames = {
-  allowed: "You allowed this",
-  always: "You always allow this",
-  denied: "You said no",
-} as const;
-
 const useAnswer = (projectId: string, itemId: string) => {
   const [isSending, setSending] = useState(false);
   const send = async (answer: Answer) => {
@@ -22,45 +16,6 @@ const useAnswer = (projectId: string, itemId: string) => {
   };
   return { isSending, send };
 };
-
-export function ApprovalRequest({
-  projectId,
-  itemId,
-  content: { title, detail, decision },
-}: {
-  projectId: string;
-  itemId: string;
-  content: ContentOf<"Approval">;
-}) {
-  const { isSending, send } = useAnswer(projectId, itemId);
-  const decide = (choice: keyof typeof decisionNames) =>
-    send({ _tag: "Decision", decision: choice });
-  return (
-    <div className={cardClasses}>
-      <p className="font-medium">{title}</p>
-      {detail ? (
-        <pre className="max-h-60 overflow-auto text-xs whitespace-pre-wrap text-quiet">
-          {detail}
-        </pre>
-      ) : null}
-      {decision ? (
-        <p className="text-xs text-quiet">{decisionNames[decision]}</p>
-      ) : (
-        <div className="flex flex-wrap gap-2">
-          <Button variant="primary" disabled={isSending} onClick={() => decide("allowed")}>
-            Allow
-          </Button>
-          <Button disabled={isSending} onClick={() => decide("always")}>
-            Always allow
-          </Button>
-          <Button disabled={isSending} onClick={() => decide("denied")}>
-            Say no
-          </Button>
-        </div>
-      )}
-    </div>
-  );
-}
 
 function QuestionField({
   question: { question, options, multiSelect },
@@ -144,7 +99,6 @@ export function QuestionsRequest({
   const isComplete = questions.every((question) => answerTo(question) !== "");
   const submit = () =>
     send({
-      _tag: "Answers",
       answers: Object.fromEntries(
         questions.map((question) => [question.question, answerTo(question)])
       ),

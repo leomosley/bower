@@ -26,11 +26,6 @@ export const ChatContent = Schema.Union([
     detail: Schema.String,
     status: ActivityStatus,
   }),
-  Schema.TaggedStruct("Approval", {
-    title: Schema.String,
-    detail: Schema.String,
-    decision: Schema.NullOr(Schema.Literals(["allowed", "always", "denied"])),
-  }),
   Schema.TaggedStruct("Questions", {
     questions: Schema.Array(Question),
     answers: Schema.NullOr(Schema.Record(Schema.String, Schema.String)),
@@ -46,8 +41,7 @@ export const ChatItem = Schema.Struct({
 });
 export type ChatItem = typeof ChatItem.Type;
 
-export const Answer = Schema.Union([
-  Schema.TaggedStruct("Decision", { decision: Schema.Literals(["allowed", "always", "denied"]) }),
-  Schema.TaggedStruct("Answers", { answers: Schema.Record(Schema.String, Schema.String) }),
-]);
+export const Answer = Schema.Struct({
+  answers: Schema.Record(Schema.String, Schema.String),
+});
 export type Answer = typeof Answer.Type;

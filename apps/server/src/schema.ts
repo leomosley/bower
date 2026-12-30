@@ -3,7 +3,6 @@ import type {
   Layout,
   MediaKind,
   Notice,
-  PermissionLevel,
   PresetContent,
   Theme,
 } from "@b0wer/contracts";
@@ -19,7 +18,6 @@ export const projects = sqliteTable("projects", {
   notice: text("notice").$type<Notice>(),
   layout: text("layout", { mode: "json" }).$type<Layout>().notNull(),
   model: text("model"),
-  permission: text("permission").$type<PermissionLevel>().notNull().default("full"),
   sessionId: text("session_id"),
 });
 

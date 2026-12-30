@@ -3,7 +3,7 @@ import { Rpc, RpcGroup } from "effect/rpc";
 import { Answer } from "./chat.ts";
 import { Edit } from "./composition.ts";
 import { ExportQuality, ProjectEvent } from "./project.ts";
-import { Layout, PermissionLevel, PresetContent, Shell, SignInMethod, Theme } from "./shell.ts";
+import { Layout, PresetContent, Shell, SignInMethod, Theme } from "./shell.ts";
 
 export class BowerError extends Schema.TaggedError<BowerError>()("BowerError", {
   message: Schema.String,
@@ -86,7 +86,6 @@ export const BowerRpc = RpcGroup.make(
     error,
   }),
   Rpc.make("SetModel", { payload: { projectId, model: Schema.String }, error }),
-  Rpc.make("SetPermission", { payload: { projectId, permission: PermissionLevel }, error }),
 
   Rpc.make("SavePreset", {
     payload: { name: Schema.String, content: PresetContent },

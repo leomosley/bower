@@ -70,25 +70,6 @@ const checkEdits = Effect.fn("checkEdits")(function* (given: unknown) {
 const explain = (error: unknown): string =>
   error instanceof Error ? error.message : "That did not work";
 
-export const readingTools = [
-  "read_edit",
-  "list_media",
-  "look",
-  "song_beats",
-  "transcribe",
-  "list_presets",
-].map((name) => `mcp__bower__${name}`);
-
-export const changingTools = [
-  "change_edit",
-  "undo",
-  "add_media",
-  "remove_media",
-  "rename_project",
-  "export_video",
-  "save_preset",
-].map((name) => `mcp__bower__${name}`);
-
 export const makeTools = (projectId: string, services: ToolServices) => {
   const { projects, media, editor, exports, settings } = services;
 

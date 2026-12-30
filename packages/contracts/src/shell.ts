@@ -50,9 +50,6 @@ export type Work = typeof Work.Type;
 export const Notice = Schema.Literals(["ready", "input", "failed"]);
 export type Notice = typeof Notice.Type;
 
-export const PermissionLevel = Schema.Literals(["supervised", "acceptEdits", "auto", "full"]);
-export type PermissionLevel = typeof PermissionLevel.Type;
-
 export const ProjectMedia = Schema.Struct({ id: Schema.String, src: Schema.String });
 export type ProjectMedia = typeof ProjectMedia.Type;
 
@@ -75,7 +72,6 @@ export const ProjectSummary = Schema.Struct({
   notice: Schema.NullOr(Notice),
   layout: Layout,
   model: Schema.NullOr(Schema.String),
-  permission: PermissionLevel,
   media: Schema.Array(ProjectMedia),
   content: Schema.NullOr(ContentShape),
 });

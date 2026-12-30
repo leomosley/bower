@@ -3,7 +3,6 @@ import {
   defaultLayout,
   type Layout,
   type Notice,
-  type PermissionLevel,
   type ProjectSummary,
   type Work,
 } from "@b0wer/contracts";
@@ -24,7 +23,7 @@ import { RuntimeFiles } from "./runtime-files.ts";
 export type Project = typeof projects.$inferSelect;
 type Worker = "agent" | "export";
 type Changeable = Partial<
-  Pick<Project, "layout" | "model" | "permission" | "sessionId" | "notice" | "finished" | "movedAt">
+  Pick<Project, "layout" | "model" | "sessionId" | "notice" | "finished" | "movedAt">
 >;
 
 export const compositionFile = ({ path }: Pick<Project, "path">): string =>
@@ -43,7 +42,6 @@ export class Projects extends Context.Service<
     readonly setFinished: (projectId: string, finished: boolean) => Effect.Effect<void, BowerError>;
     readonly setLayout: (projectId: string, layout: Layout) => Effect.Effect<void>;
     readonly setModel: (projectId: string, model: string) => Effect.Effect<void>;
-    readonly setPermission: (projectId: string, permission: PermissionLevel) => Effect.Effect<void>;
     readonly setSession: (projectId: string, sessionId: string | null) => Effect.Effect<void>;
     readonly setNotice: (projectId: string, notice: Notice | null) => Effect.Effect<void>;
     readonly setWork: (projectId: string, worker: Worker, work: Work | null) => Effect.Effect<void>;
@@ -182,7 +180,6 @@ export class Projects extends Context.Service<
         setFinished,
         setLayout: (projectId, layout) => change(projectId, { layout }),
         setModel: (projectId, model) => change(projectId, { model }),
-        setPermission: (projectId, permission) => change(projectId, { permission }),
         setSession: (projectId, sessionId) => change(projectId, { sessionId }),
         setNotice: (projectId, notice) => change(projectId, { notice }),
         setWork,
