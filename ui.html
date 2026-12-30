@@ -19,6 +19,7 @@
         --floating: #0b0b0b;
         --dialog: var(--floating);
         --backdrop: rgb(0 0 0 / 0.65);
+        --backdrop-preview: rgb(0 0 0 / 0.9);
         --ink: #fafafa;
         --quiet: #a0a0a0;
         --dim: #979797;
@@ -1043,6 +1044,9 @@
       .switch[aria-checked="true"] {
         justify-content: flex-end;
         background: var(--accent);
+      }
+      .overlay:has(> .preview) {
+        background: var(--backdrop-preview);
       }
       .preview {
         display: grid;

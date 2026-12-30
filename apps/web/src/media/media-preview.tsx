@@ -10,7 +10,6 @@ import { X } from "lucide-react";
 import type { CSSProperties } from "react";
 import { call } from "../app/rpc.ts";
 import { Button, buttonClasses } from "../ui/button.tsx";
-import { dialogBackdropClasses } from "../ui/classes.ts";
 
 const widescreen = 16 / 9;
 
@@ -53,7 +52,7 @@ function MissingFile({ item: { id, path } }: { item: MediaItem }) {
 export function MediaPreview({ item, onClose }: { item: MediaItem | null; onClose: () => void }) {
   return (
     <Dialog open={item !== null} onOpenChange={(next) => (next ? undefined : onClose())}>
-      <DialogBackdrop className={dialogBackdropClasses} />
+      <DialogBackdrop className="fixed inset-0 bg-backdrop-preview" />
       <DialogContent
         onClick={({ target, currentTarget }) => (target === currentTarget ? onClose() : undefined)}
         className="fixed inset-0 m-0 grid size-full max-h-none max-w-none place-content-center justify-items-center gap-3 border-0 bg-transparent p-0 text-ink scheme-dark outline-none backdrop:bg-transparent"
@@ -65,7 +64,7 @@ export function MediaPreview({ item, onClose }: { item: MediaItem | null; onClos
         </DialogTitle>
         <DialogClose
           aria-label="Close"
-          className={buttonClasses("plain", "icon", "absolute top-3 right-3")}
+          className={buttonClasses("outline", "icon", "absolute top-3 right-3")}
         >
           <X size={16} strokeWidth={1.75} aria-hidden="true" />
         </DialogClose>
