@@ -6,6 +6,7 @@ const variants = {
     "border-transparent bg-accent text-on-accent enabled:hover:bg-accent-hover disabled:border-line disabled:bg-raised disabled:text-quiet",
   outline: "border-line bg-raised enabled:hover:bg-hover disabled:text-dim",
   plain: "border-transparent enabled:hover:bg-hover aria-expanded:bg-selected disabled:text-dim",
+  art: "border-transparent text-on-art enabled:hover:bg-art-hover",
 } as const;
 
 const sizes = {

@@ -1,12 +1,13 @@
 import { Tooltip, TooltipContent, TooltipTrigger } from "@ui-sdk/react/tooltip";
 import type { LucideIcon } from "lucide-react";
 import type { ButtonHTMLAttributes } from "react";
-import { buttonClasses, type ButtonSize } from "./button.tsx";
+import { buttonClasses, type ButtonSize, type ButtonVariant } from "./button.tsx";
 
 export function IconButton({
   icon: Icon,
   label,
   shortcut,
+  variant = "plain",
   size = "icon",
   className,
   ...props
@@ -14,6 +15,7 @@ export function IconButton({
   icon: LucideIcon;
   label: string;
   shortcut?: string;
+  variant?: ButtonVariant;
   size?: ButtonSize;
 }) {
   const iconSize = size === "tiny" ? 14 : 16;
@@ -22,7 +24,7 @@ export function IconButton({
       <TooltipTrigger
         type="button"
         aria-label={label}
-        className={buttonClasses("plain", size, className)}
+        className={buttonClasses(variant, size, className)}
         {...props}
       >
         <Icon size={iconSize} strokeWidth={1.75} aria-hidden="true" />

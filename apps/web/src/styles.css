@@ -22,6 +22,7 @@
   --color-knob: var(--knob);
   --color-stage: var(--stage);
   --color-on-art: var(--on-art);
+  --color-art-hover: var(--art-hover);
   --color-art-twig: var(--art-twig);
   --color-art-twig-lit: var(--art-twig-lit);
   --color-art-treasure: var(--art-treasure);
@@ -89,6 +90,7 @@
   --knob: #ffffff;
   --stage: #000000;
   --on-art: #ffffff;
+  --art-hover: rgb(255 255 255 / 0.16);
   --art-deep: light-dark(#075985, #04162b);
   --art-mid: light-dark(#0369a1, #0a3a66);
   --art-bright: light-dark(#0284c7, #0b6299);

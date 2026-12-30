@@ -65,7 +65,7 @@ function Brand() {
   );
 }
 
-export function Sidebar() {
+export function Sidebar({ isOpen }: { isOpen: boolean }) {
   const projects = useShell((shell) => shell.projects);
   const { projectId: selectedId } = useParams({ strict: false });
   const [search, setSearch] = useState("");
@@ -75,7 +75,11 @@ export function Sidebar() {
   return (
     <aside
       aria-label="Projects"
-      className="flex min-h-0 w-64 shrink-0 flex-col border-r border-line"
+      inert={!isOpen}
+      className={joinClasses(
+        "flex min-h-0 w-64 shrink-0 flex-col border-r border-line transition-[margin]",
+        !isOpen && "-ml-64"
+      )}
     >
       <Brand />
       <header className="relative flex items-center gap-1 p-sidebar">
