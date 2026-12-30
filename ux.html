@@ -402,9 +402,12 @@
         <li>It collapses, and is collapsed by default.</li>
         <li>It is specific to the open project and shows the media selected for it.</li>
         <li>
-          A switch at the top goes between "This project" and "All files". All files is the media
-          store: everything bower knows about, with an Add button on each file that is not in the
-          project yet. It is not a modal.
+          The top matches the left sidebar: a search box, with a plus button beside it to add files.
+        </li>
+        <li>
+          Under it, a switch goes between "This project" and "All files", each with a count. All
+          files is the media store: everything bower knows about. A file that is not in the project
+          yet has a plus button to add it, and one that is has a tick. It is not a modal.
         </li>
         <li>
           You can add media from here in three ways: drag and drop media and music files, pick files
@@ -421,11 +424,17 @@
           If a file is moved or deleted, bower shows "File missing" in the media store, and in the
           timeline if the edit uses it.
         </li>
-        <li>The files show as thumbnails.</li>
+        <li>
+          Files are in two groups. Music comes first, as rows with the name and length. Videos and
+          images are below it, as square thumbnails, with the length on each video.
+        </li>
+        <li>With no files yet, it says you can drop them there and has a button to choose them.</li>
+        <li>Dragging files over it covers it with "Drop to add to this project".</li>
         <li>Clicking one opens a <a href="#preview">preview</a>.</li>
         <li>
-          Hovering a thumbnail shows a small x in a circle at its top right. Clicking it takes the
-          file out of the project and leaves it in the media store.
+          Hovering a file shows a small x in a circle, at the top right of a thumbnail or the end of
+          a music row. Clicking it takes the file out of the project and leaves it in the media
+          store.
         </li>
         <li>
           If the edit uses the file, bower asks you to confirm first. The file then shows as "File

@@ -22,7 +22,7 @@ function UserMessage({ content: { text, mediaIds } }: { content: ContentOf<"User
         <div className="flex flex-wrap gap-2">
           {attached.map((item) => (
             <span key={item.id} title={item.name} className="w-16 text-xs">
-              <MediaPicture item={item} className="h-16" />
+              <MediaPicture item={item} className="h-16 rounded-md" />
             </span>
           ))}
         </div>

@@ -11,15 +11,15 @@ const icons: Readonly<Record<MediaItem["kind"], LucideIcon>> = {
 
 export function MediaPicture({
   item: { id, kind, missing, path },
-  className = "h-18",
+  className,
 }: {
   item: MediaItem;
-  className?: string;
+  className: string;
 }) {
   const [failedPath, setFailedPath] = useState<string | null>(null);
   const Icon = icons[kind];
   const frame = joinClasses(
-    "grid w-full place-items-center overflow-hidden rounded-md bg-floating",
+    "grid w-full place-items-center overflow-hidden bg-floating",
     className
   );
   if (missing) {
@@ -49,20 +49,27 @@ export function MediaPicture({
   );
 }
 
-export function RemoveButton({ label, onClick }: { label: string; onClick: () => void }) {
+export function RemoveButton({
+  label,
+  onClick,
+  className,
+}: {
+  label: string;
+  onClick: () => void;
+  className?: string;
+}) {
   return (
     <button
       type="button"
       aria-label={label}
+      title="Remove"
       onClick={onClick}
-      className="absolute -top-1.5 -right-1.5 grid size-5 place-items-center rounded-full border border-edge bg-floating opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+      className={joinClasses(
+        "grid size-5 shrink-0 place-items-center rounded-full border border-edge bg-floating opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100",
+        className
+      )}
     >
       <X size={12} aria-hidden="true" />
     </button>
   );
 }
-
-export const tileGridClasses = "grid grid-cols-[repeat(auto-fill,minmax(110px,1fr))] gap-2";
-
-export const tileClasses =
-  "grid w-full min-w-0 gap-1 rounded-lg border border-line bg-raised p-1 text-center text-xs leading-4 transition-colors enabled:hover:bg-hover";

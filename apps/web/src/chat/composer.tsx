@@ -32,10 +32,11 @@ function Attachments({
     <div className="flex flex-wrap gap-2 px-4 pt-4">
       {attached.map((item) => (
         <div key={item.id} title={item.name} className="group relative w-16 text-xs">
-          <MediaPicture item={item} className="h-16" />
+          <MediaPicture item={item} className="h-16 rounded-md" />
           <RemoveButton
             label={`Remove ${item.name} from this message`}
             onClick={() => onRemove(item.id)}
+            className="absolute -top-1.5 -right-1.5"
           />
         </div>
       ))}

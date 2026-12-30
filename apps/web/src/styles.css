@@ -33,6 +33,7 @@
   --color-failed: var(--failed);
   --width-sidebar: 16rem;
   --width-sidebar-closed: 3rem;
+  --width-media: 17.5rem;
   --width-dialog-small: min(26rem, var(--dialog-limit));
   --width-dialog: min(44rem, var(--dialog-limit));
   --width-dialog-large: min(54.5rem, var(--dialog-limit));
