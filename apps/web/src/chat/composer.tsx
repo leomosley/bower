@@ -116,7 +116,7 @@ export function Composer({ project, isWaiting }: { project: ProjectSummary; isWa
         event.target instanceof HTMLButtonElement ? undefined : handleKey(event)
       }
       className={joinClasses(
-        "relative mx-auto w-[calc(100%-2.5rem)] max-w-174 rounded-2xl border border-line bg-raised transition-colors focus-within:border-edge",
+        "@container relative mx-auto w-[calc(100%-2.5rem)] max-w-174 rounded-2xl border border-line bg-raised transition-colors focus-within:border-edge",
         isOver && "border-dashed border-accent"
       )}
     >

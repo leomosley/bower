@@ -47,9 +47,9 @@ export function Toolbar({ editor: { composition, canUndo, canRedo } }: { editor:
     <div
       role="toolbar"
       aria-label="Editing tools"
-      className="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2 border-y border-line px-3 py-1.5"
+      className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-y border-line px-3 py-1.5"
     >
-      <div className="flex items-center gap-0.5">
+      <div className="flex grow basis-full items-center gap-0.5 @editor:basis-0">
         <IconButton
           icon={Undo2}
           label="Undo"
@@ -98,7 +98,7 @@ export function Toolbar({ editor: { composition, canUndo, canRedo } }: { editor:
         />
         <Clock duration={isEmpty ? 0 : composition.duration} />
       </div>
-      <div className="flex items-center justify-end gap-0.5">
+      <div className="flex flex-1 items-center justify-end gap-0.5">
         <IconButton icon={Minus} label="Zoom out" onClick={() => zoomBy(1 / 1.4)} />
         <IconButton icon={Plus} label="Zoom in" onClick={() => zoomBy(1.4)} />
         <span className="w-1" />

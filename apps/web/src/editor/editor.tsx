@@ -41,10 +41,10 @@ function EditorView({
     }
   }, [isShown, session]);
   return (
-    <div ref={root} tabIndex={-1} className="flex min-h-0 flex-1 flex-col outline-none">
+    <div ref={root} tabIndex={-1} className="@container flex min-h-0 flex-1 flex-col outline-none">
       <Problem editor={editor} />
-      <div className="flex min-h-0 flex-[3]">
-        <div className="relative flex min-w-0 flex-1 flex-col">
+      <div className="flex min-h-0 flex-[5] flex-col @editor:flex-[3] @editor:flex-row">
+        <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
           <Preview composition={composition} onPick={() => root.current?.focus()} />
           {composition.clips.length === 0 ? (
             <p className="pointer-events-none absolute inset-0 grid place-items-center text-quiet">

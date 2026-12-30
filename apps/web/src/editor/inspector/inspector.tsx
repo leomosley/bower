@@ -45,7 +45,7 @@ export function Inspector({ composition }: { composition: Composition }) {
   return (
     <aside
       aria-label="Details"
-      className="w-70 shrink-0 overflow-x-hidden overflow-y-auto border-l border-line"
+      className="h-2/5 shrink-0 overflow-x-hidden overflow-y-auto border-t border-line @editor:h-auto @editor:w-70 @editor:border-t-0 @editor:border-l"
     >
       <Contents composition={composition} />
     </aside>

@@ -44,9 +44,13 @@ export function ModelMenu({ project: { id: projectId, model } }: { project: Proj
   const current = models.find(({ id }) => id === (model ?? "default")) ?? models[0];
   return (
     <Menu>
-      <MenuTrigger aria-label="Model" className={buttonClasses("plain", "control")}>
+      <MenuTrigger
+        aria-label="Model"
+        title={current?.name}
+        className={buttonClasses("plain", "control")}
+      >
         <AgentLogo className="size-3.5" />
-        {current?.name ?? "Claude"}
+        <span className="hidden @composer:inline">{current?.name ?? "Claude"}</span>
       </MenuTrigger>
       <MenuContent side="top" align="end" className={joinClasses(menuClasses, "w-72")}>
         <MenuRadioGroup
@@ -79,9 +83,13 @@ export function PermissionMenu({
   const CurrentIcon = current?.icon ?? Lock;
   return (
     <Menu>
-      <MenuTrigger aria-label="Permissions" className={buttonClasses("plain", "control")}>
+      <MenuTrigger
+        aria-label="Permissions"
+        title={current?.name}
+        className={buttonClasses("plain", "control")}
+      >
         <CurrentIcon size={14} strokeWidth={1.75} aria-hidden="true" />
-        {current?.name}
+        <span className="hidden @composer:inline">{current?.name}</span>
       </MenuTrigger>
       <MenuContent side="top" align="end" className={joinClasses(menuClasses, "w-72")}>
         <MenuRadioGroup
