@@ -149,10 +149,12 @@ export function Panes({
           tabIndex={0}
           onPointerDown={resize}
           onKeyDown={resizeWithKeys}
-          className="order-1 w-[7px] shrink-0 cursor-col-resize touch-none border-x border-line transition-colors hover:bg-edge"
+          data-resizing={resizing !== null || undefined}
+          className="split-line order-1"
         />
       ) : null}
-      {drag || resizing !== null ? <div className="absolute inset-0 z-10" /> : null}
+      {drag ? <div className="absolute inset-0 z-10" /> : null}
+      {resizing !== null ? <div className="absolute inset-0 z-10 cursor-col-resize" /> : null}
       {drag ? <DropTarget drag={drag} layout={layout} /> : null}
     </div>
   );
