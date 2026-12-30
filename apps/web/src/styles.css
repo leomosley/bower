@@ -131,6 +131,10 @@
     right: 100%;
   }
 
+  &:first-child::before {
+    display: none;
+  }
+
   &::after {
     --tab-curve-from: 100%;
     left: 100%;
