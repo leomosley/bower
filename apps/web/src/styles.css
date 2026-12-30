@@ -28,6 +28,7 @@
   --width-dialog-small: min(26rem, var(--dialog-limit));
   --width-dialog: min(44rem, var(--dialog-limit));
   --width-dialog-large: min(54.5rem, var(--dialog-limit));
+  --width-preview: min(90vw, calc(82vh * var(--preview-ratio)));
   --height-dialog-large: min(34rem, var(--dialog-limit));
   --max-height-dialog: var(--dialog-limit);
   --default-transition-duration: 150ms;
