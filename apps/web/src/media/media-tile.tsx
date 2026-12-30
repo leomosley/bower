@@ -62,5 +62,7 @@ export function RemoveButton({ label, onClick }: { label: string; onClick: () =>
   );
 }
 
+export const tileGridClasses = "grid grid-cols-[repeat(auto-fill,minmax(110px,1fr))] gap-2";
+
 export const tileClasses =
   "grid w-full min-w-0 gap-1 rounded-lg border border-line bg-raised p-1 text-center text-xs leading-4 transition-colors enabled:hover:bg-hover";

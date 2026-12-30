@@ -30,7 +30,6 @@
   --width-dialog-large: min(54.5rem, var(--dialog-limit));
   --width-preview: min(90vw, calc(82vh * var(--preview-ratio)));
   --height-dialog-large: min(34rem, var(--dialog-limit));
-  --max-height-dialog: var(--dialog-limit);
   --default-transition-duration: 150ms;
   --default-transition-timing-function: cubic-bezier(0.455, 0.03, 0.515, 0.955);
 }

@@ -825,16 +825,6 @@
       .media .placeholder {
         margin: 0;
       }
-      .sources button {
-        white-space: nowrap;
-        padding: 0 8px;
-        height: 28px;
-      }
-      .sources {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 0.5rem;
-      }
       .thumbnails {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
@@ -851,14 +841,23 @@
         height: auto;
         font-weight: 400;
       }
-      .thumbnail[aria-pressed="true"] {
-        border-color: var(--accent);
-        box-shadow: 0 0 0 1px var(--accent);
-      }
       .tile {
         position: relative;
         display: grid;
         min-width: 0;
+      }
+      .media-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .add,
+      .in-project {
+        height: 24px;
+        margin-top: 4px;
+        font-size: 12px;
+        line-height: 24px;
+        text-align: center;
       }
       .remove {
         position: absolute;
@@ -1044,11 +1043,6 @@
       .switch[aria-checked="true"] {
         justify-content: flex-end;
         background: var(--accent);
-      }
-      .store {
-        width: min(44rem, 100%);
-        max-height: 100%;
-        flex-direction: column;
       }
       .preview {
         display: grid;
@@ -1452,20 +1446,6 @@
         <path d="M17 16.5h4" />
       </symbol>
       <symbol
-        id="icon-library"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.75"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      >
-        <path d="m16 6 4 14" />
-        <path d="M12 6v14" />
-        <path d="M8 8v12" />
-        <path d="M4 4v16" />
-      </symbol>
-      <symbol
         id="icon-ready"
         viewBox="0 0 24 24"
         fill="none"
@@ -1540,8 +1520,8 @@
       <h3>Buttons</h3>
       <div class="samples" inert>
         <button class="primary">Get started</button>
-        <button>Media store</button>
-        <button class="primary" disabled>Add to project</button>
+        <button>Add files</button>
+        <button class="primary" disabled>Export</button>
         <button class="link">Other ways to sign in</button>
       </div>
     </section>
@@ -1634,7 +1614,7 @@
         openShelves: [],
         modal: null,
         previewId: null,
-        pickedIds: [],
+        mediaSection: "project",
         settingsSection: "agents",
         theme: "Dark",
         openMenu: null,
@@ -2026,7 +2006,7 @@
           id: "media",
           title: "Media sidebar",
           caption:
-            "Belongs to the open project. Add from the computer or from the media store. A file that was moved or deleted shows as missing.",
+            "Belongs to the open project. Add from the computer or from All files. A file that was moved or deleted shows as missing.",
           height: 560,
           frames: [
             {
@@ -2034,8 +2014,8 @@
               state: withMedia,
             },
             {
-              label: "Choosing from the media store",
-              state: { ...withMedia, modal: "store", pickedIds: ["media-4"] },
+              label: "All files, to add one used before",
+              state: { ...withMedia, mediaSection: "store" },
             },
           ],
         },
@@ -2433,35 +2413,66 @@
           ${pictureContent(item, controls)}
         </span>`;
 
-      const mediaView = ({ mediaIds }, { store }) => {
-        const media = store.filter(({ id }) => mediaIds.includes(id));
-        return `
-          <aside class="media" aria-label="Media">
-            <h2>Media</h2>
-            <div class="sources">
-              <button data-action="browse-files" data-purpose="project">${icon("plus")}Add files</button>
-              <button data-action="open-store">${icon("library")}Media store</button>
-            </div>
-            <div class="thumbnails">
-              ${media
-                .map(
-                  (item) => `
-                    <div class="tile">
-                      <button class="thumbnail" data-action="open-preview" data-id="${item.id}">
-                        ${pictureView(item)}
-                        <span class="truncate">${escapeHtml(item.name)}</span>
-                      </button>
-                      <button class="remove" data-action="remove-media" data-id="${item.id}"
-                        aria-label="Remove ${escapeHtml(item.name)} from this project">
-                        ${icon("x")}
-                      </button>
-                    </div>`
-                )
-                .join("")}
-            </div>
-            <div class="placeholder">Drop media and music files here</div>
-          </aside>`;
+      const mediaTileView = (item, controls) => `
+        <div class="tile">
+          <button class="thumbnail" data-action="open-preview" data-id="${item.id}">
+            ${pictureView(item)}
+            <span class="truncate">${escapeHtml(item.name)}</span>
+          </button>
+          ${controls}
+        </div>`;
+
+      const projectMediaView = ({ mediaIds }, { store }) => `
+        <div class="thumbnails">
+          ${store
+            .filter(({ id }) => mediaIds.includes(id))
+            .map((item) =>
+              mediaTileView(
+                item,
+                `<button class="remove" data-action="remove-media" data-id="${item.id}"
+                  aria-label="Remove ${escapeHtml(item.name)} from this project">${icon("x")}</button>`
+              )
+            )
+            .join("")}
+        </div>
+        <div class="placeholder">Drop media and music files here</div>`;
+
+      const storeControls = (item, isInProject) =>
+        isInProject
+          ? `<span class="quiet in-project">In this project</span>`
+          : `<button class="add" data-action="add-media" data-id="${item.id}"
+              aria-label="Add ${escapeHtml(item.name)} to this project">Add</button>`;
+
+      const storeView = ({ mediaIds }, { store }) => `
+        <div class="thumbnails">
+          ${store
+            .map((item) => mediaTileView(item, storeControls(item, mediaIds.includes(item.id))))
+            .join("")}
+        </div>
+        ${when(store.length === 0, () => `<p class="quiet">Nothing here yet</p>`)}`;
+
+      const mediaSections = {
+        project: { title: "This project", view: projectMediaView },
+        store: { title: "All files", view: storeView },
       };
+
+      const mediaView = (project, state) => `
+        <aside class="media" aria-label="Media">
+          <div class="media-heading">
+            <h2>Media</h2>
+            <button data-action="browse-files" data-purpose="project">${icon("plus")}Add files</button>
+          </div>
+          <div class="choices">
+            ${Object.entries(mediaSections)
+              .map(
+                ([id, { title }]) => `
+                  <button data-action="show-media" data-id="${id}"
+                    aria-pressed="${id === state.mediaSection}">${title}</button>`
+              )
+              .join("")}
+          </div>
+          ${mediaSections[state.mediaSection].view(project, state)}
+        </aside>`;
 
       const titleErrorText = (state, id, name) =>
         isNameTakenByOther(state, id, name) ? "Another project has that name" : "";
@@ -2625,36 +2636,6 @@
           </div>`;
       };
 
-      const storeItemView = (item, inUse, picked) => `
-        <button class="thumbnail" data-action="pick-media" data-id="${item.id}"
-          aria-pressed="${picked}" ${inUse ? "disabled" : ""}>
-          ${pictureView(item)}
-          <span class="truncate">${escapeHtml(item.name)}</span>
-          <span class="quiet">${inUse ? "In this project" : "&nbsp;"}</span>
-        </button>`;
-
-      const storeView = (state) => {
-        const { store, pickedIds } = state;
-        const { mediaIds } = selectedProject(state);
-        return `
-          <div class="modal store" role="dialog" aria-modal="true" aria-label="Media store">
-            <header><h2>Media store</h2>${closeButton()}</header>
-            <div class="thumbnails">
-              ${store
-                .map((item) =>
-                  storeItemView(item, mediaIds.includes(item.id), pickedIds.includes(item.id))
-                )
-                .join("")}
-              ${when(store.length === 0, () => `<p class="quiet">Nothing here yet</p>`)}
-            </div>
-            <footer>
-              <button class="primary" data-action="use-picked" ${pickedIds.length === 0 ? "disabled" : ""}>
-                Add to project
-              </button>
-            </footer>
-          </div>`;
-      };
-
       const previewView = ({ store, previewId }) => {
         const item = store.find(({ id }) => id === previewId);
         return `
@@ -2665,7 +2646,7 @@
           </div>`;
       };
 
-      const modalViews = { settings: settingsView, store: storeView, preview: previewView };
+      const modalViews = { settings: settingsView, preview: previewView };
 
       const mainView = (state) => {
         const project = selectedProject(state);
@@ -2826,7 +2807,7 @@
         "run-command": ({ name }) => runCommand(state, name),
         "stop-work": () => endWork(state, state.selectedId, [stopped]),
         "remove-media": ({ id }) => removeMedia(state, id),
-        "close-modal": () => ({ ...state, modal: null, pickedIds: [] }),
+        "close-modal": () => ({ ...state, modal: null }),
         "set-up-agent": () => enterSetupPhase(state, "installing", 3000),
         "open-sign-in": () => enterSetupPhase(state, "signingIn", 3000),
         "cancel-setup": () => enterSetupPhase(state, "notSetUp"),
@@ -2873,13 +2854,8 @@
           fileInput.click();
           return state;
         },
-        "open-store": () => ({ ...state, modal: "store" }),
-        "pick-media": ({ id }) => ({ ...state, pickedIds: toggle(state.pickedIds, id) }),
-        "use-picked": () => ({
-          ...useMedia(state, state.pickedIds),
-          modal: null,
-          pickedIds: [],
-        }),
+        "show-media": ({ id }) => ({ ...state, mediaSection: id }),
+        "add-media": ({ id }) => useMedia(state, [id]),
         "open-preview": ({ id }) => ({ ...state, modal: "preview", previewId: id }),
         "pretend-render": () => startWork(state, state.selectedId, "rendering"),
         "start-over": () => firstOpen,
