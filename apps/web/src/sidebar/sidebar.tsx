@@ -7,7 +7,6 @@ import { useCreateProject } from "../app/use-create-project.ts";
 import { buttonClasses } from "../ui/button.tsx";
 import { joinClasses } from "../ui/classes.ts";
 import { IconButton } from "../ui/icon-button.tsx";
-import { BowerArt } from "./bower-art.tsx";
 import { FinishedRow, ProjectCard } from "./project-row.tsx";
 import { projectsOn } from "./shelves.ts";
 
@@ -53,7 +52,7 @@ function Shelf({
 function Brand() {
   return (
     <div className="relative flex h-topbar shrink-0 items-center pl-topbar">
-      <BowerArt />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-art mask-b-from-35% mask-b-to-95%" />
       <Link
         to="/"
         aria-label="bower home"

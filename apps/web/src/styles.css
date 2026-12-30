@@ -23,13 +23,11 @@
   --color-stage: var(--stage);
   --color-on-art: var(--on-art);
   --color-art-hover: var(--art-hover);
-  --color-art-twig: var(--art-twig);
-  --color-art-twig-lit: var(--art-twig-lit);
-  --color-art-treasure: var(--art-treasure);
-  --color-art-treasure-lit: var(--art-treasure-lit);
-  --color-art-bird: var(--art-bird);
-  --color-art-bird-lit: var(--art-bird-lit);
-  --color-art-eye: var(--art-eye);
+  --background-image-art:
+    radial-gradient(70% 90% at 90% 0%, var(--art-bright), transparent),
+    radial-gradient(60% 90% at 45% 0%, var(--art-mid), transparent),
+    radial-gradient(60% 100% at 0% 0%, var(--art-low), transparent),
+    linear-gradient(var(--art-deep), var(--art-deep));
   --color-hover: var(--hover);
   --color-selected: var(--selected);
   --color-ready: var(--ready);
@@ -91,17 +89,10 @@
   --stage: #000000;
   --on-art: #ffffff;
   --art-hover: rgb(255 255 255 / 0.16);
-  --art-deep: light-dark(#075985, #04162b);
-  --art-mid: light-dark(#0369a1, #0a3a66);
-  --art-bright: light-dark(#0284c7, #0b6299);
-  --art-light: #7dd3fc;
-  --art-twig: light-dark(#0c4a6e, #051c33);
-  --art-twig-lit: light-dark(#7dd3fc, #4d9ccb);
-  --art-treasure: #38bdf8;
-  --art-treasure-lit: #bae6fd;
-  --art-bird: light-dark(#082f49, #020a1c);
-  --art-bird-lit: light-dark(#2563eb, #2550d8);
-  --art-eye: #c4b5fd;
+  --art-deep: light-dark(#075985, #03101f);
+  --art-low: light-dark(#075985, #0b3f7a);
+  --art-mid: light-dark(#1d4ed8, #1d4fc0);
+  --art-bright: light-dark(#0ea5e9, #1fa2e8);
   --hover: color-mix(in srgb, var(--accent) 8%, transparent);
   --selected: color-mix(in srgb, var(--accent) 15%, transparent);
   --ready: light-dark(#047857, #34d399);

@@ -33,17 +33,10 @@
         --on-accent: #06151d;
         --on-art: #ffffff;
         --art-hover: rgb(255 255 255 / 0.16);
-        --art-deep: #04162b;
-        --art-mid: #0a3a66;
-        --art-bright: #0b6299;
-        --art-light: rgb(125 211 252 / 0.4);
-        --art-twig: #051c33;
-        --art-twig-lit: #4d9ccb;
-        --art-treasure: #38bdf8;
-        --art-treasure-lit: #bae6fd;
-        --art-bird: #020a1c;
-        --art-bird-lit: #2550d8;
-        --art-eye: #c4b5fd;
+        --art-deep: #03101f;
+        --art-low: #0b3f7a;
+        --art-mid: #1d4fc0;
+        --art-bright: #1fa2e8;
         --ready: #34d399;
         --input: #c4b5fd;
         --failed: #f87171;
@@ -338,16 +331,11 @@
         inset: 0 0 auto;
         height: 80px;
         background:
-          radial-gradient(circle at 24px 6px, var(--art-light), transparent 16px),
-          radial-gradient(circle at 92px 20px, var(--art-light), transparent 9px),
-          radial-gradient(circle at 130px 4px, var(--art-light), transparent 12px),
-          radial-gradient(circle at 236px 12px, var(--art-light), transparent 18px),
-          linear-gradient(105deg, var(--art-deep), var(--art-mid) 55%, var(--art-bright));
-        mask-image: linear-gradient(#000 55%, transparent 95%);
-      }
-      .brand svg {
-        width: 256px;
-        height: 80px;
+          radial-gradient(70% 90% at 90% 0%, var(--art-bright), transparent),
+          radial-gradient(60% 90% at 45% 0%, var(--art-mid), transparent),
+          radial-gradient(60% 100% at 0% 0%, var(--art-low), transparent),
+          linear-gradient(var(--art-deep), var(--art-deep));
+        mask-image: linear-gradient(#000 35%, transparent 95%);
       }
       button.sidebar-toggle {
         position: absolute;
@@ -1184,96 +1172,6 @@
   </head>
   <body>
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
-      <symbol id="bower-art" viewBox="0 0 256 80">
-        <g fill="none" stroke-linecap="round" stroke-width="0.8">
-          <path stroke="var(--art-twig-lit)" d="M150.0 53Q147.0 24 157.0 8" />
-          <path stroke="var(--art-twig)" d="M150.9 53Q147.9 34 162.3 18" />
-          <path stroke="var(--art-twig)" d="M151.8 53Q148.8 26 167.6 10" />
-          <path stroke="var(--art-twig-lit)" d="M152.7 53Q149.7 36 161.9 20" />
-          <path stroke="var(--art-twig)" d="M153.6 53Q150.6 28 167.2 12" />
-          <path stroke="var(--art-twig)" d="M154.5 53Q151.5 38 161.5 22" />
-          <path stroke="var(--art-twig-lit)" d="M155.4 53Q152.4 30 166.8 14" />
-          <path stroke="var(--art-twig)" d="M156.3 53Q153.3 40 172.1 24" />
-          <path stroke="var(--art-twig)" d="M157.2 53Q154.2 32 166.4 16" />
-          <path stroke="var(--art-twig-lit)" d="M158.1 53Q155.1 24 171.7 8" />
-          <path stroke="var(--art-twig)" d="M159.0 53Q156.0 34 166.0 18" />
-          <path stroke="var(--art-twig)" d="M159.9 53Q156.9 26 171.3 10" />
-          <path stroke="var(--art-twig-lit)" d="M160.8 53Q157.8 36 176.6 20" />
-          <path stroke="var(--art-twig)" d="M161.7 53Q158.7 28 170.9 12" />
-          <path stroke="var(--art-twig)" d="M162.6 53Q159.6 38 176.2 22" />
-          <path stroke="var(--art-twig-lit)" d="M163.5 53Q160.5 30 170.5 14" />
-          <path stroke="var(--art-twig)" d="M164.4 53Q161.4 40 175.8 24" />
-          <path stroke="var(--art-twig)" d="M165.3 53Q162.3 32 181.1 16" />
-          <path stroke="var(--art-twig-lit)" d="M166.2 53Q163.2 24 175.4 8" />
-          <path stroke="var(--art-twig)" d="M167.1 53Q164.1 34 180.7 18" />
-          <path stroke="var(--art-twig)" d="M168.0 53Q165.0 26 175.0 10" />
-          <path stroke="var(--art-twig-lit)" d="M168.9 53Q165.9 36 180.3 20" />
-        </g>
-        <g transform="matrix(-1 0 0 1 366 0)">
-          <g fill="none" stroke-linecap="round" stroke-width="0.8">
-            <path stroke="var(--art-twig-lit)" d="M150.0 53Q147.0 24 157.0 8" />
-            <path stroke="var(--art-twig)" d="M150.9 53Q147.9 34 162.3 18" />
-            <path stroke="var(--art-twig)" d="M151.8 53Q148.8 26 167.6 10" />
-            <path stroke="var(--art-twig-lit)" d="M152.7 53Q149.7 36 161.9 20" />
-            <path stroke="var(--art-twig)" d="M153.6 53Q150.6 28 167.2 12" />
-            <path stroke="var(--art-twig)" d="M154.5 53Q151.5 38 161.5 22" />
-            <path stroke="var(--art-twig-lit)" d="M155.4 53Q152.4 30 166.8 14" />
-            <path stroke="var(--art-twig)" d="M156.3 53Q153.3 40 172.1 24" />
-            <path stroke="var(--art-twig)" d="M157.2 53Q154.2 32 166.4 16" />
-            <path stroke="var(--art-twig-lit)" d="M158.1 53Q155.1 24 171.7 8" />
-            <path stroke="var(--art-twig)" d="M159.0 53Q156.0 34 166.0 18" />
-            <path stroke="var(--art-twig)" d="M159.9 53Q156.9 26 171.3 10" />
-            <path stroke="var(--art-twig-lit)" d="M160.8 53Q157.8 36 176.6 20" />
-            <path stroke="var(--art-twig)" d="M161.7 53Q158.7 28 170.9 12" />
-            <path stroke="var(--art-twig)" d="M162.6 53Q159.6 38 176.2 22" />
-            <path stroke="var(--art-twig-lit)" d="M163.5 53Q160.5 30 170.5 14" />
-            <path stroke="var(--art-twig)" d="M164.4 53Q161.4 40 175.8 24" />
-            <path stroke="var(--art-twig)" d="M165.3 53Q162.3 32 181.1 16" />
-            <path stroke="var(--art-twig-lit)" d="M166.2 53Q163.2 24 175.4 8" />
-            <path stroke="var(--art-twig)" d="M167.1 53Q164.1 34 180.7 18" />
-            <path stroke="var(--art-twig)" d="M168.0 53Q165.0 26 175.0 10" />
-            <path stroke="var(--art-twig-lit)" d="M168.9 53Q165.9 36 180.3 20" />
-          </g>
-        </g>
-        <circle cx="108" cy="50" r="1.8" fill="var(--art-treasure)" />
-        <circle cx="134" cy="52" r="1.5" fill="var(--art-treasure)" />
-        <circle cx="141" cy="48.5" r="2" fill="var(--art-treasure)" />
-        <circle cx="183" cy="50" r="2.2" fill="var(--art-treasure)" />
-        <circle cx="189" cy="52" r="1.6" fill="var(--art-treasure)" />
-        <circle cx="230" cy="49.5" r="2" fill="var(--art-treasure)" />
-        <circle cx="247" cy="52" r="1.7" fill="var(--art-treasure)" />
-        <circle
-          cx="176"
-          cy="52"
-          r="2.6"
-          fill="var(--art-treasure)"
-          stroke="var(--art-treasure-lit)"
-        />
-        <circle
-          cx="238"
-          cy="51.5"
-          r="2.8"
-          fill="var(--art-treasure)"
-          stroke="var(--art-treasure-lit)"
-        />
-        <g transform="translate(106 23)">
-          <path
-            d="M16.5 19.5L15.5 27.5M20 19L20 27.5M13.5 27.5H17.5M18 27.5H22"
-            stroke="var(--art-bird-lit)"
-            stroke-linecap="round"
-          />
-          <path
-            d="M0 23L2.5 18C7 15.5 10.5 10.5 15.5 7.8C17 4 20 2 23.4 2.2C26 2.4 27.8 4 28.3 6L32.6 7.8L28.2 9.2C28 13 26 17.5 21 19.6C16.5 21.4 11 20.6 8 20.4Z"
-            fill="var(--art-bird)"
-          />
-          <path
-            d="M4.5 18.4C9 16.5 12 12 17.5 10.4C20 11 20.5 13.5 18.5 15.6C15 18.6 9.5 18.8 4.5 18.4Z"
-            fill="var(--art-bird-lit)"
-          />
-          <circle cx="25" cy="5.9" r="1.1" fill="var(--art-eye)" />
-          <circle cx="33.6" cy="8.4" r="1.9" fill="var(--art-treasure-lit)" />
-        </g>
-      </symbol>
       <symbol
         id="icon-panel-left"
         viewBox="0 0 24 24"
@@ -2386,7 +2284,7 @@
       const sidebarView = (state) => `
         <aside class="sidebar" aria-label="Projects">
           <div class="brand">
-            <div class="art" aria-hidden="true"><svg><use href="#bower-art" /></svg></div>
+            <div class="art"></div>
             <span>bower</span>
           </div>
           <header>
