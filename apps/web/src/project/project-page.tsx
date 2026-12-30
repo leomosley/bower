@@ -39,9 +39,19 @@ function OpenProject({
   const store = useProjectStore(project.id);
   return (
     <ProjectStateContext value={store}>
-      <div className="flex min-h-0 flex-1">
+      <div className="relative flex min-h-0 flex-1">
         <Panes project={project} layout={layout} onLayout={onLayout} />
         {layout.mediaOpen ? <MediaSidebar project={project} /> : null}
+        <div className="absolute top-0 right-0 flex h-tab-strip items-center pr-row">
+          <IconButton
+            icon={PanelRight}
+            label={layout.mediaOpen ? "Close media" : "Open media"}
+            variant="subtle"
+            size="tiny"
+            aria-expanded={layout.mediaOpen}
+            onClick={() => onLayout({ ...layout, mediaOpen: !layout.mediaOpen })}
+          />
+        </div>
       </div>
     </ProjectStateContext>
   );
@@ -55,13 +65,6 @@ function ProjectView({ project, tab }: { project: ProjectSummary; tab: TabName }
     <main className="flex min-w-0 flex-1 flex-col">
       <header className="flex h-topbar shrink-0 items-center gap-3 pr-5 pl-3">
         <ProjectTitle project={project} />
-        <span className="flex-1" />
-        <IconButton
-          icon={PanelRight}
-          label="Media"
-          aria-expanded={layout.mediaOpen}
-          onClick={() => setLayout({ ...layout, mediaOpen: !layout.mediaOpen })}
-        />
       </header>
       {missing ? (
         <MissingProject project={project} />
