@@ -56,6 +56,11 @@ export class Exports extends Context.Service<
           return publish(projectId, { _tag: "Export", state });
         });
 
+      const isCurrent = (projectId: string, startedAt: number): boolean => {
+        const state = states.get(projectId);
+        return state?._tag === "Running" && state.startedAt === startedAt;
+      };
+
       const render = Effect.fn("Exports.render")(function* (
         project: Project,
         quality: ExportQuality,
@@ -71,7 +76,7 @@ export class Exports extends Context.Service<
             cwd: project.path,
             onLine: (line) => {
               const progress = progressOf(line);
-              if (progress !== null) {
+              if (progress !== null && isCurrent(project.id, startedAt)) {
                 Effect.runForkWith(context)(
                   setState(project.id, { _tag: "Running", progress, startedAt })
                 );
