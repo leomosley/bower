@@ -31,3 +31,9 @@ bun run build
 ```
 
 Follow [Conventional Commits](https://www.conventionalcommits.org).
+
+## Package
+
+`bun run package` builds the npm package as `dist/b0wer-<version>.tgz`. The version is the one in the root `package.json`.
+
+Before you publish one, install it as a new user would. Publish it to a local registry such as [Verdaccio](https://www.verdaccio.org) and run `npx b0wer@latest init` with an empty home folder. npm lays out a global install differently from a local one, so test both.

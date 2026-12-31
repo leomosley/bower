@@ -40,23 +40,32 @@ bower export-video
 bower finish-project
 ```
 
-The `bower` command is not installed anywhere until setup is built. Until then, run `apps/server/src/cli/bower.ts` with Bun.
+In a copy of the source code, `bower` is `apps/server/src/cli/bower.ts`, run with Bun.
 
 ### Agent skills
 
-Not built yet. bower will come with a folder of skills that teach an agent to use it. The agent inside bower and outside agents use the same skills. Lists that change, such as the built-in effects, come from a command instead.
+The `skills` folder teaches an agent to use bower. The agent inside bower and outside agents use the same skills:
 
-Agents find the skills in two ways. An `AGENTS.md` and `CLAUDE.md` in the bower folder point to them, and `bower skills` prints where they are.
+- `bower`: the commands, how a project works, and making a new video from an existing project
+- `bower-music`: cutting and animating to a song, and fitting an edit to a new song
+- `bower-effects`: using, animating and writing effects
+- `bower-scenes`: animated titles, graphics and generated visuals
+- `bower-review`: checking an edit before saying it is done
+
+Lists that change, such as the built-in effects, come from a command instead.
+
+bower copies its skills to the bower folder each time it starts. It replaces only its own, so a user can add more beside them. Agents find them in three ways: an `AGENTS.md` and `CLAUDE.md` in the bower folder, a `.claude/skills` link in the same folder, and `bower skills`, which prints where they are. bower writes those files only if they are missing.
 
 ### Setup
 
-Not built yet. `npx b0wer@latest init` will:
+`npx b0wer@latest init` sets bower up. It is safe to run again, and running a newer version updates bower. It:
 
-- create the bower folder, with its projects, media and skills
-- check for the tools bower needs, such as FFmpeg and a browser for rendering, and offer to install what is missing
-- install the `bower` command, so it starts the app from any terminal, and offer another name if `bower` is already taken
+- creates the bower folder, with its projects, media and skills
+- checks for FFmpeg, and offers to install it with the computer's package manager
+- downloads the browser that draws videos, if there isn't one
+- installs the `b0wer` command with npm, and a `bower` command that opens it. If `bower` is already another program, it asks for another name. If npm's own folder needs an administrator, it installs in `~/.local` instead
 
-It never adds skills to an agent's global folders, such as `~/.claude/skills`. Connecting Claude stays in the app.
+It never adds skills to an agent's global folders, such as `~/.claude/skills`, and never edits shell settings. Connecting Claude stays in the app, and the speech model downloads when it is first used.
 
 ### Media store
 
@@ -107,7 +116,8 @@ Distribution comes next. bower will integrate with platforms to bring content in
 
 ## Todo
 
-- [ ] Publish `b0wer` to npm, with `npx b0wer@latest init` to install it and a `bower` command to start it
+- [x] `npx b0wer@latest init` to install bower and a `bower` command to start it
+- [ ] Publish `b0wer` to npm
 - [x] Create official logo and colour palette
 - [ ] Test speech, the file picker, and installing and signing in to Claude
 - [ ] Test on macOS and Windows
@@ -115,7 +125,7 @@ Distribution comes next. bower will integrate with platforms to bring content in
 - [ ] T3 integration and agent skill architecture
   - [x] `bower` commands for outside agents, sharing operations with the agent inside bower
   - [x] Show outside agents' work in the sidebar
-  - [ ] Agent skills
+  - [x] Agent skills
   - [x] Project groups, copying a project and replacing a file
   - [ ] Webhooks
   - [ ] GitHub integration?
