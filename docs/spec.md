@@ -51,6 +51,14 @@ The first version does one thing: take a song and some media, and create an edit
 
 Distribution comes next. bower will integrate with platforms to bring content in and publish it out, with automations. It is not built yet and is not part of the first version.
 
+## Todo
+
+- [ ] Publish `b0wer` to npm, with `npx b0wer@latest init` to install it and a `bower` command to start it
+- [ ] Replace the "b" on the onboarding screen with the real logo
+- [ ] Test speech, the file picker, and installing and signing in to Claude
+- [ ] Test on macOS and Windows
+- [ ] Build distribution: bring content in from platforms and publish it out, with automations
+
 ## Tools and libraries
 
 - Language and runtime: TypeScript, Bun, Node (required by HyperFrames)
