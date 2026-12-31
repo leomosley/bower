@@ -40,7 +40,7 @@ const actionFor = (
   }
   if (finished) {
     return {
-      name: "Reopen project",
+      name: "Reopen",
       variant: "outline",
       disabled: false,
       run: () => setFinished(false),
@@ -48,8 +48,8 @@ const actionFor = (
   }
   if (isExported) {
     return {
-      name: "Finish project",
-      variant: "primary",
+      name: "Finish",
+      variant: "finish",
       disabled: work !== null,
       hint: settingsHint,
       run: () => setFinished(true),
