@@ -13,7 +13,7 @@ export function Onboarding() {
           b
         </div>
         <h1 className="text-base font-medium">bower</h1>
-        <p>An agent first local application for creating edits.</p>
+        <p>An agent first video editing and distribution platform.</p>
         <Button variant="primary" onClick={finish}>
           Get started
         </Button>
