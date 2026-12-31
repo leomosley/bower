@@ -15,6 +15,7 @@ import { Editor } from "./projects/editor.ts";
 import { Exports } from "./projects/exports.ts";
 import { Projects } from "./projects/projects.ts";
 import { RuntimeFiles } from "./projects/runtime-files.ts";
+import { Versions } from "./projects/versions.ts";
 import { Settings } from "./settings.ts";
 import { ShellState } from "./shell.ts";
 
@@ -30,7 +31,7 @@ const Main = Layer.mergeAll(AppServer, ContentServer).pipe(
   Layer.provide([ShellState.layer, Sessions.layer]),
   Layer.provideMerge(Layer.mergeAll(Exports.layer, Editor.layer, Chat.layer, Claude.layer)),
   Layer.provideMerge(Layer.mergeAll(Projects.layer, Settings.layer, Previews.layer)),
-  Layer.provideMerge(Layer.mergeAll(Media.layer, RuntimeFiles.layer)),
+  Layer.provideMerge(Layer.mergeAll(Media.layer, RuntimeFiles.layer, Versions.layer)),
   Layer.provideMerge(Layer.mergeAll(Database.layer, Changes.layer)),
   Layer.provideMerge(BowerConfig.layer)
 );

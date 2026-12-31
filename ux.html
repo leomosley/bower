@@ -86,6 +86,7 @@
         <li><a href="#new-project">New project</a></li>
         <li><a href="#title">Project title</a></li>
         <li><a href="#tabs">Agent and editing tabs</a></li>
+        <li><a href="#export">Export</a></li>
         <li><a href="#chat">Agent chat</a></li>
         <li><a href="#split">Split view</a></li>
         <li><a href="#media">Media sidebar</a></li>
@@ -175,8 +176,9 @@
         <li>
           Every page has its own path: <code>/</code>, <code>/welcome</code>,
           <code>/projects/&lt;id&gt;/agent</code>, <code>/projects/&lt;id&gt;/editing</code>,
-          <code>/settings/agents</code> and <code>/settings/appearance</code>. Reloading or using
-          the back button keeps you on the right page.
+          <code>/projects/&lt;id&gt;/export</code>, <code>/settings/agents</code> and
+          <code>/settings/appearance</code>. Reloading or using the back button keeps you on the
+          right page.
         </li>
         <li>
           The main page is empty except for a message: "Select a project or
@@ -308,7 +310,10 @@
       <h2>Agent and editing tabs</h2>
       <ul>
         <li>By default the main body is a tab view.</li>
-        <li>You switch between two tabs: the agent and the editing.</li>
+        <li>
+          You switch between two tabs: the agent and the editing. The first export adds a third,
+          <a href="#export">Export</a>.
+        </li>
         <li>A grip icon before each tab's name shows that you can drag it.</li>
         <li>
           They look like Google Chrome's tabs, each only as wide as its name. The open one has
@@ -333,8 +338,7 @@
         </li>
         <li>
           Play sits in the middle of the tools, with the current time on its left and the full
-          length on its right. Export is at the right end. One button zooms the timeline to show the
-          whole edit.
+          length on its right. One button zooms the timeline to show the whole edit.
         </li>
         <li>
           On the timeline, a video shows frames from along its length and an image shows its
@@ -364,6 +368,42 @@
           The effects on a clip are listed above the gallery, and one is open at a time. An eye
           turns an effect off without removing it.
         </li>
+      </ul>
+    </section>
+
+    <section id="export">
+      <h2>Export</h2>
+      <ul>
+        <li>One button at the right end of the header takes the edit from done to finished.</li>
+        <li>
+          It says "Export" while the edit has changes that were never exported. Pressing it exports
+          at the highest quality, 60 frames per second, and opens the Export tab.
+        </li>
+        <li>
+          While exporting it shows how far it is, such as "Exporting 26%". Pressing it opens the
+          Export tab, where you can cancel.
+        </li>
+        <li>
+          Once the edit as it stands has an export, it says "Finish project". Changing the edit
+          turns it back into "Export", and undoing the change turns it back again. On a finished
+          project it says "Reopen project".
+        </li>
+        <li>
+          Right clicking the button opens the export settings: the quality and the frames per
+          second. They apply to that one export. The next one starts from the highest again.
+        </li>
+        <li>
+          The Export tab appears with the first export and goes away if you delete every export.
+        </li>
+        <li>
+          Every export is a numbered version of the edit. The tab lists them, newest first, with the
+          settings, file size and age. The newest is open by default.
+        </li>
+        <li>
+          The open version plays large. Under it you can click the file name to rename the file,
+          show the file in the computer's file manager, or delete it. Deleting asks first.
+        </li>
+        <li>Exports are MP4 files named after the project, in the project's renders folder.</li>
       </ul>
     </section>
 
@@ -430,7 +470,8 @@
           its icon.
         </li>
         <li>Drag a tab to the left or right half of the body to split it.</li>
-        <li>Drag a tab onto the other pane to join them again.</li>
+        <li>With three tabs, one side holds two of them. You can drag a tab to the other side.</li>
+        <li>Drag the only tab of a side onto the other side to join them again.</li>
         <li>Tabs stay in their own project. You can't drag one into another project.</li>
       </ul>
     </section>

@@ -15,6 +15,13 @@
       "when": 1798674960568,
       "tag": "0001_full_access",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798678530668,
+      "tag": "0002_video_exports",
+      "breakpoints": true
     }
   ]
 }

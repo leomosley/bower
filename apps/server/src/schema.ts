@@ -1,5 +1,6 @@
 import type {
   ChatContent,
+  ExportSettings,
   Layout,
   MediaKind,
   Notice,
@@ -48,6 +49,26 @@ export const projectMedia = sqliteTable(
     addedAt: integer("added_at").notNull(),
   },
   (table) => [primaryKey({ columns: [table.projectId, table.mediaId] })]
+);
+
+export const videoExports = sqliteTable(
+  "video_exports",
+  {
+    id: text("id").primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    version: integer("version").notNull(),
+    file: text("file").notNull(),
+    edit: text("edit").notNull(),
+    settings: text("settings", { mode: "json" }).$type<ExportSettings>().notNull(),
+    width: integer("width").notNull(),
+    height: integer("height").notNull(),
+    duration: real("duration").notNull(),
+    size: integer("size").notNull(),
+    createdAt: integer("created_at").notNull(),
+  },
+  (table) => [index("video_exports_project").on(table.projectId)]
 );
 
 export const chatItems = sqliteTable(

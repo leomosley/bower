@@ -1,6 +1,7 @@
 import { Schema } from "effect";
 import { TextStyle } from "./composition.ts";
 import { EffectUse } from "./param.ts";
+import { VideoExport } from "./video-export.ts";
 
 export const Theme = Schema.Literals(["system", "light", "dark"]);
 export type Theme = typeof Theme.Type;
@@ -23,8 +24,11 @@ export const MediaItem = Schema.Struct({
 });
 export type MediaItem = typeof MediaItem.Type;
 
-export const TabName = Schema.Literals(["agent", "editing"]);
+export const TabName = Schema.Literals(["agent", "editing", "export"]);
 export type TabName = typeof TabName.Type;
+
+export const Side = Schema.Literals(["left", "right"]);
+export type Side = typeof Side.Type;
 
 export const Layout = Schema.Struct({
   activeTab: TabName,
@@ -32,6 +36,7 @@ export const Layout = Schema.Struct({
     Schema.Struct({
       order: Schema.Tuple([TabName, TabName]),
       ratio: Schema.Finite,
+      hiddenSide: Schema.optionalKey(Side),
     })
   ),
   mediaOpen: Schema.Boolean,
@@ -77,6 +82,8 @@ export const ProjectSummary = Schema.Struct({
   model: Schema.NullOr(Schema.String),
   media: Schema.Array(ProjectMedia),
   content: Schema.NullOr(ContentShape),
+  exports: Schema.Array(VideoExport),
+  isExported: Schema.Boolean,
 });
 export type ProjectSummary = typeof ProjectSummary.Type;
 

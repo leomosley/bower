@@ -19,6 +19,7 @@ import { projects } from "../schema.ts";
 import { makeContentShapes } from "./content-shapes.ts";
 import { nextProjectName, sameName } from "./names.ts";
 import { RuntimeFiles } from "./runtime-files.ts";
+import { Versions } from "./versions.ts";
 
 export type Project = typeof projects.$inferSelect;
 type Worker = "agent" | "export";
@@ -57,6 +58,7 @@ export class Projects extends Context.Service<
       const { shellChanged } = yield* Changes;
       const runtimeFiles = yield* RuntimeFiles;
       const media = yield* Media;
+      const versions = yield* Versions;
       const contentShapeOf = makeContentShapes();
       const working = new Map<string, Partial<Record<Worker, Work>>>();
 
@@ -83,6 +85,7 @@ export class Projects extends Context.Service<
         work: workOf(project.id),
         media: [...media.linksOf(project.id)].map(([id, src]) => ({ id, src })),
         content: contentShapeOf(compositionFile(project)),
+        ...versions.of(project),
       });
 
       const create = Effect.gen(function* () {

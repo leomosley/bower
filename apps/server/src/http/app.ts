@@ -9,6 +9,7 @@ import { basename, extname, join } from "node:path";
 import { BowerConfig } from "../config.ts";
 import { Media, type StoredMedia } from "../media/media.ts";
 import { Previews } from "../media/previews.ts";
+import { Versions } from "../projects/versions.ts";
 import { transcribe, transcriptText } from "../transcribe.ts";
 import { onlyFrom } from "./access.ts";
 import { notFound, sendFile } from "./files.ts";
@@ -35,6 +36,7 @@ const routes = Layer.unwrap(
     const { port, devPort, mediaFolder, webFolder } = yield* BowerConfig;
     const media = yield* Media;
     const previews = yield* Previews;
+    const versions = yield* Versions;
     const guard = onlyFrom([port, devPort]);
 
     const answer = <R>(work: Effect.Effect<HttpServerResponse.HttpServerResponse, BowerError, R>) =>
@@ -58,6 +60,11 @@ const routes = Layer.unwrap(
           return file && existsSync(file.path) ? yield* send(file) : notFound;
         })
       );
+
+    const exportFile = Effect.gen(function* () {
+      const { exportId = "" } = yield* HttpRouter.params;
+      return yield* versions.get(exportId);
+    });
 
     const upload = Effect.gen(function* () {
       const { name } = yield* HttpServerRequest.schemaSearchParams(
@@ -113,6 +120,26 @@ const routes = Layer.unwrap(
         "GET",
         "/api/media/:mediaId/file",
         forMedia((file) => previews.playable(file).pipe(Effect.flatMap((path) => sendFile(path))))
+      ),
+      HttpRouter.add(
+        "GET",
+        "/api/exports/:exportId/file",
+        answer(exportFile.pipe(Effect.flatMap(({ path }) => sendFile(path))))
+      ),
+      HttpRouter.add(
+        "GET",
+        "/api/exports/:exportId/thumbnail",
+        answer(
+          exportFile.pipe(
+            Effect.flatMap(({ path, duration }) =>
+              existsSync(path)
+                ? previews
+                    .thumbnail({ path, duration, kind: "video", codec: "h264" })
+                    .pipe(Effect.flatMap((thumbnail) => sendFile(thumbnail)))
+                : Effect.succeed(notFound)
+            )
+          )
+        )
       ),
       HttpRouter.add("POST", "/api/upload", answer(upload)),
       HttpRouter.add("POST", "/api/speech", answer(speech)),

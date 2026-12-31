@@ -23,7 +23,6 @@ import {
   togglePlaying,
   undo,
 } from "./actions.ts";
-import { ExportMenu } from "./export-menu.tsx";
 import { useSelected, useSession } from "./session.ts";
 import { timeLabel } from "./time-label.ts";
 import { limitZoom, zoomToFit } from "./zoom.ts";
@@ -116,8 +115,6 @@ export function Toolbar({ editor: { composition, canUndo, canRedo } }: { editor:
           disabled={isEmpty}
           onClick={() => zoomToFit(session, composition.duration)}
         />
-        <span className="w-1.5" />
-        <ExportMenu isEmpty={isEmpty} />
       </div>
     </div>
   );

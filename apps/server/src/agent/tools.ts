@@ -4,6 +4,8 @@ import {
   Edit,
   EffectUse,
   ExportQuality,
+  FrameRate,
+  highestSettings,
   PresetContent,
   TextStyle,
 } from "@b0wer/contracts";
@@ -209,9 +211,12 @@ export const makeTools = (projectId: string, services: ToolServices) => {
       ),
       tool(
         "export_video",
-        "Render the edit to an MP4 and wait for it. Returns the file path.",
-        { quality: z.enum(ExportQuality.literals).default("looks") },
-        ({ quality }) => run(exports.run(projectId, quality).pipe(Effect.map(text)))
+        "Export the edit to an MP4 as a new version and wait for it. Returns the file path. Leave the settings out for the highest quality.",
+        {
+          quality: z.enum(ExportQuality.literals).default(highestSettings.quality),
+          frameRate: z.literal(FrameRate.literals).default(highestSettings.frameRate),
+        },
+        (chosen) => run(exports.run(projectId, chosen).pipe(Effect.map(({ path }) => text(path))))
       ),
       tool("list_presets", "List the saved effect and text style presets.", {}, () =>
         run(Effect.sync(() => text(settings.presets())))

@@ -1,6 +1,7 @@
 import { Schema } from "effect";
 import { ChatItem } from "./chat.ts";
 import { Composition } from "./composition.ts";
+import { ExportState } from "./video-export.ts";
 
 export const peaksPerSecond = 20;
 
@@ -11,17 +12,6 @@ export const Song = Schema.Struct({
   peaks: Schema.Array(Schema.Finite),
 });
 export type Song = typeof Song.Type;
-
-export const ExportQuality = Schema.Literals(["draft", "looks", "delivery"]);
-export type ExportQuality = typeof ExportQuality.Type;
-
-export const ExportState = Schema.Union([
-  Schema.TaggedStruct("Idle", {}),
-  Schema.TaggedStruct("Running", { progress: Schema.Finite, startedAt: Schema.Finite }),
-  Schema.TaggedStruct("Done", { file: Schema.String, path: Schema.String }),
-  Schema.TaggedStruct("Failed", { message: Schema.String }),
-]);
-export type ExportState = typeof ExportState.Type;
 
 export const EditorState = Schema.Struct({
   revision: Schema.Finite,

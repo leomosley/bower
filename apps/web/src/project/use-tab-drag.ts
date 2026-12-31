@@ -1,33 +1,24 @@
-import type { Layout, TabName } from "@b0wer/contracts";
+import type { Layout, Side, TabName } from "@b0wer/contracts";
 import { type PointerEvent as ReactPointerEvent, type RefObject, useState } from "react";
 import { followPointer } from "../app/follow-pointer.ts";
+import { joinTabs, moveTab, panesOf } from "./tab-layout.ts";
 
-export type Drop = "left" | "right" | "join";
+export type Drop = Side | "join";
 
 export interface TabDrag {
   readonly tab: TabName;
   readonly x: number;
   readonly y: number;
   readonly drop: Drop | null;
-  readonly side: "left" | "right";
+  readonly side: Side;
 }
 
 const dragDistance = 5;
 
-export const otherTab = (tab: TabName): TabName => (tab === "agent" ? "editing" : "agent");
-
-const layoutAfter = (layout: Layout, tab: TabName, drop: Drop): Layout => {
-  if (drop === "join") {
-    return { ...layout, split: null, activeTab: tab };
-  }
-  const order: readonly [TabName, TabName] =
-    drop === "left" ? [tab, otherTab(tab)] : [otherTab(tab), tab];
-  return { ...layout, split: { order, ratio: 50 } };
-};
-
 export const useTabDrag = (
   panes: RefObject<HTMLElement | null>,
   layout: Layout,
+  tabs: ReadonlyArray<TabName>,
   onLayout: (layout: Layout) => void
 ) => {
   const [drag, setDrag] = useState<TabDrag | null>(null);
@@ -43,8 +34,11 @@ export const useTabDrag = (
     if (!split) {
       return { drop: side, side };
     }
-    const ownSide = split.order[0] === tab ? "left" : "right";
-    return { drop: side === ownSide ? null : "join", side };
+    const own = panesOf(layout, tabs).find((pane) => pane.tabs.includes(tab));
+    if (own?.side === side) {
+      return { drop: null, side };
+    }
+    return { drop: own?.tabs.length === 1 ? "join" : side, side };
   };
 
   const pull = (start: ReactPointerEvent<HTMLElement>, tab: TabName) => {
@@ -66,7 +60,7 @@ export const useTabDrag = (
         setDrag(null);
         const { drop } = at(clientX, clientY);
         if (progress.started && !wasCancelled && drop) {
-          onLayout(layoutAfter(layout, tab, drop));
+          onLayout(drop === "join" ? joinTabs(layout, tab) : moveTab(layout, tab, drop, tabs));
         }
       }
     );

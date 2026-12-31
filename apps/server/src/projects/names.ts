@@ -9,3 +9,9 @@ export const nextProjectName = (names: ReadonlyArray<string>, number = 0): strin
     ? nextProjectName(names, number + 1)
     : candidate;
 };
+
+export const fileNameOf = (name: string): string =>
+  name
+    .replaceAll(/[/\\:*?"<>|\u0000-\u001F]/g, "-")
+    .replace(/^\.+/, "")
+    .trim();

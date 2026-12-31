@@ -28,6 +28,7 @@ import { Media } from "../media/media.ts";
 import { analyseSong, type SongAnalysis } from "./music.ts";
 import { compositionFile, type Project, Projects } from "./projects.ts";
 import { RuntimeFiles } from "./runtime-files.ts";
+import { scriptFiles } from "./script-files.ts";
 
 interface OpenProject {
   readonly lock: Semaphore.Semaphore;
@@ -53,8 +54,7 @@ const writeFileWhole = (path: string, content: string): void => {
 };
 
 const latestScriptChange = ({ path }: Project): number => {
-  const files = [...new Bun.Glob("{effects,compositions}/**/*").scanSync(path)];
-  return Math.max(0, ...files.map((file) => statSync(join(path, file)).mtimeMs));
+  return Math.max(0, ...scriptFiles(path).map((file) => statSync(join(path, file)).mtimeMs));
 };
 
 const readableProblem = (error: unknown): string =>

@@ -3,12 +3,17 @@ import { type KeyboardEvent, type PointerEvent, useRef, useState } from "react";
 import { followPointer } from "../app/follow-pointer.ts";
 import { Chat } from "../chat/chat.tsx";
 import { Editor } from "../editor/editor.tsx";
+import { Exports } from "../exports/exports.tsx";
 import { joinClasses } from "../ui/classes.ts";
 import { TabStrip } from "../ui/tab-strip.tsx";
+import { openTab, panesOf } from "./tab-layout.ts";
 import { type TabDrag, useTabDrag } from "./use-tab-drag.ts";
 
-const tabs: ReadonlyArray<TabName> = ["agent", "editing"];
-const tabNames: Readonly<Record<TabName, string>> = { agent: "Agent", editing: "Editing" };
+const tabNames: Readonly<Record<TabName, string>> = {
+  agent: "Agent",
+  editing: "Editing",
+  export: "Export",
+};
 
 const withinLimits = (ratio: number): number => Math.min(80, Math.max(20, ratio));
 
@@ -34,19 +39,45 @@ function DropTarget({ drag, layout }: { drag: TabDrag; layout: Layout }) {
   );
 }
 
+function TabContent({
+  tab,
+  project,
+  layout,
+  onLayout,
+  isShown,
+}: {
+  tab: TabName;
+  project: ProjectSummary;
+  layout: Layout;
+  onLayout: (layout: Layout) => void;
+  isShown: boolean;
+}) {
+  switch (tab) {
+    case "agent":
+      return <Chat project={project} />;
+    case "editing":
+      return <Editor project={project} layout={layout} onLayout={onLayout} isShown={isShown} />;
+    case "export":
+      return <Exports project={project} isShown={isShown} />;
+  }
+}
+
 export function Panes({
   project,
+  tabs,
   layout,
   onLayout,
 }: {
   project: ProjectSummary;
+  tabs: ReadonlyArray<TabName>;
   layout: Layout;
   onLayout: (layout: Layout) => void;
 }) {
-  const { split, activeTab } = layout;
+  const { split } = layout;
   const container = useRef<HTMLDivElement>(null);
   const [resizing, setResizing] = useState<number | null>(null);
-  const { drag, pull } = useTabDrag(container, layout, onLayout);
+  const { drag, pull } = useTabDrag(container, layout, tabs, onLayout);
+  const panes = panesOf(layout, tabs);
   const ratio = resizing ?? split?.ratio ?? 50;
 
   const setRatio = (next: number) => {
@@ -81,8 +112,9 @@ export function Panes({
   return (
     <div ref={container} className="relative flex min-w-0 flex-1">
       {tabs.map((tab) => {
-        const isFirst = split?.order[0] === tab;
-        const isShown = split !== null || tab === activeTab;
+        const pane = panes.find((one) => one.tabs.includes(tab));
+        const isShown = pane?.shown === tab;
+        const isFirst = split !== null && pane?.side === "left";
         return (
           <section
             key={tab}
@@ -95,17 +127,19 @@ export function Panes({
           >
             <TabStrip
               label="Open tabs"
-              tabs={(split ? [tab] : tabs).map((value) => ({ value, name: tabNames[value] }))}
+              tabs={(pane?.tabs ?? []).map((value) => ({ value, name: tabNames[value] }))}
               isAtEdge={split === null || isFirst}
               active={tab}
-              onSelect={(next) => onLayout({ ...layout, activeTab: next })}
+              onSelect={(next) => onLayout(openTab(layout, next))}
               onPull={pull}
             />
-            {tab === "agent" ? (
-              <Chat project={project} />
-            ) : (
-              <Editor project={project} layout={layout} onLayout={onLayout} isShown={isShown} />
-            )}
+            <TabContent
+              tab={tab}
+              project={project}
+              layout={layout}
+              onLayout={onLayout}
+              isShown={isShown}
+            />
           </section>
         );
       })}

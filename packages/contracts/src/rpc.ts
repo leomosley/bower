@@ -2,14 +2,16 @@ import { Schema } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
 import { Answer } from "./chat.ts";
 import { Edit } from "./composition.ts";
-import { ExportQuality, ProjectEvent } from "./project.ts";
+import { ProjectEvent } from "./project.ts";
 import { Layout, PresetContent, Shell, SignInMethod, Theme } from "./shell.ts";
+import { ExportSettings } from "./video-export.ts";
 
 export class BowerError extends Schema.TaggedError<BowerError>()("BowerError", {
   message: Schema.String,
 }) {}
 
 const projectId = Schema.String;
+const exportId = Schema.String;
 const error = BowerError;
 
 export const DroppedFile = Schema.Struct({
@@ -46,9 +48,11 @@ export const BowerRpc = RpcGroup.make(
   Rpc.make("Undo", { payload: { projectId }, error }),
   Rpc.make("Redo", { payload: { projectId }, error }),
 
-  Rpc.make("StartExport", { payload: { projectId, quality: ExportQuality }, error }),
+  Rpc.make("StartExport", { payload: { projectId, settings: ExportSettings }, error }),
   Rpc.make("CancelExport", { payload: { projectId }, error }),
-  Rpc.make("RevealExport", { payload: { projectId }, error }),
+  Rpc.make("RevealExport", { payload: { exportId }, error }),
+  Rpc.make("RenameExport", { payload: { exportId, name: Schema.String }, error }),
+  Rpc.make("RemoveExport", { payload: { exportId }, error }),
 
   Rpc.make("PickMedia", {
     payload: { projectId: Schema.NullOr(projectId) },

@@ -8,6 +8,7 @@ import { Media } from "../media/media.ts";
 import { Editor } from "../projects/editor.ts";
 import { Exports } from "../projects/exports.ts";
 import { Projects } from "../projects/projects.ts";
+import { Versions } from "../projects/versions.ts";
 import { Settings } from "../settings.ts";
 import { ShellState } from "../shell.ts";
 
@@ -20,6 +21,7 @@ export const Handlers = BowerRpc.toLayer(
     const changes = yield* Changes;
     const editor = yield* Editor;
     const exports = yield* Exports;
+    const versions = yield* Versions;
     const media = yield* Media;
     const chat = yield* Chat;
     const sessions = yield* Sessions;
@@ -74,9 +76,11 @@ export const Handlers = BowerRpc.toLayer(
       Undo: ({ projectId }) => editor.undo(projectId),
       Redo: ({ projectId }) => editor.redo(projectId),
 
-      StartExport: ({ projectId, quality }) => exports.start(projectId, quality),
+      StartExport: ({ projectId, settings: chosen }) => exports.start(projectId, chosen),
       CancelExport: ({ projectId }) => exports.cancel(projectId),
-      RevealExport: ({ projectId }) => exports.reveal(projectId),
+      RevealExport: ({ exportId }) => exports.reveal(exportId),
+      RenameExport: ({ exportId, name }) => versions.rename(exportId, name),
+      RemoveExport: ({ exportId }) => versions.remove(exportId),
 
       PickMedia: Effect.fn("PickMedia")(function* ({ projectId }) {
         const mediaIds = yield* media.pick;
