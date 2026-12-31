@@ -3,7 +3,7 @@ import { Rpc, RpcGroup } from "effect/rpc";
 import { Answer } from "./chat.ts";
 import { Edit } from "./composition.ts";
 import { ProjectEvent } from "./project.ts";
-import { Layout, PresetContent, Shell, SignInMethod, Theme } from "./shell.ts";
+import { Layout, NewProject, PresetContent, Shell, SignInMethod, Theme } from "./shell.ts";
 import { ExportSettings } from "./video-export.ts";
 
 export class BowerError extends Schema.TaggedError<BowerError>()("BowerError", {
@@ -31,7 +31,11 @@ export const BowerRpc = RpcGroup.make(
   Rpc.make("CancelAgentSetup", { error }),
   Rpc.make("SetAgentEnabled", { payload: { enabled: Schema.Boolean }, error }),
 
-  Rpc.make("CreateProject", { success: Schema.Struct({ id: projectId }), error }),
+  Rpc.make("CreateProject", {
+    payload: NewProject,
+    success: Schema.Struct({ id: projectId }),
+    error,
+  }),
   Rpc.make("RenameProject", { payload: { projectId, name: Schema.String }, error }),
   Rpc.make("SetFinished", { payload: { projectId, finished: Schema.Boolean }, error }),
   Rpc.make("SetLayout", { payload: { projectId, layout: Layout }, error }),

@@ -59,7 +59,7 @@ export const Handlers = BowerRpc.toLayer(
       CancelAgentSetup: () => claude.cancel,
       SetAgentEnabled: ({ enabled }) => settings.setAgentEnabled(enabled),
 
-      CreateProject: () => projects.create.pipe(Effect.map((id) => ({ id }))),
+      CreateProject: (wanted) => projects.create(wanted).pipe(Effect.map((id) => ({ id }))),
       RenameProject: ({ projectId, name }) => projects.rename(projectId, name),
       SetFinished: ({ projectId, finished }) => projects.setFinished(projectId, finished),
       SetLayout: ({ projectId, layout }) => projects.setLayout(projectId, layout),

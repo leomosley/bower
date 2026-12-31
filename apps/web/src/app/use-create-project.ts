@@ -5,7 +5,7 @@ import { projectListed } from "./shell.ts";
 export const useCreateProject = (): (() => Promise<void>) => {
   const navigate = useNavigate();
   return async () => {
-    const created = await call((client) => client.CreateProject());
+    const created = await call((client) => client.CreateProject({}));
     if (created) {
       await projectListed(created.id);
       await navigate({

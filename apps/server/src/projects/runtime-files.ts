@@ -2,8 +2,8 @@ import { emptyComposition, runtimeFolder } from "@b0wer/composition";
 import { BowerError } from "@b0wer/contracts";
 import { getHyperframeRuntimeScript } from "@hyperframes/core/runtime-script";
 import { Context, Effect, Layer } from "effect";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { basename, dirname, join } from "node:path";
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { basename, dirname, join, relative } from "node:path";
 
 const fonts = [
   { family: "Host Grotesk", name: "host-grotesk", file: "host-grotesk-latin-wght-normal" },
@@ -40,6 +40,8 @@ const projectSettings = {
   },
 };
 
+const foldersNotCopied: ReadonlySet<string> = new Set([runtimeFolder, "renders"]);
+
 const writeWhenChanged = (path: string, content: string): void => {
   if (!existsSync(path) || readFileSync(path, "utf8") !== content) {
     writeFileSync(path, content);
@@ -73,6 +75,7 @@ export class RuntimeFiles extends Context.Service<
   RuntimeFiles,
   {
     readonly create: (folder: string) => Effect.Effect<void, BowerError>;
+    readonly copy: (source: string, folder: string) => Effect.Effect<void, BowerError>;
     readonly refresh: (folder: string) => Effect.Effect<void, BowerError>;
     readonly previewScript: string;
     readonly hyperframesScript: string;
@@ -115,6 +118,15 @@ export class RuntimeFiles extends Context.Service<
         previewScript,
         hyperframesScript: getHyperframeRuntimeScript(),
         refresh: (folder) => attempt(() => write(folder)),
+        copy: (source, folder) =>
+          attempt(() => {
+            cpSync(source, folder, {
+              recursive: true,
+              verbatimSymlinks: true,
+              filter: (path) => !foldersNotCopied.has(relative(source, path)),
+            });
+            write(folder);
+          }),
         create: (folder) =>
           attempt(() => {
             mkdirSync(join(folder, "media"), { recursive: true });

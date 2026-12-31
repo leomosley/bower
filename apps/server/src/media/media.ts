@@ -79,6 +79,7 @@ export class Media extends Context.Service<
       project: ProjectFolder,
       mediaIds: ReadonlyArray<string>
     ) => Effect.Effect<void, BowerError>;
+    readonly copyLinks: (fromProjectId: string, toProjectId: string) => void;
     readonly unlink: (project: ProjectFolder, mediaId: string) => Effect.Effect<void>;
     readonly locate: (mediaId: string) => Effect.Effect<void, BowerError>;
     readonly forget: (mediaId: string) => Effect.Effect<void>;
@@ -190,6 +191,19 @@ export class Media extends Context.Service<
         yield* shellChanged;
       });
 
+      const copyLinks = (fromProjectId: string, toProjectId: string): void =>
+        database
+          .select()
+          .from(projectMedia)
+          .where(eq(projectMedia.projectId, fromProjectId))
+          .all()
+          .forEach((row) =>
+            database
+              .insert(projectMedia)
+              .values({ ...row, projectId: toProjectId })
+              .run()
+          );
+
       const unlink = Effect.fn("Media.unlink")(function* (project: ProjectFolder, mediaId: string) {
         const src = linksOf(project.id).get(mediaId);
         if (src) {
@@ -297,6 +311,7 @@ export class Media extends Context.Service<
         pick: pickPaths("files", "Add media").pipe(Effect.flatMap(add)),
         addDropped,
         link,
+        copyLinks,
         unlink,
         locate,
         forget,

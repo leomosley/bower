@@ -17,6 +17,8 @@ const bowerTitles: Readonly<Record<string, string>> = {
   look: "Looked at the video",
   song_beats: "Listened for the beats",
   transcribe: "Turned speech into text",
+  list_projects: "Looked through the projects",
+  create_project: "Created a project",
   rename_project: "Renamed the project",
   export_video: "Exported the video",
   list_presets: "Looked through the presets",
@@ -35,6 +37,7 @@ const inProject = (folder: string, path: string): string => {
 
 const editNames: Readonly<Record<string, string>> = {
   AddMedia: "add media",
+  ReplaceMedia: "replace the file of",
   AddText: "add text",
   UpdateClip: "change",
   SplitClip: "split",
@@ -57,9 +60,13 @@ const describeEdits = ({ edits }: Input): string =>
 const describeLook = ({ times }: Input): string =>
   Array.isArray(times) ? `at ${times.map((time) => `${time}s`).join(", ")}` : "";
 
+const describeNewProject = (input: Input): string =>
+  [string(input, "group"), string(input, "name")].filter((part) => part !== "").join(" / ");
+
 const bowerDetails: Readonly<Record<string, (input: Input) => string>> = {
   change_edit: describeEdits,
   look: describeLook,
+  create_project: describeNewProject,
 };
 
 const listValues = (input: Input): string => Object.values(input).flat().join(", ");

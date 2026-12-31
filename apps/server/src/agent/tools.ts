@@ -115,7 +115,7 @@ export const makeTools = (projectId: string, services: ToolServices) => {
       ),
       tool(
         "change_edit",
-        "Make one or more edits as a single undo step. Times are seconds. UpdateClip changes only the fields given, but motion, effects, box and textStyle are replaced whole, so include the parts to keep. AddMedia takes a mediaId from list_media. Clips move to a free track if they would overlap.",
+        "Make one or more edits as a single undo step. Times are seconds. UpdateClip changes only the fields given, but motion, effects, box and textStyle are replaced whole, so include the parts to keep. AddMedia and ReplaceMedia take a mediaId from list_media. ReplaceMedia swaps the file of a clip for one of the same kind and keeps its timing, effects and motion. Clips move to a free track if they would overlap.",
         { edits: z.array(jsonShape(Edit)) },
         ({ edits }) =>
           run(
@@ -205,6 +205,44 @@ export const makeTools = (projectId: string, services: ToolServices) => {
         "Turn the speech in a media file into words with times. The first use downloads a speech model.",
         { src: z.string().describe("A path such as media/talk.mp4") },
         ({ src }) => run(localFile(src).pipe(Effect.flatMap(transcribe), Effect.map(text)))
+      ),
+      tool("list_projects", "List every project with its id, group, folder and state.", {}, () =>
+        run(
+          Effect.sync(() =>
+            text(
+              projects.list().map(({ id, name, group, path, finished, missing }) => ({
+                id,
+                name,
+                group,
+                path,
+                finished,
+                missing,
+                isThisProject: id === projectId,
+              }))
+            )
+          )
+        )
+      ),
+      tool(
+        "create_project",
+        "Create another project. Name a group to put it in that group, which is made if it is new. Give copyOf a project id to start from its edit, effects, scenes and media. Returns the new project's id and folder.",
+        {
+          name: z.string().min(1),
+          group: z.string().min(1).optional(),
+          copyOf: z.string().optional(),
+        },
+        ({ name, group, copyOf }) =>
+          run(
+            Effect.gen(function* () {
+              const id = yield* projects.create({
+                name,
+                ...(group ? { group } : {}),
+                ...(copyOf ? { copyOf } : {}),
+              });
+              const { path } = yield* projects.get(id);
+              return text({ id, path });
+            })
+          )
       ),
       tool("rename_project", "Rename this project.", { name: z.string().min(1) }, ({ name }) =>
         run(projects.rename(projectId, name).pipe(Effect.as(text("Renamed"))))

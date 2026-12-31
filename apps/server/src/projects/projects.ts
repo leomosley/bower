@@ -2,13 +2,14 @@ import {
   BowerError,
   defaultLayout,
   type Layout,
+  type NewProject,
   type Notice,
   type ProjectSummary,
   type Work,
 } from "@b0wer/contracts";
 import { eq } from "drizzle-orm";
 import { Context, Effect, Layer } from "effect";
-import { existsSync } from "node:fs";
+import { existsSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { Changes } from "../changes.ts";
 import { BowerConfig } from "../config.ts";
@@ -17,7 +18,8 @@ import { pickPaths } from "../dialogs.ts";
 import { Media } from "../media/media.ts";
 import { projects } from "../schema.ts";
 import { makeContentShapes } from "./content-shapes.ts";
-import { nextProjectName, sameName } from "./names.ts";
+import { groupOf, resolveGroup } from "./groups.ts";
+import { fileNameOf, nextProjectName, sameName } from "./names.ts";
 import { RuntimeFiles } from "./runtime-files.ts";
 import { Versions } from "./versions.ts";
 
@@ -38,7 +40,7 @@ export class Projects extends Context.Service<
   {
     readonly list: () => ReadonlyArray<ProjectSummary>;
     readonly get: (projectId: string) => Effect.Effect<Project, BowerError>;
-    readonly create: Effect.Effect<string, BowerError>;
+    readonly create: (wanted: NewProject) => Effect.Effect<string, BowerError>;
     readonly rename: (projectId: string, name: string) => Effect.Effect<void, BowerError>;
     readonly setFinished: (projectId: string, finished: boolean) => Effect.Effect<void, BowerError>;
     readonly setLayout: (projectId: string, layout: Layout) => Effect.Effect<void>;
@@ -81,6 +83,7 @@ export class Projects extends Context.Service<
 
       const toSummary = ({ sessionId: _, ...project }: Project): ProjectSummary => ({
         ...project,
+        group: groupOf(projectsFolder, project.path),
         missing: isMissing(project),
         work: workOf(project.id),
         media: [...media.linksOf(project.id)].map(([id, src]) => ({ id, src })),
@@ -88,22 +91,79 @@ export class Projects extends Context.Service<
         ...versions.of(project),
       });
 
-      const create = Effect.gen(function* () {
+      const namesIn = (group: string | null, exceptId?: string): ReadonlyArray<string> =>
+        all()
+          .filter(({ id, path }) => id !== exceptId && groupOf(projectsFolder, path) === group)
+          .map(({ name }) => name);
+
+      const requireFreeName = (name: string, group: string | null, projectId?: string) =>
+        namesIn(group, projectId).some((other) => sameName(other, name))
+          ? Effect.fail(
+              new BowerError({
+                message: group
+                  ? `Another project in ${group} has that name`
+                  : "Another project has that name",
+              })
+            )
+          : Effect.void;
+
+      const nameFor = Effect.fn("Projects.nameFor")(function* (
+        given: string | undefined,
+        group: string | null
+      ) {
+        if (given === undefined) {
+          return nextProjectName(namesIn(group));
+        }
+        const name = given.trim();
+        if (name === "") {
+          return yield* new BowerError({ message: "A project needs a name" });
+        }
+        yield* requireFreeName(name, group);
+        return name;
+      });
+
+      const requireSource = Effect.fn("Projects.requireSource")(function* (projectId: string) {
+        const source = yield* get(projectId);
+        if (isMissing(source)) {
+          return yield* new BowerError({ message: `The files of ${source.name} are missing` });
+        }
+        return source;
+      });
+
+      const freeFolder = (parent: string, given: string | undefined, id: string): string => {
+        const shortId = id.slice(0, 8);
+        const named = join(parent, fileNameOf(given ?? "") || `project-${shortId}`);
+        return existsSync(named) ? `${named}-${shortId}` : named;
+      };
+
+      const create = Effect.fn("Projects.create")(function* (wanted: NewProject) {
+        const source = wanted.copyOf ? yield* requireSource(wanted.copyOf) : null;
+        const group =
+          wanted.group === undefined ? null : yield* resolveGroup(projectsFolder, wanted.group);
+        const name = yield* nameFor(wanted.name, group);
         const id = crypto.randomUUID();
-        const path = join(projectsFolder, `project-${id.slice(0, 8)}`);
-        yield* runtimeFiles.create(path);
+        const path = freeFolder(join(projectsFolder, group ?? ""), wanted.name, id);
+        const writeFiles = source
+          ? runtimeFiles.copy(source.path, path)
+          : runtimeFiles.create(path);
+        yield* writeFiles.pipe(
+          Effect.tapError(() => Effect.sync(() => rmSync(path, { recursive: true, force: true })))
+        );
         const now = Date.now();
         database
           .insert(projects)
           .values({
             id,
             path,
-            name: nextProjectName(all().map(({ name }) => name)),
+            name,
             changedAt: now,
             movedAt: now,
             layout: defaultLayout,
           })
           .run();
+        if (source) {
+          media.copyLinks(source.id, id);
+        }
         yield* shellChanged;
         return id;
       });
@@ -113,9 +173,8 @@ export class Projects extends Context.Service<
         if (name === "") {
           return;
         }
-        if (all().some((project) => project.id !== projectId && sameName(project.name, name))) {
-          return yield* new BowerError({ message: "Another project has that name" });
-        }
+        const { path } = yield* get(projectId);
+        yield* requireFreeName(name, groupOf(projectsFolder, path), projectId);
         database.update(projects).set({ name }).where(eq(projects.id, projectId)).run();
         yield* shellChanged;
       });
@@ -171,6 +230,7 @@ export class Projects extends Context.Service<
         if (all().some((project) => project.id !== projectId && project.path === path)) {
           return yield* new BowerError({ message: "Another project already uses that folder" });
         }
+        yield* requireFreeName(name, groupOf(projectsFolder, path), projectId);
         database.update(projects).set({ path }).where(eq(projects.id, projectId)).run();
         yield* shellChanged;
       });

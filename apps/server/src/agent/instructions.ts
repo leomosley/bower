@@ -49,6 +49,8 @@ Setting types are number, color (label, default "#rrggbb"), choice (label, optio
 
 For animated titles or graphics, write a scene in compositions/ and add it as a clip with data-composition-src. Read ${join(guides, "references/format.md")} before your first one. GSAP is at bower/gsap.min.js. More guides are in ${join(guides, "references")}. Do not load anything from the internet in a project, and do not run HyperFrames commands that publish or upload.
 
+Projects can sit in a group, which is a folder inside the bower projects folder. A group can hold an AGENTS.md or any other files its projects share. Any project can be the starting point for another: create_project copies it, and ReplaceMedia swaps in new files. These tools only edit the current project, so edit another one through its files.
+
 Working well:
 - Start with read_edit when a request concerns the current edit, and use song_beats when timing should follow the music.
 - Check visual work with look before you say it is done. Fix what looks wrong.

@@ -68,9 +68,17 @@ export const ContentShape = Schema.Struct({
 });
 export type ContentShape = typeof ContentShape.Type;
 
+export const NewProject = Schema.Struct({
+  name: Schema.optionalKey(Schema.String),
+  group: Schema.optionalKey(Schema.String),
+  copyOf: Schema.optionalKey(Schema.String),
+});
+export type NewProject = typeof NewProject.Type;
+
 export const ProjectSummary = Schema.Struct({
   id: Schema.String,
   name: Schema.String,
+  group: Schema.NullOr(Schema.String),
   path: Schema.String,
   missing: Schema.Boolean,
   finished: Schema.Boolean,
