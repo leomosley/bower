@@ -3,7 +3,6 @@ import { useState } from "react";
 const greetings = [
   "What should we build?",
   "What are we making today?",
-  "What's the story?",
   "Where do we start?",
   "What's the first shot?",
 ] as const;
