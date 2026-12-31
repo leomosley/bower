@@ -83,7 +83,9 @@ export function Sidebar({ isOpen, onToggle }: { isOpen: boolean; onToggle: () =>
   const [search, setSearch] = useState("");
   const createProject = useCreateProject();
   const wanted = search.trim().toLowerCase();
-  const found = projects.filter(({ name }) => name.toLowerCase().includes(wanted));
+  const found = projects.filter(({ name, group }) =>
+    [name, group ?? ""].some((label) => label.toLowerCase().includes(wanted))
+  );
   return (
     <aside
       aria-label="Projects"

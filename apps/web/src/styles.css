@@ -63,6 +63,23 @@
   --color-ready: var(--ready);
   --color-input: var(--input);
   --color-failed: var(--failed);
+  --color-group-red: var(--group-red);
+  --color-group-orange: var(--group-orange);
+  --color-group-amber: var(--group-amber);
+  --color-group-yellow: var(--group-yellow);
+  --color-group-lime: var(--group-lime);
+  --color-group-green: var(--group-green);
+  --color-group-emerald: var(--group-emerald);
+  --color-group-teal: var(--group-teal);
+  --color-group-cyan: var(--group-cyan);
+  --color-group-sky: var(--group-sky);
+  --color-group-blue: var(--group-blue);
+  --color-group-indigo: var(--group-indigo);
+  --color-group-violet: var(--group-violet);
+  --color-group-purple: var(--group-purple);
+  --color-group-fuchsia: var(--group-fuchsia);
+  --color-group-pink: var(--group-pink);
+  --color-group-rose: var(--group-rose);
   --width-sidebar: 16rem;
   --width-sidebar-closed: 3rem;
   --width-media: 17.5rem;
@@ -153,6 +170,23 @@
   --ready: light-dark(#047857, #34d399);
   --input: light-dark(#6d28d9, #c4b5fd);
   --failed: light-dark(#b91c1c, #f87171);
+  --group-red: light-dark(var(--color-red-600), var(--color-red-400));
+  --group-orange: light-dark(var(--color-orange-600), var(--color-orange-400));
+  --group-amber: light-dark(var(--color-amber-600), var(--color-amber-400));
+  --group-yellow: light-dark(var(--color-yellow-600), var(--color-yellow-400));
+  --group-lime: light-dark(var(--color-lime-600), var(--color-lime-400));
+  --group-green: light-dark(var(--color-green-600), var(--color-green-400));
+  --group-emerald: light-dark(var(--color-emerald-600), var(--color-emerald-400));
+  --group-teal: light-dark(var(--color-teal-600), var(--color-teal-400));
+  --group-cyan: light-dark(var(--color-cyan-600), var(--color-cyan-400));
+  --group-sky: light-dark(var(--color-sky-600), var(--color-sky-400));
+  --group-blue: light-dark(var(--color-blue-600), var(--color-blue-400));
+  --group-indigo: light-dark(var(--color-indigo-600), var(--color-indigo-400));
+  --group-violet: light-dark(var(--color-violet-600), var(--color-violet-400));
+  --group-purple: light-dark(var(--color-purple-600), var(--color-purple-400));
+  --group-fuchsia: light-dark(var(--color-fuchsia-600), var(--color-fuchsia-400));
+  --group-pink: light-dark(var(--color-pink-600), var(--color-pink-400));
+  --group-rose: light-dark(var(--color-rose-600), var(--color-rose-400));
 }
 
 :root[data-theme="light"] {

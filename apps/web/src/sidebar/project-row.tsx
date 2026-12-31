@@ -11,6 +11,7 @@ import { useShell } from "../app/shell.ts";
 import { AgentLogo } from "../ui/agent-logo.tsx";
 import { joinClasses } from "../ui/classes.ts";
 import { aspectLabel, lengthLabel } from "./content-labels.ts";
+import { GroupIcon } from "./group-icon.tsx";
 import { Age, ProjectStatus, WorkSpinner } from "./project-status.tsx";
 
 const workNames: Readonly<Record<WorkKind, string>> = {
@@ -46,6 +47,15 @@ function CardIcon({ isWorking, hasAgent }: { isWorking: boolean; hasAgent: boole
   return hasAgent ? <AgentLogo className="size-3.5" /> : null;
 }
 
+function GroupLabel({ group }: { group: string }) {
+  return (
+    <span className="flex min-w-0 flex-1 items-center gap-1.5">
+      <GroupIcon group={group} />
+      <span className="truncate text-xs text-dim">{group}</span>
+    </span>
+  );
+}
+
 const rowClasses = (isSelected: boolean) =>
   joinClasses(
     "group relative shrink-0 rounded-md transition-colors",
@@ -68,30 +78,37 @@ export function ProjectCard({
   project: ProjectSummary;
   isSelected: boolean;
 }) {
-  const { id, name, work, notice, layout, content } = project;
+  const { id, name, group, work, notice, layout, content } = project;
   const hasAgent = useShell(({ agents }) => agents.some(isConnected));
   const isQuiet = !isSelected && !notice;
   const detail = detailOf(project, hasAgent);
+  const title = (
+    <span
+      className={joinClasses(
+        "min-w-0 flex-1 truncate group-hover:text-ink",
+        isQuiet ? "text-ink/80" : "font-medium"
+      )}
+    >
+      {name}
+    </span>
+  );
   return (
     <div className={joinClasses(rowClasses(isSelected), "my-0.5")}>
       <Link
         to="/projects/$projectId/$tab"
         params={{ projectId: id, tab: layout.activeTab }}
-        className="grid h-13.5 content-center gap-0.5 rounded-md px-row"
+        className={joinClasses(
+          "grid content-center gap-0.5 rounded-md px-row",
+          group ? "h-19.5" : "h-13.5"
+        )}
       >
-        <span className="flex min-w-0 items-center gap-1.5">
-          <span
-            className={joinClasses(
-              "flex-1 truncate group-hover:text-ink",
-              isQuiet ? "text-ink/80" : "font-medium"
-            )}
-          >
-            {name}
-          </span>
+        <span className="flex h-5 min-w-0 items-center gap-1.5">
+          {group ? <GroupLabel group={group} /> : title}
           <span className={work ? "shrink-0" : slotClasses}>
             <ProjectStatus project={project} />
           </span>
         </span>
+        {group ? <span className="mt-0.5 flex h-5 min-w-0 items-center">{title}</span> : null}
         <span className="flex h-4 items-center gap-1.5 text-xs text-dim">
           {content ? <ContentFacts content={content} /> : null}
           <span className="flex-1 truncate text-right">{detail}</span>
@@ -114,7 +131,7 @@ export function ProjectCard({
 }
 
 export function FinishedRow({
-  project: { id, name, movedAt, layout },
+  project: { id, name, group, movedAt, layout },
   isSelected,
 }: {
   project: ProjectSummary;
@@ -125,8 +142,16 @@ export function FinishedRow({
       <Link
         to="/projects/$projectId/$tab"
         params={{ projectId: id, tab: layout.activeTab }}
-        className="flex h-9 items-center gap-1.5 rounded-md px-row"
+        className="flex h-9 items-center gap-2.5 rounded-md px-row"
       >
+        {group ? (
+          <span title={group}>
+            <GroupIcon
+              group={group}
+              className="opacity-40 grayscale transition-opacity group-focus-within:opacity-100 group-focus-within:grayscale-0 group-hover:opacity-100 group-hover:grayscale-0"
+            />
+          </span>
+        ) : null}
         <span
           className={joinClasses(
             "flex-1 truncate group-hover:text-ink",
