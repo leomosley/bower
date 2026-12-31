@@ -1,6 +1,6 @@
 import type { VideoExport } from "@b0wer/contracts";
 import { FolderOpen, Trash2 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { call } from "../app/rpc.ts";
 import { lengthLabel } from "../sidebar/content-labels.ts";
 import { Button } from "../ui/button.tsx";
@@ -30,9 +30,11 @@ function Player({ version: { id, name }, isShown }: { version: VideoExport; isSh
 function VersionDetails({
   version,
   otherNames,
+  children,
 }: {
   version: VideoExport;
   otherNames: ReadonlyArray<string>;
+  children: ReactNode;
 }) {
   const { id: exportId, name, missing, width, height, duration, size } = version;
   const [isRemoving, setIsRemoving] = useState(false);
@@ -55,6 +57,7 @@ function VersionDetails({
           {sizeLabel(size)}
         </span>
       </div>
+      {children}
       <Button
         size="small"
         disabled={missing}
@@ -80,10 +83,12 @@ export function VersionView({
   version,
   otherNames,
   isShown,
+  children,
 }: {
   version: VideoExport;
   otherNames: ReadonlyArray<string>;
   isShown: boolean;
+  children: ReactNode;
 }) {
   return (
     <>
@@ -97,7 +102,9 @@ export function VersionView({
           <Player version={version} isShown={isShown} />
         )}
       </div>
-      <VersionDetails version={version} otherNames={otherNames} />
+      <VersionDetails version={version} otherNames={otherNames}>
+        {children}
+      </VersionDetails>
     </>
   );
 }

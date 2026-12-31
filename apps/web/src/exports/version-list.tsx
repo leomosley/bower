@@ -1,5 +1,7 @@
 import type { VideoExport } from "@b0wer/contracts";
+import { X } from "lucide-react";
 import { Age, WorkSpinner } from "../sidebar/project-status.tsx";
+import { IconButton } from "../ui/icon-button.tsx";
 import { percentLabel, settingsLabel, sizeLabel } from "./labels.ts";
 
 const rowClasses =
@@ -78,20 +80,23 @@ export function VersionList({
   progress,
   selectedId,
   onSelect,
+  onHide,
 }: {
   versions: ReadonlyArray<VideoExport>;
   progress: number | null;
   selectedId: string | null;
   onSelect: (exportId: string | null) => void;
+  onHide: () => void;
 }) {
   return (
     <aside
       aria-label="Versions"
       className="flex max-h-48 min-h-0 shrink-0 flex-col border-t border-line @editor:max-h-none @editor:w-media @editor:border-t-0 @editor:border-l"
     >
-      <h2 className="flex justify-between px-row pt-3 pb-1.5 text-xs text-quiet">
-        Versions <span className="tabular-nums">{versions.length}</span>
-      </h2>
+      <header className="flex items-center justify-between py-1.5 pr-1.5 pl-row">
+        <h2 className="text-xs text-quiet">Versions</h2>
+        <IconButton icon={X} label="Hide versions" variant="subtle" size="tiny" onClick={onHide} />
+      </header>
       <div className="grid content-start gap-0.5 overflow-auto p-sidebar pt-0">
         {progress === null ? null : (
           <RunningRow
