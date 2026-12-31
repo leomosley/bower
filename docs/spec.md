@@ -58,6 +58,15 @@ Distribution comes next. bower will integrate with platforms to bring content in
 - [ ] Test speech, the file picker, and installing and signing in to Claude
 - [ ] Test on macOS and Windows
 - [ ] Build distribution: bring content in from platforms and publish it out, with automations
+- [ ] T3 integration and agent skill architecture
+  - [ ] The 3 levels of involvement
+- [ ] Templates
+- [ ] Website
+  - [ ] Landing page
+  - [ ] Donation system
+  - [ ] Domain
+  - [ ] Docs
+- [ ] Make the repo open source ready
 
 ## Tools and libraries
 
