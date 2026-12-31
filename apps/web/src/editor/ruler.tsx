@@ -31,7 +31,7 @@ export const Ruler = memo(function Ruler({ width, zoom }: { width: number; zoom:
         <span
           key={time}
           style={{ left: time * zoom }}
-          className="absolute inset-y-0 pl-1.5 text-xs text-dim tabular-nums select-none before:absolute before:bottom-0 before:left-0 before:h-2.5 before:w-px before:bg-edge"
+          className="absolute inset-y-0 pl-2 text-xs text-dim tabular-nums select-none before:absolute before:bottom-0 before:left-0 before:h-2.5 before:w-px before:bg-edge"
         >
           {markLabel(time)}
         </span>

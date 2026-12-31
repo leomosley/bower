@@ -1,6 +1,6 @@
 import type { EffectSamples, ToPreview } from "@b0wer/composition/preview";
 import { editorSource } from "@b0wer/composition/preview";
-import type { Edit, EffectDefinition } from "@b0wer/contracts";
+import type { ClipKind, Edit, EffectDefinition } from "@b0wer/contracts";
 import type { HyperframesPlayer } from "@hyperframes/player";
 import { createContext, use } from "react";
 import { call } from "../app/rpc.ts";
@@ -15,7 +15,7 @@ export interface EditorSession {
   readonly selected: Store<ReadonlyArray<string>>;
   readonly zoom: Store<number>;
   readonly timelineSpace: Store<number>;
-  readonly panel: Store<DetailsPanel>;
+  readonly panels: Store<Readonly<Partial<Record<ClipKind, DetailsPanel>>>>;
   readonly effects: Store<ReadonlyArray<EffectDefinition>>;
   readonly samples: Store<{ readonly clipId: string; readonly pictures: EffectSamples }>;
   readonly pictureProblem: Store<string | null>;
@@ -50,7 +50,7 @@ export const createSession = (projectId: string): EditorSession => {
     selected: createStore<ReadonlyArray<string>>([]),
     zoom: createStore(60),
     timelineSpace: createStore(0),
-    panel: createStore<DetailsPanel>("adjust"),
+    panels: createStore<Readonly<Partial<Record<ClipKind, DetailsPanel>>>>({}),
     effects: createStore<ReadonlyArray<EffectDefinition>>([]),
     samples: createStore<{ readonly clipId: string; readonly pictures: EffectSamples }>({
       clipId: "",

@@ -53,12 +53,11 @@ function PanelContents({ panel, editing }: { panel: DetailsPanel; editing: ClipE
 }
 
 function ClipInspector({ saved }: { saved: Clip }) {
-  const { panel } = useSession();
+  const chosen = useSession().panels;
   const editing = useClipDraft(saved);
   const { kind, name, text, hidden } = editing.clip;
   const panels = panelsFor[kind];
-  const wanted = useStore(panel, (value) => value);
-  const shown = panels.includes(wanted) ? wanted : panels[0];
+  const shown = useStore(chosen, (byKind) => byKind[kind] ?? panels[0]);
   return (
     <>
       <header className="sticky top-0 z-10 grid grid-cols-1 gap-2 bg-body px-3 pt-2 pb-3">
@@ -79,7 +78,7 @@ function ClipInspector({ saved }: { saved: Clip }) {
             label="Details to show"
             value={shown}
             options={panels.map((value) => ({ value, name: panelNames[value] }))}
-            onChange={(next) => panel.set(() => next)}
+            onChange={(next) => chosen.set((byKind) => ({ ...byKind, [kind]: next }))}
           />
         ) : null}
       </header>

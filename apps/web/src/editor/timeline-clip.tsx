@@ -31,6 +31,8 @@ const keyTimes = ({ motion, effects }: Clip): ReadonlyArray<number> => {
   ];
 };
 
+const narrowestLabel = 44;
+
 const visiblePart = (range: PixelRange, left: number, width: number): PixelRange => ({
   from: Math.max(0, range.from - left),
   to: Math.min(width, range.to - left),
@@ -182,7 +184,7 @@ export function TimelineClip({
           width={width}
         />
       ) : null}
-      <ClipLabel clip={clip} isMissing={isMissing} />
+      {width > narrowestLabel ? <ClipLabel clip={clip} isMissing={isMissing} /> : null}
       {isSelected
         ? keyTimes(clip).map((time) => (
             <span
