@@ -22,13 +22,25 @@ There are three ways to create. They are not modes. They share the same project 
 2. Together. You work with the agent inside bower and watch the edit change.
 3. Headless. An outside agent or script, such as one in T3 Code, drives bower without the app being open.
 
-Level 3 is not built yet. It will work like this:
+Level 3 works like this:
 
-- Outside agents use `bower` commands. An MCP server can come later. Each operation is defined once and shared by the commands and the agent inside bower.
-- Commands talk to the one running bower server, and start it if it isn't running.
-- The outside agent says when it starts and finishes. The project shows under Working, then as Ready, as it does for the agent inside bower.
-- A command can mark a project as finished, so a daily workflow doesn't fill up Input. This never happens by itself.
-- Commands return JSON and a clear success or failure, so workflows can chain them.
+- Outside agents use `bower` commands. An MCP server can come later. Each operation is defined once, in `apps/server/src/operations`, and shared by the commands and the agent inside bower.
+- Commands talk to the one running bower server, and start it if it isn't running. `bower stop` stops it.
+- A command uses the project of the current folder, or the one given with `--project`.
+- `bower start-work` and `bower end-work` say when an outside agent starts and finishes. The project shows under Working, then as Ready, as it does for the agent inside bower. After 30 minutes with no commands or changes, it shows as Failed instead.
+- `bower finish-project` marks a project as finished, so a daily workflow doesn't fill up Input. This never happens by itself.
+- Commands print JSON and exit with 1 when they fail, so workflows can chain them. `bower help` lists them all.
+
+A daily video from a base project looks like this:
+
+```sh
+cd "$(bower create-project 2027-01-01 --group daily-video --from base | jq -r .path)"
+bower replace-media audio-1 ~/inputs/today.mp3
+bower export-video
+bower finish-project
+```
+
+The `bower` command is not installed anywhere until setup is built. Until then, run `apps/server/src/cli/bower.ts` with Bun.
 
 ### Agent skills
 
@@ -101,8 +113,8 @@ Distribution comes next. bower will integrate with platforms to bring content in
 - [ ] Test on macOS and Windows
 - [ ] Build distribution: bring content in from platforms and publish it out, with automations
 - [ ] T3 integration and agent skill architecture
-  - [ ] `bower` commands for outside agents, sharing operations with the agent inside bower
-  - [ ] Show outside agents' work in the sidebar
+  - [x] `bower` commands for outside agents, sharing operations with the agent inside bower
+  - [x] Show outside agents' work in the sidebar
   - [ ] Agent skills
   - [x] Project groups, copying a project and replacing a file
   - [ ] Webhooks
