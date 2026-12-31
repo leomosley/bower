@@ -7,6 +7,7 @@ import { useCreateProject } from "../app/use-create-project.ts";
 import { buttonClasses } from "../ui/button.tsx";
 import { joinClasses } from "../ui/classes.ts";
 import { IconButton } from "../ui/icon-button.tsx";
+import { Feather, Wordmark } from "../ui/logo.tsx";
 import { SearchField } from "../ui/search-field.tsx";
 import { FinishedRow, ProjectCard } from "./project-row.tsx";
 import { projectsOn } from "./shelves.ts";
@@ -63,8 +64,13 @@ function Brand({ isOpen, onToggle }: { isOpen: boolean; onToggle: () => void }) 
         className="relative"
       />
       {isOpen ? (
-        <Link to="/" aria-label="bower home" className="relative font-semibold text-on-art">
-          bower
+        <Link
+          to="/"
+          aria-label="bower home"
+          className="relative flex items-center gap-1.5 text-on-art"
+        >
+          <Feather className="size-6 shrink-0" />
+          <Wordmark className="h-4 w-auto shrink-0" />
         </Link>
       ) : null}
     </div>

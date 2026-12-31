@@ -29,6 +29,10 @@
   --color-art-hover: var(--art-hover);
   --color-art-base: var(--art-base);
   --background-image-art: url("./sidebar/bower.png");
+  --background-image-feather: var(--feather);
+  --color-feather-spine: var(--feather-spine);
+  --color-feather-left: var(--feather-left);
+  --color-feather-right: var(--feather-right);
   --color-hover: var(--hover);
   --color-selected: var(--selected);
   --color-field: var(--field);
@@ -113,6 +117,10 @@
   --on-art: #ffffff;
   --art-hover: rgb(255 255 255 / 0.16);
   --art-base: light-dark(#1d4ed8, #000000);
+  --feather: url("./ui/feather-light.png");
+  --feather-spine: light-dark(#ffffff, #d3ecfe);
+  --feather-left: light-dark(#93c5fd, #2f82f4);
+  --feather-right: light-dark(#d6eeff, #46b9fb);
   --hover: color-mix(in srgb, var(--accent) 8%, transparent);
   --selected: color-mix(in srgb, var(--accent) 15%, transparent);
   --field: light-dark(#eef5f9, #1b1b1b);
@@ -128,12 +136,20 @@
   --failed: light-dark(#b91c1c, #f87171);
 }
 
+@media (prefers-color-scheme: dark) {
+  :root {
+    --feather: url("./ui/feather-dark.png");
+  }
+}
+
 :root[data-theme="light"] {
   color-scheme: light;
+  --feather: url("./ui/feather-light.png");
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
+  --feather: url("./ui/feather-dark.png");
 }
 
 @utility tab-open {
