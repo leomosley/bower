@@ -253,8 +253,14 @@
         </li>
         <li>
           Rows in Input and Working are cards. Rows in Finished are one line, 36 pixels high, with
-          dimmer text. T3 Code's card has three lines and is 78 pixels high. bower's has two and is
-          54, because a row has no separate project name to show.
+          dimmer text. A card for a project in a group has three lines and is 78 pixels high, like
+          T3 Code's. The group's icon and name are above the project's name. A project without a
+          group has two lines and is 54 pixels high.
+        </li>
+        <li>
+          A group's icon is a small coloured tile with its initials. bower picks both from the name.
+          A Finished row has only the icon, faded until you point at the row. Searching for a
+          group's name finds its projects.
         </li>
         <li>
           Below the name, a card shows the aspect ratio and the length of the edit, such as "9:16 ·
@@ -307,8 +313,8 @@
         <li>A name can't start or end with a space. bower trims the spaces for you.</li>
         <li>If you clear the name and leave the title, the old name comes back.</li>
         <li>
-          You can't submit a name another project has. bower says the name is taken and keeps you in
-          the title.
+          You can't submit a name another project in the same group has. bower says the name is
+          taken and keeps you in the title.
         </li>
         <li>If you click away while the name is taken, the old name comes back.</li>
       </ul>

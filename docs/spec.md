@@ -27,10 +27,14 @@ Level 3 is not built yet. It will work like this:
 - Outside agents use `bower` commands. An MCP server can come later. Each operation is defined once and shared by the commands and the agent inside bower.
 - Commands talk to the one running bower server, and start it if it isn't running.
 - The outside agent says when it starts and finishes. The project shows under Working, then as Ready, as it does for the agent inside bower.
+- A command can mark a project as finished, so a daily workflow doesn't fill up Input. This never happens by itself.
+- Commands return JSON and a clear success or failure, so workflows can chain them.
 
 ### Agent skills
 
 Not built yet. bower will come with a folder of skills that teach an agent to use it. The agent inside bower and outside agents use the same skills. Lists that change, such as the built-in effects, come from a command instead.
+
+Agents find the skills in two ways. An `AGENTS.md` and `CLAUDE.md` in the bower folder point to them, and `bower skills` prints where they are.
 
 ### Setup
 
@@ -56,6 +60,16 @@ Each edit is a project, and a project lives in files on disk. The files are the 
 The database has a `projects` table that stores a reference to each project's files. It never stores the edit itself. Metadata about a project can be added to this table later.
 
 If a project's files are moved or deleted outside bower, the project shows as missing and the user can point it to the new location.
+
+### Project groups
+
+A group is a folder inside the projects folder that holds projects. A project is in one group or none, and groups don't go inside other groups. Two projects in different groups can have the same name.
+
+bower only knows a group's name and which projects are in it. The folder can hold anything else its projects share, such as instructions for agents, scripts or reference files, and bower doesn't interpret them. Schedules, webhooks and recipes belong to whatever runs the workflow.
+
+Any project can be the starting point for another. A copy has the edit, effects, scenes and media of the original, but not its chat or exports. Replacing the file of a clip keeps the clip's timing, effects and motion. Together these make a video in the same format from a different input.
+
+For now, only an agent can put a project in a group, copy a project or replace a file. The app has no buttons for these yet.
 
 ### Video editor
 
@@ -90,7 +104,8 @@ Distribution comes next. bower will integrate with platforms to bring content in
   - [ ] `bower` commands for outside agents, sharing operations with the agent inside bower
   - [ ] Show outside agents' work in the sidebar
   - [ ] Agent skills
-  - [ ] Grouped projects
+  - [x] Project groups, copying a project and replacing a file
+  - [ ] Buttons in the app for groups, copying and replacing
   - [ ] Webhooks
   - [ ] GitHub integration?
 - [ ] Templates
