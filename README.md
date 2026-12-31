@@ -2,7 +2,7 @@
 
 An agent first video editing and distribution platform.
 
-The blue **bower** bird collects bright blue things and arranges them to impress a mate. bower does the same with your song and media, and turns them into an edit.
+The blue **bower** bird collects bright blue things and arranges them to impress a mate.
 
 ![An edit open in bower, with the agent chat on the left and the preview, effects and timeline on the right](docs/screenshot.png)
 
