@@ -60,6 +60,8 @@ Distribution comes next. bower will integrate with platforms to bring content in
 - [ ] Build distribution: bring content in from platforms and publish it out, with automations
 - [ ] T3 integration and agent skill architecture
   - [ ] The 3 levels of involvement
+  - [ ] Grouped projects
+  - [ ] Webhooks
 - [ ] Templates
 - [ ] www
   - [ ] Landing page
