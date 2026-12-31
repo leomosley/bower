@@ -61,7 +61,7 @@ Distribution comes next. bower will integrate with platforms to bring content in
 - [ ] T3 integration and agent skill architecture
   - [ ] The 3 levels of involvement
 - [ ] Templates
-- [ ] Website
+- [ ] www
   - [ ] Landing page
   - [ ] Donation system
   - [ ] Domain
