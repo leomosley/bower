@@ -69,7 +69,7 @@ bower only knows a group's name and which projects are in it. The folder can hol
 
 Any project can be the starting point for another. A copy has the edit, effects, scenes and media of the original, but not its chat or exports. Replacing the file of a clip keeps the clip's timing, effects and motion. Together these make a video in the same format from a different input.
 
-For now, only an agent can put a project in a group, copy a project or replace a file. The app has no buttons for these yet.
+Moving a project between groups moves its folder. It can't move while something is working on it.
 
 ### Video editor
 
@@ -105,7 +105,6 @@ Distribution comes next. bower will integrate with platforms to bring content in
   - [ ] Show outside agents' work in the sidebar
   - [ ] Agent skills
   - [x] Project groups, copying a project and replacing a file
-  - [ ] Buttons in the app for groups, copying and replacing
   - [ ] Webhooks
   - [ ] GitHub integration?
 - [ ] Templates
