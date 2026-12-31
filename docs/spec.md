@@ -54,7 +54,7 @@ Distribution comes next. bower will integrate with platforms to bring content in
 ## Todo
 
 - [ ] Publish `b0wer` to npm, with `npx b0wer@latest init` to install it and a `bower` command to start it
-- [ ] Replace the "b" on the onboarding screen with the real logo
+- [ ] Create official logo and colour palette
 - [ ] Test speech, the file picker, and installing and signing in to Claude
 - [ ] Test on macOS and Windows
 - [ ] Build distribution: bring content in from platforms and publish it out, with automations
