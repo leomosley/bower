@@ -86,6 +86,10 @@ export const AddMedia = Schema.TaggedStruct("AddMedia", {
   start: Schema.Finite,
   track: Schema.optionalKey(Schema.Finite),
 });
+export const ReplaceMedia = Schema.TaggedStruct("ReplaceMedia", {
+  id: Schema.String,
+  mediaId: Schema.String,
+});
 export const AddText = Schema.TaggedStruct("AddText", {
   text: Schema.String,
   start: Schema.Finite,
@@ -116,6 +120,7 @@ export const SetCanvas = Schema.TaggedStruct("SetCanvas", {
 
 export const Edit = Schema.Union([
   AddMedia,
+  ReplaceMedia,
   AddText,
   UpdateClip,
   SplitClip,

@@ -268,7 +268,7 @@ export class Editor extends Context.Service<
         change(
           projectId,
           Effect.fn("Editor.edit")(function* (project, open) {
-            const mediaIds = edits.flatMap((one) => (one._tag === "AddMedia" ? [one.mediaId] : []));
+            const mediaIds = edits.flatMap((one) => ("mediaId" in one ? [one.mediaId] : []));
             yield* media.link(project, mediaIds);
             const links = media.linksOf(projectId);
             const html = yield* Effect.try({

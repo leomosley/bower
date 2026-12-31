@@ -30,6 +30,15 @@ const media: FindMedia = (id) =>
       height: null,
       hasAudio: true,
     },
+    short: {
+      kind: "video" as const,
+      name: "short.mp4",
+      src: "media/short.mp4",
+      duration: 5,
+      width: 1080,
+      height: 1920,
+      hasAudio: false,
+    },
   })[id];
 
 const edit = (html: string, ...edits: ReadonlyArray<Edit>) => applyEdits(html, edits, media);
@@ -86,6 +95,31 @@ describe("editing a composition", () => {
     const moved = edit(withOwl, { _tag: "UpdateClip", id: "video-1", change: { start: 5 } });
     const [clip] = clipsOf(edit(moved, { _tag: "TrimClip", id: "video-1", start: 1, end: 9 }));
     expect(clip).toMatchObject({ start: 5, duration: 4, mediaStart: 0 });
+  });
+
+  test("replaces the file of a clip and keeps the rest of it", () => {
+    const styled = edit(withOwl, {
+      _tag: "UpdateClip",
+      id: "video-1",
+      change: { start: 1, duration: 3, mediaStart: 6, motion: { scale: 2 } },
+    });
+    const [clip] = clipsOf(edit(styled, { _tag: "ReplaceMedia", id: "video-1", mediaId: "short" }));
+    expect(clip).toMatchObject({
+      id: "video-1",
+      name: "short.mp4",
+      src: "media/short.mp4",
+      start: 1,
+      duration: 3,
+      mediaStart: 2,
+      muted: true,
+      motion: { scale: 2 },
+    });
+  });
+
+  test("refuses to replace a clip with another kind of media", () => {
+    expect(() => edit(withOwl, { _tag: "ReplaceMedia", id: "video-1", mediaId: "song" })).toThrow(
+      "video-1 is video, but song.mp3 is audio"
+    );
   });
 
   test("keeps full frame clips full frame when the canvas changes", () => {

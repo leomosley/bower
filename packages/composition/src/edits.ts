@@ -1,4 +1,12 @@
-import type { AddMedia, Clip, ClipChange, Composition, Edit, MediaItem } from "@b0wer/contracts";
+import type {
+  AddMedia,
+  Clip,
+  ClipChange,
+  Composition,
+  Edit,
+  MediaItem,
+  ReplaceMedia,
+} from "@b0wer/contracts";
 import {
   CompositionProblem,
   type OpenDocument,
@@ -115,11 +123,40 @@ const createElement = ({ document, root }: OpenDocument, tag: string, id: string
 
 const tags = { video: "video", audio: "audio", image: "img" } as const;
 
-const addMedia = (opened: OpenDocument, edit: typeof AddMedia.Type, findMedia: FindMedia): void => {
-  const media = findMedia(edit.mediaId);
+const requireMedia = (findMedia: FindMedia, mediaId: string): LinkedMedia => {
+  const media = findMedia(mediaId);
   if (!media) {
     throw new CompositionProblem("That file is not in the media store");
   }
+  return media;
+};
+
+const latestMediaStart = ({ duration, rate }: Clip, media: LinkedMedia): number =>
+  Math.max(0, (media.duration ?? 0) - duration * rate);
+
+const replaceMedia = (
+  opened: OpenDocument,
+  { id, mediaId }: typeof ReplaceMedia.Type,
+  findMedia: FindMedia
+): void => {
+  const media = requireMedia(findMedia, mediaId);
+  const clip = requireClip(readComposition(opened), id);
+  if (clip.kind !== media.kind) {
+    throw new CompositionProblem(`${id} is ${clip.kind}, but ${media.name} is ${media.kind}`);
+  }
+  const element = requireElement(opened, id);
+  element.setAttribute("src", media.src);
+  writeClip(element, { name: media.name });
+  if (media.kind !== "image") {
+    writeClip(element, { mediaStart: Math.min(clip.mediaStart, latestMediaStart(clip, media)) });
+  }
+  if (media.kind === "video") {
+    writeClip(element, { muted: clip.muted || !media.hasAudio });
+  }
+};
+
+const addMedia = (opened: OpenDocument, edit: typeof AddMedia.Type, findMedia: FindMedia): void => {
+  const media = requireMedia(findMedia, edit.mediaId);
   const composition = readComposition(opened);
   const id = nextId(opened, media.kind);
   const element = createElement(opened, tags[media.kind], id);
@@ -203,6 +240,8 @@ const applyEdit = (opened: OpenDocument, edit: Edit, findMedia: FindMedia): void
   switch (edit._tag) {
     case "AddMedia":
       return addMedia(opened, edit, findMedia);
+    case "ReplaceMedia":
+      return replaceMedia(opened, edit, findMedia);
     case "AddText":
       return addText(opened, edit.text, Math.max(0, edit.start));
     case "UpdateClip":
