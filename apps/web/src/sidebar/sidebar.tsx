@@ -63,11 +63,7 @@ function Brand({ isOpen, onToggle }: { isOpen: boolean; onToggle: () => void }) 
         className="relative"
       />
       {isOpen ? (
-        <Link
-          to="/"
-          aria-label="bower home"
-          className="relative font-semibold tracking-tight text-on-art"
-        >
+        <Link to="/" aria-label="bower home" className="relative font-semibold text-on-art">
           bower
         </Link>
       ) : null}
