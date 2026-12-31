@@ -62,6 +62,7 @@ Distribution comes next. bower will integrate with platforms to bring content in
   - [ ] The 3 levels of involvement
   - [ ] Grouped projects
   - [ ] Webhooks
+  - [ ] GitHub integration?
 - [ ] Templates
 - [ ] www
   - [ ] Landing page
