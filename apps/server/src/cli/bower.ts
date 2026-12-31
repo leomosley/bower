@@ -9,6 +9,7 @@ import { isOperation } from "../operations/definitions.ts";
 import { installSkills } from "../skills.ts";
 import { parseRequest } from "./arguments.ts";
 import { helpFor, overview } from "./help.ts";
+import { initBower, initHelp } from "./init/init.ts";
 import { operationName } from "./names.ts";
 import { ensureServer, findServer, sendRequest, stopServer, waitForServer } from "./server.ts";
 
@@ -34,7 +35,10 @@ const requireOperation = Effect.fn("requireOperation")(function* (command: strin
 });
 
 const showHelp = Effect.fn("showHelp")(function* (command: string | undefined) {
-  yield* Console.log(command ? helpFor(yield* requireOperation(command)) : overview);
+  if (command === undefined) {
+    return yield* Console.log(overview);
+  }
+  yield* Console.log(command === "init" ? initHelp : helpFor(yield* requireOperation(command)));
 });
 
 const stopApp = Effect.fn("stopApp")(function* () {
@@ -72,6 +76,8 @@ const program = (given: ReadonlyArray<string>) => {
       return showHelp(rest[0]);
     case "stop":
       return stopApp();
+    case "init":
+      return rest.includes("--help") ? showHelp("init") : initBower(rest);
     case "skills":
       return showSkills();
     default:
