@@ -1,6 +1,6 @@
 # bower
 
-Read [spec.md](spec.md) and [ux.html](ux.html) first. Keep them up to date.
+Read [docs/spec.md](docs/spec.md) and [docs/ux.html](docs/ux.html) first. Keep them up to date.
 
 - Ask before any design choice they don't cover.
 - Unsure how to build something? Follow the [T3 Code](https://github.com/pingdotgg/t3code) codebase.
