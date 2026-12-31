@@ -21,6 +21,7 @@ const listOf = (operations: Readonly<Record<string, { readonly description: stri
 
 export const overview = `bower                 Start bower and open it in the browser
 bower stop            Stop bower
+bower skills          Show where the skills for agents are
 bower help <command>  Show how to use a command
 
 Projects and effects:

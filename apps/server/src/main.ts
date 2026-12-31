@@ -20,10 +20,12 @@ import { RuntimeFiles } from "./projects/runtime-files.ts";
 import { Versions } from "./projects/versions.ts";
 import { Settings } from "./settings.ts";
 import { ShellState } from "./shell.ts";
+import { installSkills } from "./skills.ts";
 
 const Announcement = Layer.effectDiscard(
   Effect.gen(function* () {
     const { port } = yield* BowerConfig;
+    yield* installSkills();
     yield* Console.log(`bower is running at http://localhost:${port}`);
   })
 );

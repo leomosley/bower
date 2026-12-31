@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { BowerConfig } from "../config.ts";
 import { openInBrowser } from "../dialogs.ts";
 import { isOperation } from "../operations/definitions.ts";
+import { installSkills } from "../skills.ts";
 import { parseRequest } from "./arguments.ts";
 import { helpFor, overview } from "./help.ts";
 import { operationName } from "./names.ts";
@@ -40,6 +41,10 @@ const stopApp = Effect.fn("stopApp")(function* () {
   yield* Console.log(JSON.stringify({ stopped: yield* stopServer() }));
 });
 
+const showSkills = Effect.fn("showSkills")(function* () {
+  yield* Console.log(JSON.stringify(yield* installSkills(), null, 2));
+});
+
 const runCommand = Effect.fn("runCommand")(function* (
   command: string,
   given: ReadonlyArray<string>
@@ -67,6 +72,8 @@ const program = (given: ReadonlyArray<string>) => {
       return showHelp(rest[0]);
     case "stop":
       return stopApp();
+    case "skills":
+      return showSkills();
     default:
       return runCommand(command, rest);
   }

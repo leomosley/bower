@@ -13,10 +13,12 @@ import {
   type WorkKind,
 } from "@b0wer/contracts";
 import { Context, Effect, Exit, FiberMap, Layer, Option, Schema } from "effect";
+import { BowerConfig } from "../config.ts";
 import { Media } from "../media/media.ts";
 import { Operations } from "../operations/operations.ts";
 import { Editor } from "../projects/editor.ts";
 import { type Project, Projects } from "../projects/projects.ts";
+import { skillsFolderIn } from "../skills.ts";
 import { describeTool, hiddenTools } from "./activity.ts";
 import { Chat } from "./chat.ts";
 import { Claude } from "./claude.ts";
@@ -164,6 +166,8 @@ export class Sessions extends Context.Service<
   static readonly layer = Layer.effect(
     Sessions,
     Effect.gen(function* () {
+      const { home } = yield* BowerConfig;
+      const instructions = agentInstructions(skillsFolderIn(home));
       const projects = yield* Projects;
       const media = yield* Media;
       const editor = yield* Editor;
@@ -258,7 +262,7 @@ export class Sessions extends Context.Service<
             pathToClaudeCodeExecutable: path,
             includePartialMessages: true,
             settingSources: ["user", "project", "local"],
-            systemPrompt: { type: "preset", preset: "claude_code", append: agentInstructions },
+            systemPrompt: { type: "preset", preset: "claude_code", append: instructions },
             mcpServers: {
               bower: makeTools(project.id, operations),
             },

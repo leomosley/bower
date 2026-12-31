@@ -6,6 +6,7 @@ import { join, resolve } from "node:path";
 export class BowerConfig extends Context.Service<
   BowerConfig,
   {
+    readonly home: string;
     readonly projectsFolder: string;
     readonly mediaFolder: string;
     readonly cacheFolder: string;
@@ -30,6 +31,7 @@ export class BowerConfig extends Context.Service<
       };
       Object.values(folders).forEach((folder) => mkdirSync(folder, { recursive: true }));
       return BowerConfig.of({
+        home,
         ...folders,
         databaseFile: join(home, "bower.sqlite"),
         webFolder: resolve(import.meta.dir, "../../web/dist/client"),
