@@ -14,6 +14,34 @@ Connect the agent you already use, such as Claude Code. bower does not include i
 
 The agent can do anything the user can. It edits the project files directly, writes new effects, and renders frames to check its own work.
 
+### Levels of involvement
+
+There are three ways to create. They are not modes. They share the same project and files, and you can move between them during an edit.
+
+1. By hand. You make the whole edit in bower, with no agent connected.
+2. Together. You work with the agent inside bower and watch the edit change.
+3. Headless. An outside agent or script, such as one in T3 Code, drives bower without the app being open.
+
+Level 3 is not built yet. It will work like this:
+
+- Outside agents use `bower` commands. An MCP server can come later. Each operation is defined once and shared by the commands and the agent inside bower.
+- Commands talk to the one running bower server, and start it if it isn't running.
+- The outside agent says when it starts and finishes. The project shows under Working, then as Ready, as it does for the agent inside bower.
+
+### Agent skills
+
+Not built yet. bower will come with a folder of skills that teach an agent to use it. The agent inside bower and outside agents use the same skills. Lists that change, such as the built-in effects, come from a command instead.
+
+### Setup
+
+Not built yet. `npx b0wer@latest init` will:
+
+- create the bower folder, with its projects, media and skills
+- check for the tools bower needs, such as FFmpeg and a browser for rendering, and offer to install what is missing
+- install the `bower` command, so it starts the app from any terminal, and offer another name if `bower` is already taken
+
+It never adds skills to an agent's global folders, such as `~/.claude/skills`. Connecting Claude stays in the app.
+
 ### Media store
 
 The store holds MP3s, MP4s and images. There are two ways to add files:
@@ -59,7 +87,9 @@ Distribution comes next. bower will integrate with platforms to bring content in
 - [ ] Test on macOS and Windows
 - [ ] Build distribution: bring content in from platforms and publish it out, with automations
 - [ ] T3 integration and agent skill architecture
-  - [ ] The 3 levels of involvement
+  - [ ] `bower` commands for outside agents, sharing operations with the agent inside bower
+  - [ ] Show outside agents' work in the sidebar
+  - [ ] Agent skills
   - [ ] Grouped projects
   - [ ] Webhooks
   - [ ] GitHub integration?
