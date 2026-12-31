@@ -5,6 +5,7 @@ import { Claude } from "../agent/claude.ts";
 import { Sessions } from "../agent/sessions.ts";
 import { Changes } from "../changes.ts";
 import { Media } from "../media/media.ts";
+import { Operations } from "../operations/operations.ts";
 import { Editor } from "../projects/editor.ts";
 import { Exports } from "../projects/exports.ts";
 import { Projects } from "../projects/projects.ts";
@@ -25,6 +26,7 @@ export const Handlers = BowerRpc.toLayer(
     const media = yield* Media;
     const chat = yield* Chat;
     const sessions = yield* Sessions;
+    const operations = yield* Operations;
 
     const linkTo = Effect.fn("linkTo")(function* (
       projectId: string | null,
@@ -112,6 +114,8 @@ export const Handlers = BowerRpc.toLayer(
 
       SavePreset: ({ name, content }) => settings.savePreset(name, content),
       RemovePreset: ({ presetId }) => settings.removePreset(presetId),
+
+      RunOperation: ({ name, project, input }) => operations.runFromOutside(name, project, input),
     };
   })
 );

@@ -9,6 +9,8 @@ import { BowerConfig } from "./config.ts";
 import { Database } from "./database.ts";
 import { AppServer } from "./http/app.ts";
 import { ContentServer } from "./http/content.ts";
+import { Operations } from "./operations/operations.ts";
+import { OutsideWork } from "./operations/outside-work.ts";
 import { Media } from "./media/media.ts";
 import { Previews } from "./media/previews.ts";
 import { Editor } from "./projects/editor.ts";
@@ -29,6 +31,8 @@ const Announcement = Layer.effectDiscard(
 const Main = Layer.mergeAll(AppServer, ContentServer).pipe(
   Layer.provideMerge(Announcement),
   Layer.provide([ShellState.layer, Sessions.layer]),
+  Layer.provide(Operations.layer),
+  Layer.provide(OutsideWork.layer),
   Layer.provideMerge(Layer.mergeAll(Exports.layer, Editor.layer, Chat.layer, Claude.layer)),
   Layer.provideMerge(Layer.mergeAll(Projects.layer, Settings.layer, Previews.layer)),
   Layer.provideMerge(Layer.mergeAll(Media.layer, RuntimeFiles.layer, Versions.layer)),

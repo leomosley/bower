@@ -24,7 +24,7 @@ import { RuntimeFiles } from "./runtime-files.ts";
 import { Versions } from "./versions.ts";
 
 export type Project = typeof projects.$inferSelect;
-type Worker = "agent" | "export";
+type Worker = "agent" | "outside" | "export";
 type Changeable = Partial<
   Pick<Project, "layout" | "model" | "sessionId" | "notice" | "finished" | "movedAt">
 >;
@@ -79,7 +79,7 @@ export class Projects extends Context.Service<
 
       const workOf = (projectId: string): Work | null => {
         const work = working.get(projectId);
-        return work?.agent ?? work?.export ?? null;
+        return work?.agent ?? work?.outside ?? work?.export ?? null;
       };
 
       const toSummary = ({ sessionId: _, ...project }: Project): ProjectSummary => ({

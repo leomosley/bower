@@ -103,5 +103,11 @@ export const BowerRpc = RpcGroup.make(
     payload: { name: Schema.String, content: PresetContent },
     error,
   }),
-  Rpc.make("RemovePreset", { payload: { presetId: Schema.String }, error })
+  Rpc.make("RemovePreset", { payload: { presetId: Schema.String }, error }),
+
+  Rpc.make("RunOperation", {
+    payload: { name: Schema.String, project: Schema.String, input: Schema.Unknown },
+    success: Schema.Unknown,
+    error,
+  })
 );

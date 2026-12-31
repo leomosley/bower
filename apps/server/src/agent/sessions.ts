@@ -14,10 +14,9 @@ import {
 } from "@b0wer/contracts";
 import { Context, Effect, Exit, FiberMap, Layer, Option, Schema } from "effect";
 import { Media } from "../media/media.ts";
+import { Operations } from "../operations/operations.ts";
 import { Editor } from "../projects/editor.ts";
-import { Exports } from "../projects/exports.ts";
 import { type Project, Projects } from "../projects/projects.ts";
-import { Settings } from "../settings.ts";
 import { describeTool, hiddenTools } from "./activity.ts";
 import { Chat } from "./chat.ts";
 import { Claude } from "./claude.ts";
@@ -168,8 +167,7 @@ export class Sessions extends Context.Service<
       const projects = yield* Projects;
       const media = yield* Media;
       const editor = yield* Editor;
-      const exports = yield* Exports;
-      const settings = yield* Settings;
+      const operations = yield* Operations;
       const chat = yield* Chat;
       const claude = yield* Claude;
       const services = yield* Effect.context<never>();
@@ -262,7 +260,7 @@ export class Sessions extends Context.Service<
             settingSources: ["user", "project", "local"],
             systemPrompt: { type: "preset", preset: "claude_code", append: agentInstructions },
             mcpServers: {
-              bower: makeTools(project.id, { projects, media, editor, exports, settings }),
+              bower: makeTools(project.id, operations),
             },
             permissionMode: "bypassPermissions",
             allowDangerouslySkipPermissions: true,

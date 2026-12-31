@@ -86,6 +86,8 @@ export class Editor extends Context.Service<
   {
     readonly use: (projectId: string) => Effect.Effect<void, BowerError, Scope.Scope>;
     readonly state: (projectId: string) => Effect.Effect<EditorState, BowerError>;
+    readonly readFiles: (projectId: string) => Effect.Effect<void, BowerError>;
+    readonly settle: (projectId: string) => Effect.Effect<void>;
     readonly edit: (
       projectId: string,
       edits: ReadonlyArray<Edit>
@@ -157,18 +159,15 @@ export class Editor extends Context.Service<
             !analysing.has(`${project.id}/${src}`) &&
             existsSync(join(project.path, src))
         );
+        waiting.forEach((src) => analysing.add(`${project.id}/${src}`));
         yield* Effect.forEach(waiting, (src) =>
           Effect.gen(function* () {
-            const key = `${project.id}/${src}`;
-            analysing.add(key);
-            const analysis = yield* analyseSong(
-              cacheFolder,
-              realpathSync(join(project.path, src))
-            ).pipe(Effect.ensuring(Effect.sync(() => analysing.delete(key))));
+            const analysis = yield* analyseSong(cacheFolder, realpathSync(join(project.path, src)));
             open.songs = new Map([...open.songs, [src, analysis]]);
             yield* announce(project, open, writeMusic(project, open));
           }).pipe(
             Effect.catchCause((cause) => Effect.logWarning("Could not analyse", src, cause)),
+            Effect.ensuring(Effect.sync(() => analysing.delete(`${project.id}/${src}`))),
             Effect.forkIn(scope)
           )
         );
@@ -241,6 +240,18 @@ export class Editor extends Context.Service<
         yield* analyseMusic(project, open);
         return { project, open };
       });
+
+      const readFiles = Effect.fn("Editor.readFiles")(function* (projectId: string) {
+        const { project, open } = yield* load(projectId);
+        yield* readDisk(project, open).pipe(open.lock.withPermits(1));
+      });
+
+      const settle = (projectId: string): Effect.Effect<void> =>
+        Effect.suspend(() =>
+          [...analysing].some((key) => key.startsWith(`${projectId}/`))
+            ? Effect.sleep("50 millis").pipe(Effect.andThen(settle(projectId)))
+            : Effect.void
+        );
 
       const change = Effect.fn("Editor.change")(function* (
         projectId: string,
@@ -349,6 +360,8 @@ export class Editor extends Context.Service<
         use,
         state: (projectId) =>
           load(projectId).pipe(Effect.map(({ project, open }) => toState(project, open))),
+        readFiles,
+        settle,
         edit,
         undo,
         redo,

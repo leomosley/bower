@@ -10,6 +10,7 @@ type Input = Readonly<Record<string, unknown>>;
 const bowerTitles: Readonly<Record<string, string>> = {
   read_edit: "Read the edit",
   change_edit: "Changed the edit",
+  replace_media: "Replaced a file",
   undo: "Undid a change",
   list_media: "Looked through the media",
   add_media: "Added media",
@@ -19,6 +20,8 @@ const bowerTitles: Readonly<Record<string, string>> = {
   transcribe: "Turned speech into text",
   list_projects: "Looked through the projects",
   create_project: "Created a project",
+  move_project: "Moved a project",
+  list_effects: "Looked through the effects",
   rename_project: "Renamed the project",
   export_video: "Exported the video",
   list_presets: "Looked through the presets",

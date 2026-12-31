@@ -100,6 +100,11 @@ const routes = Layer.unwrap(
       HttpRouter.add("GET", "/rpc", guard(rpc)),
       HttpRouter.add(
         "GET",
+        "/api/health",
+        guard(Effect.sync(() => HttpServerResponse.jsonUnsafe({ name: "bower", pid: process.pid })))
+      ),
+      HttpRouter.add(
+        "GET",
         "/api/media/:mediaId/thumbnail",
         forMedia((file) =>
           file.kind === "audio"
