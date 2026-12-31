@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>bower ux</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --page: #0a0a0a;
+        --ink: #f5f5f5;
+        --quiet: #a3a3a3;
+        --line: #333;
+        --soft: #191919;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        max-width: 46rem;
+        margin: 0 auto;
+        padding: 3rem 1.5rem 6rem;
+        background: var(--page);
+        color: var(--ink);
+        font:
+          16px/1.6 Geist,
+          system-ui,
+          sans-serif;
+      }
+      h1,
+      h2,
+      h3 {
+        line-height: 1.25;
+      }
+      h2 {
+        margin: 0;
+        font-size: 1.35rem;
+      }
+      h3 {
+        margin: 1.5rem 0 0.25rem;
+        color: var(--quiet);
+        font-size: 0.9rem;
+        font-weight: 600;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 3px;
+      }
+      section {
+        margin-top: 3rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--line);
+        scroll-margin-top: 1rem;
+      }
+      ul,
+      ol {
+        margin: 0.25rem 0 0;
+        padding-left: 1.4rem;
+      }
+      li {
+        margin: 0.3rem 0;
+      }
+      .reference {
+        color: var(--quiet);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>bower ux</h1>
+    <p>How bower works for the person using it.</p>
+    <p>
+      This is a living document. Change it as bower changes, so it always says how bower works now.
+    </p>
+    <p>
+      The main lists are what Leo decided. Parts taken from T3 Code are marked, and describe how
+      that app works today. There are no open questions.
+    </p>
+
+    <nav aria-label="Sections">
+      <ol>
+        <li><a href="#onboarding">Onboarding</a></li>
+        <li><a href="#connect-agent">Home, no agent configured</a></li>
+        <li><a href="#settings">Settings</a></li>
+        <li><a href="#home">Home, no project selected</a></li>
+        <li><a href="#sidebar">Left sidebar</a></li>
+        <li><a href="#new-project">New project</a></li>
+        <li><a href="#title">Project title</a></li>
+        <li><a href="#tabs">Agent and editing tabs</a></li>
+        <li><a href="#export">Export</a></li>
+        <li><a href="#chat">Agent chat</a></li>
+        <li><a href="#split">Split view</a></li>
+        <li><a href="#media">Media sidebar</a></li>
+        <li><a href="#preview">Media preview</a></li>
+        <li><a href="#remembered-layout">Remembered layout</a></li>
+      </ol>
+    </nav>
+
+    <section id="onboarding">
+      <h2>Onboarding</h2>
+      <ul>
+        <li>
+          The logo fills the middle of the page: a blue feather made of small square dots, in the
+          same style as the picture at the top of the sidebar. The name "bower" is under it in
+          square pixel letters.
+        </li>
+        <li>Under that it says: "An agent first video editing and distribution platform."</li>
+        <li>There is a "Get started" button below the text and an x in the top right corner.</li>
+        <li>Clicking either one reveals the home page.</li>
+        <li>It only shows the first time bower is opened.</li>
+        <li>
+          When it opens, the feather grows in dot by dot, then the words fade in. After that the
+          feather sways gently and a faint field of dots drifts around the edges of the window.
+        </li>
+        <li>Nothing moves if the computer is set to reduce motion.</li>
+        <li>It stays simple. There is no box around it.</li>
+      </ul>
+    </section>
+
+    <section id="connect-agent">
+      <h2>Home, no agent configured</h2>
+      <ul>
+        <li>A message centred in the page says "Connect an agent".</li>
+        <li>It shows all the different agent logos, cleanly, slightly overlapped.</li>
+        <li>
+          Claude is the only agent at first, so there is one logo. bower will be open source and
+          people can add other agents.
+        </li>
+        <li>Selecting it opens the <a href="#settings">settings modal</a>.</li>
+        <li>
+          The left sidebar is already there and you can create projects. The agent tab of a project
+          asks you to connect an agent.
+        </li>
+      </ul>
+    </section>
+
+    <section id="settings">
+      <h2>Settings</h2>
+      <ul>
+        <li>
+          Settings is a modal in the middle of the screen. It stays the same size in every section.
+        </li>
+        <li>It has its own sidebar.</li>
+        <li>It can be modelled on the T3 Code desktop app.</li>
+        <li>It has two sections for now: Agents, and Appearance for theming. Keep it simple.</li>
+        <li>Appearance has one choice: a System, Light or Dark theme.</li>
+      </ul>
+      <h3>Setting up Claude, taken from T3 Code</h3>
+      <ul class="reference">
+        <li>
+          bower checks whether Claude Code is installed and signed in. If it is, Claude is ready
+          straight away and "Connect an agent" never shows.
+        </li>
+        <li>If it isn't, Claude is listed as "Not set up" with a Set up button.</li>
+        <li>
+          Step 1 installs Claude Code with Anthropic's own installer. "Show command" shows what
+          runs. bower skips this step if Claude Code is already installed.
+        </li>
+        <li>
+          Step 2 signs in. A button opens claude.ai in your browser, and bower notices when you are
+          done. bower never asks for your password.
+        </li>
+        <li>
+          "Other ways to sign in" has an Anthropic Console account, or doing it in a terminal.
+        </li>
+        <li>Cancel stops the setup. If a step fails, you see why and can retry.</li>
+        <li>Once it is ready, a switch turns Claude off and on.</li>
+      </ul>
+      <h3>In T3 Code</h3>
+      <ul class="reference">
+        <li>The modal sits over the app with a margin around it.</li>
+        <li>
+          Its sidebar has a search box, then sections in groups. One group is called Agents, and its
+          first section, Providers, is where you set up an agent.
+        </li>
+        <li>The right side has the section name and a close button above the settings.</li>
+      </ul>
+    </section>
+
+    <section id="home">
+      <h2>Home, no project selected</h2>
+      <ul>
+        <li>This shows when an agent is configured and no project is selected.</li>
+        <li>You always land here when you reopen bower, not in your last project.</li>
+        <li>
+          Every page has its own path: <code>/</code>, <code>/welcome</code>,
+          <code>/projects/&lt;id&gt;/agent</code>, <code>/projects/&lt;id&gt;/editing</code>,
+          <code>/projects/&lt;id&gt;/export</code>, <code>/settings/agents</code> and
+          <code>/settings/appearance</code>. Reloading or using the back button keeps you on the
+          right page.
+        </li>
+        <li>
+          The main page is empty except for a message: "Select a project or
+          <u>create a new one</u>".
+        </li>
+        <li>
+          "Create a new one" is underlined. Pressing it creates a
+          <a href="#new-project">new project</a>.
+        </li>
+      </ul>
+    </section>
+
+    <section id="sidebar">
+      <h2>Left sidebar</h2>
+      <ul>
+        <li>The sidebar is on the left and is global. It is the same whichever project is open.</li>
+        <li>It takes the design and flow of the T3 Code sidebar: an inbox.</li>
+        <li>It has three sections, in this order: Input, Working, Finished.</li>
+        <li>
+          At the very top is a small feather and the name "bower" over an abstract picture in blues,
+          which fades into the sidebar. It is made from a real photo of a satin bowerbird's bower,
+          with the twigs bent into an arch, coloured blue and dithered into small square dots. The
+          photo is by John Robert McPherson,
+          <a
+            href="https://commons.wikimedia.org/wiki/File:Satin_bowerbird_and_bower_O%27Reilly%27s_Guesthouse_Lamington_National_Park_Queensland_IMG_0017.jpg"
+            >released as CC0</a
+          >. Clicking the name goes to the home page.
+        </li>
+        <li>
+          A button beside the name collapses the sidebar to a strip one icon wide. The strip keeps
+          that button at the top, over the picture, to expand it again, and the settings button at
+          the bottom. It switches straight away with no animation. bower remembers which it was.
+        </li>
+      </ul>
+      <h3>Input</h3>
+      <ul>
+        <li>The top section. It has no label. Its place at the top shows what it is.</li>
+        <li>
+          It holds every project where nothing is being done but the project isn't finished. The
+          agent doesn't have to be asking for something.
+        </li>
+      </ul>
+      <h3>Working</h3>
+      <ul>
+        <li>
+          Projects where something is happening, such as the agent editing or a video rendering. An
+          agent outside bower shows here too, from when it says it has started until it says it is
+          done. If it goes quiet for 30 minutes, the project shows "Failed".
+        </li>
+      </ul>
+      <h3>Finished</h3>
+      <ul>
+        <li>
+          Projects you marked as finished, or that a workflow of yours marked with a command. bower
+          never does this by itself.
+        </li>
+        <li>It means you don't expect to touch the project again.</li>
+        <li>You can't finish a project while it is working.</li>
+        <li>
+          Any change to the content of the edit brings the project back out of Finished. A change to
+          anything else, such as its name or layout, doesn't.
+        </li>
+      </ul>
+      <h3>Taken from T3 Code</h3>
+      <ul class="reference">
+        <li>
+          Working and Finished are headings with a count, at the bottom of the sidebar. They start
+          collapsed. If the open project is in a collapsed section, its row still shows.
+        </li>
+        <li>
+          Rows in Input and Working are cards. Rows in Finished are one line, 36 pixels high, with
+          dimmer text. A card for a project in a group has three lines and is 78 pixels high, like
+          T3 Code's. The group's icon and name are above the project's name. A project without a
+          group has two lines and is 54 pixels high.
+        </li>
+        <li>
+          A group's icon is a small coloured tile with its initials. bower picks both from the name.
+          A Finished row has only the icon, faded until you point at the row. Searching for a
+          group's name finds its projects.
+        </li>
+        <li>
+          Below the name, a card shows the aspect ratio and the length of the edit, such as "9:16 ·
+          0:32". An unusual picture size reads like "2.37:1", and an empty project is "0:00" long.
+          If the files are missing, neither shows.
+        </li>
+        <li>
+          The right of each row says how long ago the project changed. While something is running it
+          has a running time instead, such as "Working 14s".
+        </li>
+        <li>
+          Working rows are quieter than rows that want your attention. When the work ends, the
+          project goes to the top of Input with a green "Ready" until you open it. T3 Code calls
+          this "Done", which is too close to Finished.
+        </li>
+        <li>
+          A row in Input can also show "Input" in purple when the agent asked you something, or
+          "Failed" in red.
+        </li>
+        <li>
+          The Claude icon is at the bottom right of a card. While something is running, a spinning
+          dashed blue circle takes its place, and the text beside it says what is running.
+        </li>
+        <li>
+          Right clicking a project opens a menu. "Duplicate" makes a copy in the same group, called
+          "Base copy", and opens it. "Move to group" lists the other groups, "No group" and "New
+          group", which asks for a name. A project can't move while it is working.
+        </li>
+        <li>Hovering a card swaps its status for a Finish button. Finished rows get an undo.</li>
+        <li>Rendering a finished project shows it in Working, then it goes back to Finished.</li>
+        <li>Search and new project are below the name. Settings is at the bottom.</li>
+      </ul>
+    </section>
+
+    <section id="new-project">
+      <h2>New project</h2>
+      <ul>
+        <li>Creating a project drops you straight into the editing view.</li>
+        <li>The left sidebar is still there.</li>
+        <li>The editing view opens instantly on the agent chat.</li>
+      </ul>
+    </section>
+
+    <section id="title">
+      <h2>Project title</h2>
+      <ul>
+        <li>
+          The top header has the project name, left aligned. You can edit it there. It looks like
+          plain text. Click anywhere in it and type. It grows with the name, up to the width of the
+          header.
+        </li>
+        <li>bower generates the first name: "New Project".</li>
+        <li>If "New Project" exists, the next one is "New Project 1".</li>
+        <li>The check for an existing name ignores upper and lower case.</li>
+        <li>A name can't start or end with a space. bower trims the spaces for you.</li>
+        <li>If you clear the name and leave the title, the old name comes back.</li>
+        <li>
+          You can't submit a name another project in the same group has. bower says the name is
+          taken and keeps you in the title.
+        </li>
+        <li>If you click away while the name is taken, the old name comes back.</li>
+      </ul>
+    </section>
+
+    <section id="tabs">
+      <h2>Agent and editing tabs</h2>
+      <ul>
+        <li>By default the main body is a tab view.</li>
+        <li>
+          You switch between two tabs: the agent and the editing. The first export adds a third,
+          <a href="#export">Export</a>.
+        </li>
+        <li>A grip icon before each tab's name shows that you can drag it.</li>
+        <li>
+          They look like Google Chrome's tabs, each only as wide as its name. The open one has
+          rounded top corners and curves out at the bottom into the main body, with no line between
+          them. Only a tab right against the left sidebar has a square top left corner.
+        </li>
+        <li>
+          In dark mode the main body is a slightly lighter black, and everything around it is black:
+          the left sidebar, the header and the tab that isn't open. In light mode the main body is
+          white and everything around it is a very pale blue.
+        </li>
+        <li>
+          The editing tab holds the editing client, which uses the extended HyperFrames engine. It
+          has the picture, the details of the selected clip, the tools and the timeline.
+        </li>
+        <li>
+          The timeline has a small gap before 0 seconds, so the playhead stands clear of the edge.
+        </li>
+        <li>
+          You can drag the line above the tools to make the timeline taller or shorter. Each project
+          remembers it.
+        </li>
+        <li>
+          Play sits in the middle of the tools, with the current time on its left and the full
+          length on its right. One button zooms the timeline to show the whole edit.
+        </li>
+        <li>
+          On the timeline, a video shows frames from along its length and an image shows its
+          picture. Text is yellow, sound is blue with its waveform and scenes are violet. Text and
+          sound rows are shorter than picture rows.
+        </li>
+        <li>
+          A thin empty row above the pictures and below the sound lights up when you drag a clip
+          onto it, and makes a new layer.
+        </li>
+        <li>
+          Dragging a file from the media sidebar onto a clip of the same kind shows "Replace" on the
+          clip. Dropping it swaps the file and keeps the clip's timing, effects and motion. Anywhere
+          else, the file is added as a new clip.
+        </li>
+        <li>
+          The details of a clip are split into tabs: Adjust, Effects and Sound for a video, Adjust
+          and Effects for an image, and Text and Adjust for text. Sound clips have a single page.
+          With nothing selected, the details show the picture size.
+        </li>
+        <li>
+          A setting with a range is one bar you drag, with its name and value inside it. You can
+          also type the value. Dragging the name of a number changes it. The diamond beside a bar
+          makes the setting change over time or follow the music.
+        </li>
+        <li>
+          Effects are a gallery. Each tile shows the selected clip with that effect on it. Pointing
+          at a tile tries the effect on the big picture, and clicking adds it. Effects you saved
+          come before the built-in ones.
+        </li>
+        <li>
+          The effects on a clip are listed above the gallery, and one is open at a time. An eye
+          turns an effect off without removing it.
+        </li>
+      </ul>
+    </section>
+
+    <section id="export">
+      <h2>Export</h2>
+      <ul>
+        <li>One button at the right end of the header takes the edit from done to finished.</li>
+        <li>
+          It says "Export" while the edit has changes that were never exported. Pressing it exports
+          at the highest quality, 60 frames per second, and opens the Export tab.
+        </li>
+        <li>
+          While exporting it shows how far it is, such as "Exporting 26%". Pressing it opens the
+          Export tab, where you can cancel.
+        </li>
+        <li>
+          Once the edit as it stands has an export, it says "Finish", in green. Changing the edit
+          turns it back into "Export", and undoing the change turns it back again. On a finished
+          project it says "Reopen".
+        </li>
+        <li>
+          Right clicking the button opens the export settings: the quality and the frames per
+          second. They apply to that one export. The next one starts from the highest again.
+        </li>
+        <li>
+          The Export tab appears with the first export and goes away if you delete every export.
+        </li>
+        <li>Every export is a numbered version of the edit. The newest is open by default.</li>
+        <li>
+          With two or more versions, a Versions button beside "Show file" shows or hides the list of
+          them, newest first, with the settings, file size and age. It starts hidden.
+        </li>
+        <li>
+          The open version plays large. Under it you can click the file name to rename the file,
+          show the file in the computer's file manager, or delete it. Deleting asks first.
+        </li>
+        <li>Exports are MP4 files named after the project, in the project's renders folder.</li>
+      </ul>
+    </section>
+
+    <section id="chat">
+      <h2>Agent chat</h2>
+      <ul>
+        <li>Each project has one conversation with the agent.</li>
+        <li>You can clear the context, or compact it with <code>/compact</code>.</li>
+        <li>The chat copies T3 Code's.</li>
+        <li>
+          Before the first message, the chat shows a large question such as "What should we build?",
+          picked at random.
+        </li>
+        <li>
+          The message box has file attachments, voice input and a model picker. The picker is a
+          small list of model names, with only the newest Opus, Sonnet, Fable and Haiku. Opus 5.6 is
+          the default.
+        </li>
+        <li>Files you attach also join the project's media.</li>
+      </ul>
+      <h3>Taken from T3 Code</h3>
+      <ul class="reference">
+        <li>
+          <code>/clear</code> gives the agent an empty context in the same conversation. Earlier
+          messages stay visible above a "New session" line.
+        </li>
+        <li>
+          <code>/compact</code> has the agent summarise the conversation to free up context. It
+          leaves a "Context compacted" line.
+        </li>
+        <li>Typing / lists the commands above the message box.</li>
+        <li>
+          You attach files with the paperclip or by dropping them on the message box. Removing one
+          from the message leaves it in the project.
+        </li>
+        <li>
+          The microphone records until you press stop. Your words go into the message box to check
+          before you send. Escape discards the recording. T3 Code can turn speech into text on your
+          own computer.
+        </li>
+        <li>The agent always has full access. It never asks for permission.</li>
+        <li>
+          Your messages are bubbles on the right. The agent's replies are plain text. Above each
+          reply a line says how long the agent worked.
+        </li>
+        <li>
+          Enter sends and Shift+Enter adds a line. While the agent works, the send button becomes a
+          stop button until you type.
+        </li>
+      </ul>
+    </section>
+
+    <section id="split">
+      <h2>Split view</h2>
+      <ul>
+        <li>You can pull a tab out to see both side by side in a split window view.</li>
+        <li>
+          You can resize the split. A single thin line divides the two sides below the tabs, and it
+          turns blue when you point at it or drag it.
+        </li>
+        <li>
+          When a side gets narrow, the details move below the picture, the play controls move to
+          their own row above the other tools, and the model button in the message box shows only
+          its icon.
+        </li>
+        <li>Drag a tab to the left or right half of the body to split it.</li>
+        <li>With three tabs, one side holds two of them. You can drag a tab to the other side.</li>
+        <li>Drag the only tab of a side onto the other side to join them again.</li>
+        <li>Tabs stay in their own project. You can't drag one into another project.</li>
+      </ul>
+    </section>
+
+    <section id="media">
+      <h2>Media sidebar</h2>
+      <ul>
+        <li>A sidebar on the right, similar to T3 Code's. It is not a tab.</li>
+        <li>
+          It collapses, and is collapsed by default. A button at the right end of the tab row opens
+          and closes it, and stays in the same place either way.
+        </li>
+        <li>It is specific to the open project and shows the media selected for it.</li>
+        <li>
+          It has the same colour as the main body. The line between them starts below the tabs.
+        </li>
+        <li>
+          Two tabs at the top, "This project" and "All files", look like the agent and editing tabs
+          and sit in the same row. Each has a count. All files is the media store: everything bower
+          knows about. A file that is not in the project yet has a plus button to add it, and one
+          that is has a tick. It is not a modal.
+        </li>
+        <li>
+          Under the tabs is a search box like the left sidebar's, with a plus button beside it to
+          add files.
+        </li>
+        <li>
+          You can add media from here in three ways: drag and drop media and music files, pick files
+          with the computer's own file viewer, or add something you have used before from "All
+          files".
+        </li>
+        <li>Files you add here also go into the media store, so other projects can use them.</li>
+        <li>bower never moves or copies the files. It records the path to each one.</li>
+        <li>
+          Browsers hide the path of a file you drop. bower searches your folders for it, and only
+          copies it into the bower media folder if it can't find it.
+        </li>
+        <li>
+          If a file is moved or deleted, bower shows "File missing" in the media store, and in the
+          timeline if the edit uses it.
+        </li>
+        <li>
+          Files are in two groups. Music comes first, as rows with the name and length. Videos and
+          images are below it, as square thumbnails, with the length on each video.
+        </li>
+        <li>With no files yet, it says you can drop them there and has a button to choose them.</li>
+        <li>Dragging files over it covers it with "Drop to add to this project".</li>
+        <li>Clicking one opens a <a href="#preview">preview</a>.</li>
+        <li>
+          Hovering a file shows a small x in a circle, at the top right of a thumbnail or the end of
+          a music row. Clicking it takes the file out of the project and leaves it in the media
+          store.
+        </li>
+        <li>
+          If the edit uses the file, bower asks you to confirm first. The file then shows as "File
+          missing" in the timeline.
+        </li>
+      </ul>
+      <h3>In T3 Code</h3>
+      <ul class="reference">
+        <li>A button at the right end of the header opens and closes the right panel.</li>
+        <li>The panel sits beside the main body and takes width from it.</li>
+      </ul>
+    </section>
+
+    <section id="preview">
+      <h2>Media preview</h2>
+      <ul>
+        <li>
+          Clicking a file in the media sidebar pops it out over the dimmed page, filling most of the
+          screen. There is no box or title bar around it, only its name underneath.
+        </li>
+        <li>Escape, the close button or clicking outside the file closes it.</li>
+      </ul>
+    </section>
+
+    <section id="remembered-layout">
+      <h2>Remembered layout</h2>
+      <ul>
+        <li>Each project remembers the UI configuration it was using.</li>
+        <li>
+          That covers the open tab, the split and its size, and whether the media sidebar is open
+          and how tall the timeline is.
+        </li>
+      </ul>
+    </section>
+  </body>
+</html>

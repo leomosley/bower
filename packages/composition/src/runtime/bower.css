@@ -1,0 +1,26 @@
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  overflow: hidden;
+  background: #000;
+}
+[data-composition-id] {
+  position: relative;
+  overflow: hidden;
+}
+.clip,
+.bower-effects {
+  position: absolute;
+  max-width: none;
+  max-height: none;
+}
+.bower-effects {
+  pointer-events: none;
+}
+.bower-text {
+  line-height: 1.2;
+  white-space: pre-wrap;
+}

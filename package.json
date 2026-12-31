@@ -1,5 +1,6 @@
 {
   "name": "b0wer-workspace",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "workspaces": [
@@ -9,13 +10,13 @@
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev",
+    "start": "bun apps/server/src/main.ts",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
-    "test:cli": "bun run --cwd packages/b0wer test:cli",
-    "test:integration": "bun run build && B0WER_INTEGRATION_TEST=1 bun run test:cli",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "package": "bun packaging/build.ts",
     "clean": "turbo run clean"
   },
   "devDependencies": {

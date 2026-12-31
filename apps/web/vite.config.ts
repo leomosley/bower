@@ -1,16 +1,20 @@
-import { defineConfig } from "vite";
+import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
-import tailwindcss from "@tailwindcss/vite";
+import { defineConfig } from "vite";
+
+const serverPort = process.env["BOWER_PORT"] ?? "4747";
+const server = `http://localhost:${serverPort}`;
 
 const config = defineConfig({
+  resolve: { tsconfigPaths: true },
   server: {
     proxy: {
-      "/api": "http://127.0.0.1:8888",
+      "/api": { target: server },
+      "/rpc": { target: server, ws: true },
     },
   },
-  resolve: { tsconfigPaths: true },
-  plugins: [tailwindcss(), tanstackStart(), viteReact()],
+  plugins: [tailwindcss(), tanstackStart({ spa: { enabled: true } }), viteReact()],
 });
 
 export default config;

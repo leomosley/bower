@@ -1,4 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { WorkspacePage } from "~/components/workspace-page";
+import { Home } from "~/home/home.tsx";
 
-export const Route = createFileRoute("/")({ component: WorkspacePage });
+export const Route = createFileRoute("/")({ component: Home });
