@@ -12,6 +12,7 @@ import { AgentLogo } from "../ui/agent-logo.tsx";
 import { joinClasses } from "../ui/classes.ts";
 import { aspectLabel, lengthLabel } from "./content-labels.ts";
 import { GroupIcon } from "./group-icon.tsx";
+import { ProjectMenu } from "./project-menu.tsx";
 import { Age, ProjectStatus, WorkSpinner } from "./project-status.tsx";
 
 const workNames: Readonly<Record<WorkKind, string>> = {
@@ -93,7 +94,7 @@ export function ProjectCard({
     </span>
   );
   return (
-    <div className={joinClasses(rowClasses(isSelected), "my-0.5")}>
+    <ProjectMenu project={project} className={joinClasses(rowClasses(isSelected), "my-0.5")}>
       <Link
         to="/projects/$projectId/$tab"
         params={{ projectId: id, tab: layout.activeTab }}
@@ -126,19 +127,20 @@ export function ProjectCard({
           Finish
         </button>
       )}
-    </div>
+    </ProjectMenu>
   );
 }
 
 export function FinishedRow({
-  project: { id, name, group, movedAt, layout },
+  project,
   isSelected,
 }: {
   project: ProjectSummary;
   isSelected: boolean;
 }) {
+  const { id, name, group, movedAt, layout } = project;
   return (
-    <div className={rowClasses(isSelected)}>
+    <ProjectMenu project={project} className={rowClasses(isSelected)}>
       <Link
         to="/projects/$projectId/$tab"
         params={{ projectId: id, tab: layout.activeTab }}
@@ -174,6 +176,6 @@ export function FinishedRow({
       >
         <Undo2 size={14} aria-hidden="true" />
       </button>
-    </div>
+    </ProjectMenu>
   );
 }

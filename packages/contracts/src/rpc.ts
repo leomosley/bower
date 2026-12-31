@@ -37,6 +37,10 @@ export const BowerRpc = RpcGroup.make(
     error,
   }),
   Rpc.make("RenameProject", { payload: { projectId, name: Schema.String }, error }),
+  Rpc.make("MoveProject", {
+    payload: { projectId, group: Schema.NullOr(Schema.String) },
+    error,
+  }),
   Rpc.make("SetFinished", { payload: { projectId, finished: Schema.Boolean }, error }),
   Rpc.make("SetLayout", { payload: { projectId, layout: Layout }, error }),
   Rpc.make("MarkSeen", { payload: { projectId }, error }),

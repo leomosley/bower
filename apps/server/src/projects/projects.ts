@@ -9,8 +9,8 @@ import {
 } from "@b0wer/contracts";
 import { eq } from "drizzle-orm";
 import { Context, Effect, Layer } from "effect";
-import { existsSync, rmSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, mkdirSync, renameSync, rmSync } from "node:fs";
+import { basename, dirname, join } from "node:path";
 import { Changes } from "../changes.ts";
 import { BowerConfig } from "../config.ts";
 import { Database } from "../database.ts";
@@ -19,7 +19,7 @@ import { Media } from "../media/media.ts";
 import { projects } from "../schema.ts";
 import { makeContentShapes } from "./content-shapes.ts";
 import { groupOf, resolveGroup } from "./groups.ts";
-import { fileNameOf, nextProjectName, sameName } from "./names.ts";
+import { fileNameOf, firstProjectName, nextProjectName, sameName } from "./names.ts";
 import { RuntimeFiles } from "./runtime-files.ts";
 import { Versions } from "./versions.ts";
 
@@ -41,6 +41,7 @@ export class Projects extends Context.Service<
     readonly list: () => ReadonlyArray<ProjectSummary>;
     readonly get: (projectId: string) => Effect.Effect<Project, BowerError>;
     readonly create: (wanted: NewProject) => Effect.Effect<string, BowerError>;
+    readonly move: (projectId: string, group: string | null) => Effect.Effect<void, BowerError>;
     readonly rename: (projectId: string, name: string) => Effect.Effect<void, BowerError>;
     readonly setFinished: (projectId: string, finished: boolean) => Effect.Effect<void, BowerError>;
     readonly setLayout: (projectId: string, layout: Layout) => Effect.Effect<void>;
@@ -109,10 +110,11 @@ export class Projects extends Context.Service<
 
       const nameFor = Effect.fn("Projects.nameFor")(function* (
         given: string | undefined,
-        group: string | null
+        group: string | null,
+        source: Project | null
       ) {
         if (given === undefined) {
-          return nextProjectName(namesIn(group));
+          return nextProjectName(namesIn(group), source ? `${source.name} copy` : firstProjectName);
         }
         const name = given.trim();
         if (name === "") {
@@ -130,19 +132,20 @@ export class Projects extends Context.Service<
         return source;
       });
 
-      const freeFolder = (parent: string, given: string | undefined, id: string): string => {
+      const freeFolder = (parent: string, wanted: string, id: string): string => {
         const shortId = id.slice(0, 8);
-        const named = join(parent, fileNameOf(given ?? "") || `project-${shortId}`);
+        const named = join(parent, fileNameOf(wanted) || `project-${shortId}`);
         return existsSync(named) ? `${named}-${shortId}` : named;
       };
 
       const create = Effect.fn("Projects.create")(function* (wanted: NewProject) {
-        const source = wanted.copyOf ? yield* requireSource(wanted.copyOf) : null;
+        const source = wanted.from ? yield* requireSource(wanted.from) : null;
         const group =
           wanted.group === undefined ? null : yield* resolveGroup(projectsFolder, wanted.group);
-        const name = yield* nameFor(wanted.name, group);
+        const name = yield* nameFor(wanted.name, group, source);
         const id = crypto.randomUUID();
-        const path = freeFolder(join(projectsFolder, group ?? ""), wanted.name, id);
+        const hasChosenName = wanted.name !== undefined || source !== null;
+        const path = freeFolder(join(projectsFolder, group ?? ""), hasChosenName ? name : "", id);
         const writeFiles = source
           ? runtimeFiles.copy(source.path, path)
           : runtimeFiles.create(path);
@@ -166,6 +169,32 @@ export class Projects extends Context.Service<
         }
         yield* shellChanged;
         return id;
+      });
+
+      const move = Effect.fn("Projects.move")(function* (projectId: string, given: string | null) {
+        const project = yield* requireSource(projectId);
+        const group = given === null ? null : yield* resolveGroup(projectsFolder, given);
+        if (group === groupOf(projectsFolder, project.path)) {
+          return;
+        }
+        if (workOf(projectId)) {
+          return yield* new BowerError({ message: "You can move this once it stops working" });
+        }
+        yield* requireFreeName(project.name, group, projectId);
+        const path = freeFolder(
+          join(projectsFolder, group ?? ""),
+          basename(project.path),
+          projectId
+        );
+        yield* Effect.try({
+          try: () => {
+            mkdirSync(dirname(path), { recursive: true });
+            renameSync(project.path, path);
+          },
+          catch: () => new BowerError({ message: `${project.name} could not be moved` }),
+        });
+        database.update(projects).set({ path }).where(eq(projects.id, projectId)).run();
+        yield* shellChanged;
       });
 
       const rename = Effect.fn("Projects.rename")(function* (projectId: string, given: string) {
@@ -239,6 +268,7 @@ export class Projects extends Context.Service<
         list: () => all().map(toSummary),
         get,
         create,
+        move,
         rename,
         setFinished,
         setLayout: (projectId, layout) => change(projectId, { layout }),

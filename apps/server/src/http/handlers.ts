@@ -61,6 +61,7 @@ export const Handlers = BowerRpc.toLayer(
 
       CreateProject: (wanted) => projects.create(wanted).pipe(Effect.map((id) => ({ id }))),
       RenameProject: ({ projectId, name }) => projects.rename(projectId, name),
+      MoveProject: ({ projectId, group }) => projects.move(projectId, group),
       SetFinished: ({ projectId, finished }) => projects.setFinished(projectId, finished),
       SetLayout: ({ projectId, layout }) => projects.setLayout(projectId, layout),
       MarkSeen: Effect.fn("MarkSeen")(function* ({ projectId }) {

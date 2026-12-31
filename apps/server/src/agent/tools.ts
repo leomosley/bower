@@ -225,19 +225,19 @@ export const makeTools = (projectId: string, services: ToolServices) => {
       ),
       tool(
         "create_project",
-        "Create another project. Name a group to put it in that group, which is made if it is new. Give copyOf a project id to start from its edit, effects, scenes and media. Returns the new project's id and folder.",
+        "Create another project. Name a group to put it in that group, which is made if it is new. Give from a project id to start from its edit, effects, scenes and media. Returns the new project's id and folder.",
         {
           name: z.string().min(1),
           group: z.string().min(1).optional(),
-          copyOf: z.string().optional(),
+          from: z.string().optional(),
         },
-        ({ name, group, copyOf }) =>
+        ({ name, group, from }) =>
           run(
             Effect.gen(function* () {
               const id = yield* projects.create({
                 name,
                 ...(group ? { group } : {}),
-                ...(copyOf ? { copyOf } : {}),
+                ...(from ? { from } : {}),
               });
               const { path } = yield* projects.get(id);
               return text({ id, path });

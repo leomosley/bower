@@ -98,7 +98,7 @@ export function Sidebar({ isOpen, onToggle }: { isOpen: boolean; onToggle: () =>
       <div hidden={!isOpen} className="flex min-h-0 flex-1 flex-col">
         <header className="relative flex items-center gap-1 p-sidebar">
           <SearchField label="Search projects" value={search} onChange={setSearch} />
-          <IconButton icon={SquarePen} label="New project" onClick={createProject} />
+          <IconButton icon={SquarePen} label="New project" onClick={() => createProject()} />
         </header>
         <div className="flex min-h-0 flex-1 flex-col gap-px overflow-auto px-sidebar">
           {projectsOn(found, "input").map((project) => (

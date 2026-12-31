@@ -20,7 +20,8 @@ export function Home() {
   return (
     <main className="grid min-w-0 flex-1 place-items-center bg-body p-6">
       <p>
-        Select a project or <LinkButton onClick={createProject}>create a new one</LinkButton>
+        Select a project or{" "}
+        <LinkButton onClick={() => createProject()}>create a new one</LinkButton>
       </p>
     </main>
   );
