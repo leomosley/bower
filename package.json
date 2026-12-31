@@ -1,5 +1,6 @@
 {
   "name": "b0wer-workspace",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "workspaces": [
@@ -15,6 +16,7 @@
     "test": "turbo run test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "package": "bun packaging/build.ts",
     "clean": "turbo run clean"
   },
   "devDependencies": {
