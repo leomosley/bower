@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
+  <style>.spine { fill: #082f78 } .left { fill: #1d6fe0 } .right { fill: #0e96e2 } @media (prefers-color-scheme: dark) { .spine { fill: #d3ecfe } .left { fill: #2f82f4 } .right { fill: #46b9fb } }</style>
+  <path class="spine" d="M15 0V1H14V0ZM14 3H13V1H14ZM13 4H12V3H13ZM12 5H11V4H12ZM11 6H10V5H11ZM10 7H9V6H10ZM9 8H8V7H9ZM8 9H7V8H8ZM7 10H6V9H7ZM6 11H5V10H6ZM5 12H4V11H5ZM4 13H3V12H4ZM3 14H2V13H3ZM2 15H1V14H2ZM1 16H0V15H1Z" />
+  <path class="left" d="M14 0V1H13V0ZM13 3H12V4H11V5H10V6H9V7H8V6H7V5H8V4H9V3H10V2H11V1H13ZM8 8H7V9H6V10H5V11H4V8H5V7H8Z" />
+  <path class="right" d="M16 1V5H15V7H11V8H13V9H12V10H10V11H8V12H5V11H6V10H7V9H8V8H9V7H10V6H11V5H12V4H13V3H14V1Z" />
+</svg>
