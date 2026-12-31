@@ -119,6 +119,19 @@ export const pickPaths = Effect.fn("pickPaths")(function* (pick: Pick, title: st
     : [];
 });
 
+const openCommands: Readonly<Record<string, (url: string) => Command>> = {
+  linux: (url) => ["xdg-open", url],
+  darwin: (url) => ["open", url],
+  win32: (url) => ["explorer", url],
+};
+
+export const openInBrowser = Effect.fn("openInBrowser")(function* (url: string) {
+  const command = openCommands[process.platform];
+  if (command) {
+    yield* runCommand(command(url)).pipe(Effect.ignore);
+  }
+});
+
 const revealCommands: Readonly<Record<string, (path: string) => Command>> = {
   linux: (path) => ["xdg-open", dirname(path)],
   darwin: (path) => ["open", "-R", path],
