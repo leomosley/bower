@@ -1,6 +1,6 @@
 # bower
 
-An agent-first local application for creating edits.
+An agent first video editing and distribution platform.
 
 You bring a song and some media. You, your agent, or both of you turn them into an edit. It should be as capable as TouchDesigner and as easy to use as CapCut. The app, its database and your media all stay on your machine.
 
@@ -45,9 +45,11 @@ Different aspects of an edit can be saved as templates and reused. Each kind of 
 
 ## Scope
 
-For now, bower does one thing: take a song and some media, and create an edit.
+bower covers both editing and distribution. Editing comes first.
 
-Later, it will integrate with platforms to bring content in and publish it out, with automations. This is a future extension and not part of the first version.
+The first version does one thing: take a song and some media, and create an edit.
+
+Distribution comes next. bower will integrate with platforms to bring content in and publish it out, with automations. It is not built yet and is not part of the first version.
 
 ## Tools and libraries
 
