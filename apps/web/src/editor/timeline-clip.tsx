@@ -125,6 +125,7 @@ export function TimelineClip({
   range,
   isSelected,
   isMissing,
+  isReplacing,
   isDragging,
   item,
   song,
@@ -137,6 +138,7 @@ export function TimelineClip({
   range: PixelRange;
   isSelected: boolean;
   isMissing: boolean;
+  isReplacing: boolean;
   isDragging: boolean;
   item: MediaItem | undefined;
   song: Song | undefined;
@@ -194,6 +196,11 @@ export function TimelineClip({
             />
           ))
         : null}
+      {isReplacing ? (
+        <span className="pointer-events-none absolute inset-0 z-20 grid place-items-center rounded-lg border-2 border-dashed border-accent bg-body/85 text-xs font-medium text-ink">
+          Replace
+        </span>
+      ) : null}
       <Handle side="start" onPull={(event) => onPull(event, "start")} />
       <Handle side="end" onPull={(event) => onPull(event, "end")} />
     </div>

@@ -3,7 +3,7 @@ import { Check, Music, Plus } from "lucide-react";
 import type { ReactNode } from "react";
 import { lengthLabel } from "../sidebar/content-labels.ts";
 import { joinClasses } from "../ui/classes.ts";
-import { mediaDragType } from "./add-files.ts";
+import { mediaDragType, mediaKindDragType } from "./add-files.ts";
 import { MediaPicture, RemoveButton } from "./media-tile.tsx";
 
 interface MediaAction {
@@ -52,7 +52,7 @@ function AddMark({ add, className }: { add: MediaActions["add"]; className?: str
 }
 
 function OpenButton({
-  item: { id, name },
+  item: { id, name, kind },
   isDraggable,
   onPreview,
   className,
@@ -69,7 +69,10 @@ function OpenButton({
       type="button"
       title={name}
       draggable={isDraggable}
-      onDragStart={({ dataTransfer }) => dataTransfer.setData(mediaDragType, id)}
+      onDragStart={({ dataTransfer }) => {
+        dataTransfer.setData(mediaDragType, id);
+        dataTransfer.setData(mediaKindDragType(kind), id);
+      }}
       onClick={() => onPreview(id)}
       className={className}
     >

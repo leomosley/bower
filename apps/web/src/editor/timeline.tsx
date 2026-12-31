@@ -1,9 +1,8 @@
 import type { Clip, EditorState, ProjectSummary } from "@b0wer/contracts";
-import { type DragEvent, type PointerEvent, type RefObject, useEffect, useRef } from "react";
+import { type PointerEvent, type RefObject, useEffect, useRef } from "react";
 import { followPointer } from "../app/follow-pointer.ts";
 import { useProjectMedia } from "../app/shell.ts";
 import { useStore } from "../app/store.ts";
-import { addFiles, mediaDragType } from "../media/add-files.ts";
 import { joinClasses } from "../ui/classes.ts";
 import { type Row, rowAt, rowsFor, rowsHeight, rulerHeight, spotFor } from "./rows.ts";
 import { Ruler } from "./ruler.tsx";
@@ -11,6 +10,7 @@ import { useSelected, useSession } from "./session.ts";
 import { snapReach, snapTimes, snapTo } from "./snapping.ts";
 import { TimelineClip } from "./timeline-clip.tsx";
 import { useClipDrag } from "./use-clip-drag.ts";
+import { useMediaDrop } from "./use-media-drop.ts";
 import { useVisibleRange } from "./use-visible-range.ts";
 import { useTimelineZoom } from "./zoom.ts";
 
@@ -94,38 +94,17 @@ export function Timeline({
       () => undefined
     );
   };
-  const isMediaDrag = ({ dataTransfer }: DragEvent) =>
-    dataTransfer.types.includes(mediaDragType) || dataTransfer.types.includes("Files");
-  const dropMedia = async (event: DragEvent) => {
-    if (!isMediaDrag(event)) {
-      return;
-    }
-    event.preventDefault();
-    const { dataTransfer, clientX, clientY } = event;
-    const dropped = timeAt(clientX);
-    const start = dropped + snapTo([dropped], snapTimes(clips, songs, []), snapReach / zoom).offset;
-    const track = rowAt(rows, clientY - (lane.current?.getBoundingClientRect().top ?? 0))?.track;
-    const dragged = dataTransfer.getData(mediaDragType);
-    const mediaIds = dragged
-      ? [dragged]
-      : await addFiles(session.projectId, [...dataTransfer.files]);
-    await session.edit(
-      ...mediaIds.map((mediaId) => ({
-        _tag: "AddMedia" as const,
-        mediaId,
-        start,
-        ...(track === undefined ? {} : { track }),
-      }))
-    );
-  };
+  const { replacing, handlers } = useMediaDrop(session, clips, (x, y) => {
+    const dropped = timeAt(x);
+    const track = rowAt(rows, y - (lane.current?.getBoundingClientRect().top ?? 0))?.track;
+    return {
+      start: dropped + snapTo([dropped], snapTimes(clips, songs, []), snapReach / zoom).offset,
+      ...(track === undefined ? {} : { track }),
+    };
+  });
 
   return (
-    <div
-      ref={scroller}
-      onDragOver={(event) => (isMediaDrag(event) ? event.preventDefault() : undefined)}
-      onDrop={dropMedia}
-      className="relative min-h-0 flex-1 overflow-auto"
-    >
+    <div ref={scroller} {...handlers} className="relative min-h-0 flex-1 overflow-auto">
       <div
         style={{ width, minHeight: rulerHeight + rowsHeight(rows) }}
         onPointerDown={scrub}
@@ -153,6 +132,7 @@ export function Timeline({
                 range={range}
                 isSelected={selected.includes(clip.id)}
                 isMissing={clip.src !== null && missingSources.includes(clip.src)}
+                isReplacing={replacing === clip.id}
                 isDragging={drag?.placements[clip.id] !== undefined}
                 item={itemOf(clip)}
                 song={clip.kind === "audio" ? songs.find(({ src }) => src === clip.src) : undefined}

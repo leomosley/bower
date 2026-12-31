@@ -1,7 +1,9 @@
+import type { ClipKind } from "@b0wer/contracts";
 import { showNotice } from "../app/notices.ts";
 import { call, tryCall } from "../app/rpc.ts";
 
 export const mediaDragType = "application/x-bower-media";
+export const mediaKindDragType = (kind: ClipKind): string => `${mediaDragType}-${kind}`;
 
 const copyIntoStore = async (file: File): Promise<ReadonlyArray<string>> => {
   const response = await fetch(`/api/upload?name=${encodeURIComponent(file.name)}`, {
