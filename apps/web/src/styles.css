@@ -2,6 +2,24 @@
 @import "@ui-sdk/core/layer.css";
 @import "@fontsource-variable/host-grotesk";
 
+@property --dots-from {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --dots-to {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --dots-shine {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
 @theme inline {
   --font-sans: "Host Grotesk Variable", system-ui, sans-serif;
   --color-background: var(--background);
@@ -29,7 +47,6 @@
   --color-art-hover: var(--art-hover);
   --color-art-base: var(--art-base);
   --background-image-art: url("./sidebar/bower.png");
-  --background-image-feather: var(--feather);
   --color-feather-spine: var(--feather-spine);
   --color-feather-left: var(--feather-left);
   --color-feather-right: var(--feather-right);
@@ -117,7 +134,9 @@
   --on-art: #ffffff;
   --art-hover: rgb(255 255 255 / 0.16);
   --art-base: light-dark(#1d4ed8, #000000);
-  --feather: url("./ui/feather-light.png");
+  --dots-from: light-dark(#1d4ed8, #2864ec);
+  --dots-to: light-dark(#0e96e2, #37bef8);
+  --dots-shine: light-dark(#082f78, #bee3fd);
   --feather-spine: light-dark(#ffffff, #d3ecfe);
   --feather-left: light-dark(#93c5fd, #2f82f4);
   --feather-right: light-dark(#d6eeff, #46b9fb);
@@ -136,20 +155,12 @@
   --failed: light-dark(#b91c1c, #f87171);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --feather: url("./ui/feather-dark.png");
-  }
-}
-
 :root[data-theme="light"] {
   color-scheme: light;
-  --feather: url("./ui/feather-light.png");
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --feather: url("./ui/feather-dark.png");
 }
 
 @utility tab-open {
