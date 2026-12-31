@@ -45,7 +45,7 @@ function Transport({ composition, isEmpty }: { composition: Composition; isEmpty
         shortcut="Space"
         disabled={isEmpty}
         onClick={() => togglePlaying(session, composition)}
-        className="rounded-full bg-field [&_svg]:fill-current"
+        className="bg-field [&_svg]:fill-current"
       />
       <span className="w-18 text-xs text-quiet tabular-nums">
         {timeLabel(isEmpty ? 0 : composition.duration)}

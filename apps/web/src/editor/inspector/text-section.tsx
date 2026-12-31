@@ -1,17 +1,27 @@
 import type { TextStyle } from "@b0wer/contracts";
+import { AlignCenter, AlignLeft, AlignRight } from "lucide-react";
 import { useState } from "react";
 import { useShell } from "../../app/shell.ts";
-import { ColorInput, Field, inputClasses, NumberInput, Section, SelectInput } from "./fields.tsx";
+import { Segments } from "../../ui/segments.tsx";
+import { ColorInput, Field, FieldGrid, inputClasses, Section, SelectInput } from "./fields.tsx";
+import { NumberField } from "./number-input.tsx";
 import { PresetMenu } from "./preset-menu.tsx";
 import type { ClipEditing } from "./use-clip-draft.ts";
 
 const fonts = ["Host Grotesk", "Instrument Serif", "Anton", "Space Mono", "Caveat"];
-const weights = [300, 400, 500, 600, 700, 800];
-const aligns: ReadonlyArray<{ readonly value: TextStyle["align"]; readonly name: string }> = [
-  { value: "left", name: "Left" },
-  { value: "center", name: "Centre" },
-  { value: "right", name: "Right" },
-];
+const weightNames: Readonly<Record<number, string>> = {
+  300: "Light",
+  400: "Regular",
+  500: "Medium",
+  600: "Semibold",
+  700: "Bold",
+  800: "Heavy",
+};
+const aligns = [
+  { value: "left", name: "Left", icon: AlignLeft },
+  { value: "center", name: "Centre", icon: AlignCenter },
+  { value: "right", name: "Right", icon: AlignRight },
+] as const;
 
 const asOptions = (values: ReadonlyArray<string>) =>
   values.map((value) => ({ value, name: value }));
@@ -28,7 +38,11 @@ export function TextSection({
   const presets = allPresets.filter(({ content }) => content._tag === "Text");
   const restyle = (part: Partial<TextStyle>) => commit({ textStyle: { ...style, ...part } });
   const fontNames = fonts.includes(style.fontFamily) ? fonts : [style.fontFamily, ...fonts];
-  const weightNames = [...new Set([...weights, style.fontWeight])].map(String);
+  const weights = [...new Set([...Object.keys(weightNames).map(Number), style.fontWeight])];
+  const weightOptions = weights.map((weight) => ({
+    value: String(weight),
+    name: weightNames[weight] ?? String(weight),
+  }));
   return (
     <Section
       title="Text"
@@ -60,16 +74,14 @@ export function TextSection({
         }}
         className={`${inputClasses} field-sizing-content h-auto max-h-40 resize-none py-1.5`}
       />
-      <Field label="Font">
-        <SelectInput
-          label="Font"
-          value={style.fontFamily}
-          options={asOptions(fontNames)}
-          onChange={(fontFamily) => restyle({ fontFamily })}
-        />
-      </Field>
-      <Field label="Size">
-        <NumberInput
+      <SelectInput
+        label="Font"
+        value={style.fontFamily}
+        options={asOptions(fontNames)}
+        onChange={(fontFamily) => restyle({ fontFamily })}
+      />
+      <FieldGrid>
+        <NumberField
           label="Size"
           value={style.fontSize}
           min={4}
@@ -78,26 +90,24 @@ export function TextSection({
         <SelectInput
           label="Weight"
           value={String(style.fontWeight)}
-          options={asOptions(weightNames)}
+          options={weightOptions}
           onChange={(fontWeight) => restyle({ fontWeight: Number(fontWeight) })}
         />
-      </Field>
-      <Field label="Align">
-        <SelectInput
+        <Segments
           label="Align"
           value={style.align}
           options={aligns}
           onChange={(align) => restyle({ align })}
         />
-      </Field>
-      <Field label="Colour">
-        <ColorInput
-          label="Colour"
-          value={style.color}
-          onChange={(color) => change({ textStyle: { ...style, color } })}
-          onCommit={(color) => restyle({ color })}
-        />
-      </Field>
+        <Field label="Colour">
+          <ColorInput
+            label="Colour"
+            value={style.color}
+            onChange={(color) => change({ textStyle: { ...style, color } })}
+            onCommit={(color) => restyle({ color })}
+          />
+        </Field>
+      </FieldGrid>
     </Section>
   );
 }

@@ -1,5 +1,5 @@
-import type { EffectDefinition } from "@b0wer/contracts";
-import { onRenderedFrame, renderFrame } from "./clips.ts";
+import type { EffectDefinition, EffectUse } from "@b0wer/contracts";
+import { onRenderedFrame, renderFrame, sampleEffects } from "./clips.ts";
 import { builtInEffects } from "./effects.ts";
 import type { RuntimeEffect } from "./shaders.ts";
 
@@ -13,6 +13,10 @@ export interface BowerRuntime {
   readonly effects: () => ReadonlyArray<EffectDefinition>;
   readonly render: (time?: number) => void;
   readonly time: () => number;
+  readonly samples: (
+    element: HTMLElement | null,
+    uses: ReadonlyArray<EffectUse>
+  ) => Readonly<Record<string, string>>;
 }
 
 declare global {
@@ -35,6 +39,7 @@ window.bower = {
     renderFrame(time, effects);
   },
   time: () => clock.time,
+  samples: (element, uses) => sampleEffects(element, uses, effects),
 };
 
 window.addEventListener("hf-seek", (event) => {

@@ -1,5 +1,7 @@
 import type { Fit, MotionProperty } from "@b0wer/contracts";
-import { Field, NumberInput, type Range, Section, SelectInput } from "./fields.tsx";
+import { Segments } from "../../ui/segments.tsx";
+import { FieldGrid, type Range, Section } from "./fields.tsx";
+import { NumberField } from "./number-input.tsx";
 import { ParamField } from "./param-field.tsx";
 import type { ClipEditing } from "./use-clip-draft.ts";
 
@@ -9,9 +11,24 @@ const motions: ReadonlyArray<{
   readonly start: number;
   readonly range: Range;
 }> = [
-  { property: "opacity", name: "Opacity", start: 1, range: { min: 0, max: 1, step: 0.01 } },
-  { property: "scale", name: "Scale", start: 1, range: { min: 0, max: 4, step: 0.01 } },
-  { property: "rotation", name: "Rotation", start: 0, range: { min: -180, max: 180, step: 1 } },
+  {
+    property: "opacity",
+    name: "Opacity",
+    start: 1,
+    range: { min: 0, max: 1, step: 0.01, format: "percent" },
+  },
+  {
+    property: "scale",
+    name: "Scale",
+    start: 1,
+    range: { min: 0, max: 4, step: 0.01, format: "percent" },
+  },
+  {
+    property: "rotation",
+    name: "Rotation",
+    start: 0,
+    range: { min: -180, max: 180, step: 1, format: "degrees" },
+  },
   { property: "x", name: "Move across", start: 0, range: { min: -2000, max: 2000, step: 1 } },
   { property: "y", name: "Move down", start: 0, range: { min: -2000, max: 2000, step: 1 } },
 ];
@@ -24,8 +41,8 @@ const boxFields = [
 ] as const;
 
 const fits: ReadonlyArray<{ readonly value: Fit; readonly name: string }> = [
-  { value: "cover", name: "Fill the box" },
-  { value: "contain", name: "Show all of it" },
+  { value: "cover", name: "Fill" },
+  { value: "contain", name: "Show all" },
   { value: "fill", name: "Stretch" },
 ];
 
@@ -33,27 +50,23 @@ export function PositionSection({ editing: { clip, commit } }: { editing: ClipEd
   const { box, fit, kind } = clip;
   return (
     <Section title="Position">
-      <div className="grid grid-cols-2 gap-2">
+      <FieldGrid>
         {boxFields.map(({ field, name }) => (
-          <label key={field} className="grid grid-cols-[2.75rem_1fr] items-center gap-1 text-xs">
-            <span className="text-quiet">{name}</span>
-            <NumberInput
-              label={name}
-              value={box[field]}
-              onCommit={(value) => commit({ box: { ...box, [field]: value } })}
-            />
-          </label>
-        ))}
-      </div>
-      {kind === "video" || kind === "image" ? (
-        <Field label="Fit">
-          <SelectInput
-            label="Fit"
-            value={fit}
-            options={fits}
-            onChange={(next) => commit({ fit: next })}
+          <NumberField
+            key={field}
+            label={name}
+            value={box[field]}
+            onCommit={(value) => commit({ box: { ...box, [field]: value } })}
           />
-        </Field>
+        ))}
+      </FieldGrid>
+      {kind === "video" || kind === "image" ? (
+        <Segments
+          label="Fit"
+          value={fit}
+          options={fits}
+          onChange={(next) => commit({ fit: next })}
+        />
       ) : null}
     </Section>
   );

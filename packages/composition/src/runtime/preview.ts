@@ -36,7 +36,7 @@ const drawOutline = (): void => {
   }
   const box = boxOf(element);
   const line = 2 / selection.viewScale;
-  const grip = 12 / selection.viewScale;
+  const grip = 10 / selection.viewScale;
   Object.assign(outline.style, {
     display: "block",
     position: "absolute",
@@ -51,11 +51,13 @@ const drawOutline = (): void => {
   });
   Object.assign(handle.style, {
     position: "absolute",
-    right: "0",
-    bottom: "0",
+    right: `${line * 2}px`,
+    bottom: `${line * 2}px`,
     width: `${grip}px`,
     height: `${grip}px`,
-    background: "#0ea5e9",
+    background: "#ffffff",
+    boxShadow: `0 0 0 ${line}px #0ea5e9`,
+    borderRadius: `${line}px`,
     pointerEvents: "auto",
     cursor: "nwse-resize",
   });
@@ -176,6 +178,16 @@ const syncClip = (clip: Clip): void => {
   });
 };
 
+const whenDrawable = (element: HTMLElement | null, draw: () => void): void => {
+  const isWaiting =
+    element instanceof HTMLVideoElement && element.readyState < HTMLMediaElement.HAVE_CURRENT_DATA;
+  if (isWaiting) {
+    element.addEventListener("loadeddata", draw, { once: true });
+    return;
+  }
+  draw();
+};
+
 const receivers: {
   readonly [Type in ToPreview["type"]]: (message: Extract<ToPreview, { type: Type }>) => void;
 } = {
@@ -185,6 +197,12 @@ const receivers: {
     drawOutline();
   },
   select: ({ id }) => select(id),
+  sample: ({ id, uses }) => {
+    const element = document.getElementById(id);
+    whenDrawable(element, () =>
+      post({ type: "samples", id, pictures: window.bower.samples(element, uses) })
+    );
+  },
   view: ({ scale }) => {
     selection.viewScale = scale;
     drawOutline();

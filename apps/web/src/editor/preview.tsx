@@ -41,7 +41,7 @@ const useSyncedClips = (composition: Composition): void => {
   const selectedId = useStore(session.selected, (ids) => (ids.length === 1 ? ids[0] : undefined));
   useEffect(() => {
     session.post({ type: "sync", clips: composition.clips });
-  }, [composition, session]);
+  }, [composition, selectedId, session]);
   useEffect(() => {
     session.post({ type: "select", id: selectedId ?? null });
   }, [selectedId, session]);

@@ -1,10 +1,12 @@
-import type { ToPreview } from "@b0wer/composition/preview";
+import type { EffectSamples, ToPreview } from "@b0wer/composition/preview";
 import { editorSource } from "@b0wer/composition/preview";
 import type { Edit, EffectDefinition } from "@b0wer/contracts";
 import type { HyperframesPlayer } from "@hyperframes/player";
 import { createContext, use } from "react";
 import { call } from "../app/rpc.ts";
 import { createStore, type Store, useStore } from "../app/store.ts";
+
+export type DetailsPanel = "text" | "adjust" | "effects" | "sound";
 
 export interface EditorSession {
   readonly projectId: string;
@@ -13,7 +15,9 @@ export interface EditorSession {
   readonly selected: Store<ReadonlyArray<string>>;
   readonly zoom: Store<number>;
   readonly timelineSpace: Store<number>;
+  readonly panel: Store<DetailsPanel>;
   readonly effects: Store<ReadonlyArray<EffectDefinition>>;
+  readonly samples: Store<{ readonly clipId: string; readonly pictures: EffectSamples }>;
   readonly pictureProblem: Store<string | null>;
   readonly usePlayer: (player: HyperframesPlayer | null) => void;
   readonly post: (message: ToPreview) => void;
@@ -46,7 +50,12 @@ export const createSession = (projectId: string): EditorSession => {
     selected: createStore<ReadonlyArray<string>>([]),
     zoom: createStore(60),
     timelineSpace: createStore(0),
+    panel: createStore<DetailsPanel>("adjust"),
     effects: createStore<ReadonlyArray<EffectDefinition>>([]),
+    samples: createStore<{ readonly clipId: string; readonly pictures: EffectSamples }>({
+      clipId: "",
+      pictures: {},
+    }),
     pictureProblem: createStore<string | null>(null),
     usePlayer: (player) => {
       active.player = player;

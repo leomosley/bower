@@ -8,12 +8,14 @@ import {
 } from "@b0wer/composition/params";
 import type { Ease, MusicBand, MusicParam, Param } from "@b0wer/contracts";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@ui-sdk/react/menu";
-import { AudioLines, Diamond, type LucideIcon, Minus } from "lucide-react";
+import { AudioLines, Diamond, type LucideIcon, Minus, X } from "lucide-react";
 import { useStore } from "../../app/store.ts";
 import { buttonClasses } from "../../ui/button.tsx";
 import { joinClasses, menuClasses, menuItemClasses } from "../../ui/classes.ts";
+import { IconButton } from "../../ui/icon-button.tsx";
 import { useSession } from "../session.ts";
-import { Field, NumberInput, type Range, RangeInput, SelectInput } from "./fields.tsx";
+import { FieldGrid, type Range, RangeInput, SelectInput } from "./fields.tsx";
+import { NumberField } from "./number-input.tsx";
 
 const bands: ReadonlyArray<{ readonly value: MusicBand; readonly name: string }> = [
   { value: "level", name: "Loudness" },
@@ -66,14 +68,19 @@ function DriveMenu({
   onChoose: (drive: Drive) => void;
 }) {
   const { icon: Icon, name } = drives[drive];
+  const TriggerIcon = drive === "steady" ? Diamond : Icon;
   return (
     <Menu>
       <MenuTrigger
         aria-label={`${label}: ${name}`}
         title={name}
-        className={buttonClasses("plain", "tiny", drive === "steady" ? "" : "text-accent-ink")}
+        className={buttonClasses(
+          "plain",
+          "tiny",
+          drive === "steady" ? "text-dim" : "bg-selected text-accent-ink"
+        )}
       >
-        <Icon size={12} aria-hidden="true" />
+        <TriggerIcon size={12} aria-hidden="true" />
       </MenuTrigger>
       <MenuContent align="end" className={menuClasses}>
         {driveIds.map((id) => {
@@ -98,7 +105,7 @@ function DriveMenu({
 function MusicFields({
   label,
   param,
-  range: { step },
+  range: { step, format },
   onCommit,
 }: {
   label: string;
@@ -107,25 +114,29 @@ function MusicFields({
   onCommit: (param: Param) => void;
 }) {
   return (
-    <div className="grid grid-cols-3 gap-1 pl-2">
+    <div className="grid gap-1.5">
       <SelectInput
         label={`${label} music part`}
         value={param.music}
         options={bands}
         onChange={(music) => onCommit({ ...param, music })}
       />
-      <NumberInput
-        label={`${label} when quiet`}
-        value={param.from}
-        step={step}
-        onCommit={(from) => onCommit({ ...param, from })}
-      />
-      <NumberInput
-        label={`${label} when loud`}
-        value={param.to}
-        step={step}
-        onCommit={(to) => onCommit({ ...param, to })}
-      />
+      <FieldGrid>
+        <NumberField
+          label="Quiet"
+          value={param.from}
+          step={step}
+          format={format ?? "plain"}
+          onCommit={(from) => onCommit({ ...param, from })}
+        />
+        <NumberField
+          label="Loud"
+          value={param.to}
+          step={step}
+          format={format ?? "plain"}
+          onCommit={(to) => onCommit({ ...param, to })}
+        />
+      </FieldGrid>
     </div>
   );
 }
@@ -158,23 +169,24 @@ export function ParamField({
       : next;
 
   return (
-    <div className="grid gap-1">
+    <div
+      className={joinClasses(
+        "grid gap-1.5",
+        drive !== "steady" && "-mx-1.5 rounded-lg bg-lane p-2"
+      )}
+    >
       <div className="flex items-center gap-1">
-        <div className="min-w-0 flex-1">
-          {isMusic(param) ? (
-            <p className="flex h-7 items-center text-xs text-quiet">{label}</p>
-          ) : (
-            <Field label={label}>
-              <RangeInput
-                label={label}
-                value={value}
-                range={range}
-                onChange={(next) => onChange(withValue(next))}
-                onCommit={(next) => onCommit(withValue(next))}
-              />
-            </Field>
-          )}
-        </div>
+        {isMusic(param) ? (
+          <p className="flex h-7 flex-1 items-center px-2 text-xs">{label}</p>
+        ) : (
+          <RangeInput
+            label={label}
+            value={value}
+            range={range}
+            onChange={(next) => onChange(withValue(next))}
+            onCommit={(next) => onCommit(withValue(next))}
+          />
+        )}
         <DriveMenu
           label={label}
           drive={drive}
@@ -187,21 +199,23 @@ export function ParamField({
         <MusicFields label={label} param={param} range={range} onCommit={onCommit} />
       ) : null}
       {isKeyed(param) && key ? (
-        <div className="flex items-center gap-1 pl-2">
+        <div className="flex items-center gap-1">
           <SelectInput
             label={`${label} movement to the next point`}
             value={key.ease}
             options={eases}
             onChange={(ease) => onCommit(withKey(param, { ...key, ease }))}
           />
-          <button
-            type="button"
-            className={buttonClasses("plain", "control")}
+          <IconButton
+            icon={X}
+            size="tiny"
+            label="Remove this point"
             onClick={() => onCommit(withoutKey(param, key.time))}
-          >
-            Remove point
-          </button>
+          />
         </div>
+      ) : null}
+      {isKeyed(param) && !key ? (
+        <p className="px-2 text-xs text-quiet">Change it here to add a point</p>
       ) : null}
     </div>
   );

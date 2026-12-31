@@ -98,13 +98,13 @@ const drawFitted = (
   context: CanvasRenderingContext2D,
   element: HTMLVideoElement | HTMLImageElement,
   width: number,
-  height: number
+  height: number,
+  fit = element.style.objectFit || "cover"
 ): void => {
   const picture = currentPicture(element);
   const natural = naturalSize(picture, width, height);
   const across = width / natural.width;
   const down = height / natural.height;
-  const fit = element.style.objectFit || "cover";
   const scales: Readonly<Record<string, readonly [number, number]>> = {
     cover: [Math.max(across, down), Math.max(across, down)],
     contain: [Math.min(across, down), Math.min(across, down)],
@@ -168,6 +168,51 @@ const applyEffect = (
   }
   paintShader(effect, complete);
   return output;
+};
+
+const sampleSize = { width: 640, height: 480 };
+const shownSampleSize = { width: 192, height: 144 };
+const sampleTime = 1;
+const sampleMusic: MusicLevels = { level: 0.7, bass: 0.7, mid: 0.7, treble: 0.7, beat: 0.7 };
+
+const shrunk = (picture: HTMLCanvasElement): string => {
+  const { width, height } = shownSampleSize;
+  const small = newCanvas(width, height);
+  small.getContext("2d")?.drawImage(picture, 0, 0, width, height);
+  return small.toDataURL("image/jpeg", 0.8);
+};
+
+export const sampleEffects = (
+  element: HTMLElement | null,
+  uses: ReadonlyArray<EffectUse>,
+  effects: ReadonlyMap<string, RuntimeEffect>
+): Readonly<Record<string, string>> => {
+  const { width, height } = sampleSize;
+  const source = newCanvas(width, height);
+  const context = source.getContext("2d");
+  if (!context || !element || !isPicture(element)) {
+    return {};
+  }
+  drawFitted(context, element, width, height, "cover");
+  const sampleOf = ({ id, effect: effectId, settings }: EffectUse) => {
+    const effect = effects.get(effectId);
+    if (!effect) {
+      return [];
+    }
+    try {
+      const drawn = applyEffect(effect, {
+        source,
+        width,
+        height,
+        time: sampleTime,
+        settings: settingsAt(effect, settings, sampleTime, sampleMusic),
+      });
+      return [[id, shrunk(drawn)] as const];
+    } catch {
+      return [];
+    }
+  };
+  return Object.fromEntries(uses.flatMap(sampleOf));
 };
 
 const motionStyle = (motion: Motion, time: number, music: MusicLevels) => {

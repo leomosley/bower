@@ -44,6 +44,9 @@ export function PlayerFrame({
       case "change":
         void session.edit({ _tag: "UpdateClip", id: message.id, change: message.change });
         return;
+      case "samples":
+        session.samples.set(() => ({ clipId: message.id, pictures: message.pictures }));
+        return;
       case "problem":
         session.pictureProblem.set(() => message.message);
         return;
