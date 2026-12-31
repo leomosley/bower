@@ -1,6 +1,6 @@
 # bower
 
-An agent first video editing and distribution platform.
+Local agent first video editing and distribution platform.
 
 The blue **bower** bird collects bright blue things and arranges them to impress a mate.
 
