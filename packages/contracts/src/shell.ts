@@ -35,6 +35,7 @@ export const Layout = Schema.Struct({
     })
   ),
   mediaOpen: Schema.Boolean,
+  timelineShare: Schema.optionalKey(Schema.Finite),
 });
 export type Layout = typeof Layout.Type;
 

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { useStore } from "../app/store.ts";
 import type { EditorSession } from "./session.ts";
 
@@ -8,10 +8,15 @@ export const largestZoom = 400;
 export const limitZoom = (zoom: number): number =>
   Math.min(largestZoom, Math.max(smallestZoom, zoom));
 
+const spareSpace = 48;
+
+export const zoomToFit = ({ zoom, timelineSpace }: EditorSession, duration: number): void =>
+  zoom.set(() => limitZoom((timelineSpace.get() - spareSpace) / Math.max(1, duration)));
+
 export const useTimelineZoom = (session: EditorSession) => {
   const scroller = useRef<HTMLDivElement>(null);
   const zoom = useStore(session.zoom, (value) => value);
-  const [space, setSpace] = useState(0);
+  const space = useStore(session.timelineSpace, (value) => value);
   const shownZoom = useRef(zoom);
 
   useEffect(() => {
@@ -19,7 +24,7 @@ export const useTimelineZoom = (session: EditorSession) => {
     if (!element) {
       return;
     }
-    const observer = new ResizeObserver(() => setSpace(element.clientWidth));
+    const observer = new ResizeObserver(() => session.timelineSpace.set(() => element.clientWidth));
     observer.observe(element);
     const zoomWithWheel = (event: WheelEvent) => {
       if (event.ctrlKey || event.metaKey) {

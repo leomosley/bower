@@ -104,7 +104,7 @@ export function Panes({
             {tab === "agent" ? (
               <Chat project={project} />
             ) : (
-              <Editor project={project} isShown={isShown} />
+              <Editor project={project} layout={layout} onLayout={onLayout} isShown={isShown} />
             )}
           </section>
         );

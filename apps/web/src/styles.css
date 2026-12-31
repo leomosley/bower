@@ -175,6 +175,42 @@
   clip-path: polygon(0 0, 100% 0, 100% 60%, 50% 100%, 0 60%);
 }
 
+@utility stack-line {
+  position: relative;
+  z-index: 10;
+  height: 1px;
+  flex-shrink: 0;
+  cursor: row-resize;
+  touch-action: none;
+  background: var(--line);
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+  }
+
+  &::before {
+    inset-block: calc(var(--split-grab) * -1);
+  }
+
+  &::after {
+    inset-block: 0 -1px;
+    background: var(--accent);
+    opacity: 0;
+    transition: opacity var(--default-transition-duration);
+  }
+
+  &:is(:hover, :focus-visible, [data-resizing])::after {
+    opacity: 1;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+}
+
 @utility split-line {
   position: relative;
   z-index: 10;

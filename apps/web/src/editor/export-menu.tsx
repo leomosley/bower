@@ -91,7 +91,10 @@ export function ExportMenu({ isEmpty }: { isEmpty: boolean }) {
   const isRunning = state._tag === "Running";
   return (
     <Popover>
-      <PopoverTrigger disabled={isEmpty} className={buttonClasses("primary", "small")}>
+      <PopoverTrigger
+        disabled={isEmpty}
+        className={buttonClasses("primary", "control", "font-medium")}
+      >
         {isRunning ? `Exporting ${percent(state.progress)}` : "Export"}
       </PopoverTrigger>
       <PopoverContent

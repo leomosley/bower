@@ -12,6 +12,7 @@ export interface EditorSession {
   readonly isPlaying: Store<boolean>;
   readonly selected: Store<ReadonlyArray<string>>;
   readonly zoom: Store<number>;
+  readonly timelineSpace: Store<number>;
   readonly effects: Store<ReadonlyArray<EffectDefinition>>;
   readonly pictureProblem: Store<string | null>;
   readonly usePlayer: (player: HyperframesPlayer | null) => void;
@@ -44,6 +45,7 @@ export const createSession = (projectId: string): EditorSession => {
     isPlaying,
     selected: createStore<ReadonlyArray<string>>([]),
     zoom: createStore(60),
+    timelineSpace: createStore(0),
     effects: createStore<ReadonlyArray<EffectDefinition>>([]),
     pictureProblem: createStore<string | null>(null),
     usePlayer: (player) => {

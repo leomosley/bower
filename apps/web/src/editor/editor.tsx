@@ -1,4 +1,4 @@
-import type { EditorState, ProjectSummary } from "@b0wer/contracts";
+import type { EditorState, Layout, ProjectSummary } from "@b0wer/contracts";
 import { useEffect, useRef, useState } from "react";
 import { useProjectState } from "../app/project-state.ts";
 import { useStore } from "../app/store.ts";
@@ -6,6 +6,7 @@ import { Inspector } from "./inspector/inspector.tsx";
 import { Preview } from "./preview.tsx";
 import { createSession, EditorSessionContext, useSession } from "./session.ts";
 import { Timeline } from "./timeline.tsx";
+import { TimelineResizer, useTimelineShare } from "./timeline-resizer.tsx";
 import { Toolbar } from "./toolbar.tsx";
 import { useShortcuts } from "./use-shortcuts.ts";
 
@@ -25,15 +26,20 @@ function Problem({ editor: { problem } }: { editor: EditorState }) {
 function EditorView({
   editor,
   project,
+  layout,
+  onLayout,
   isShown,
 }: {
   editor: EditorState;
   project: ProjectSummary;
+  layout: Layout;
+  onLayout: (layout: Layout) => void;
   isShown: boolean;
 }) {
   const { composition } = editor;
   const session = useSession();
   const root = useRef<HTMLDivElement>(null);
+  const { share, setShare, saveShare } = useTimelineShare(layout, onLayout);
   useShortcuts(root, session, composition);
   useEffect(() => {
     if (!isShown) {
@@ -43,7 +49,10 @@ function EditorView({
   return (
     <div ref={root} tabIndex={-1} className="@container flex min-h-0 flex-1 flex-col outline-none">
       <Problem editor={editor} />
-      <div className="flex min-h-0 flex-[5] flex-col @editor:flex-[3] @editor:flex-row">
+      <div
+        style={{ flexGrow: 100 - share }}
+        className="flex min-h-0 basis-0 flex-col @editor:flex-row"
+      >
         <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
           <Preview composition={composition} onPick={() => root.current?.focus()} />
           {composition.clips.length === 0 ? (
@@ -54,20 +63,37 @@ function EditorView({
         </div>
         <Inspector composition={composition} />
       </div>
+      <TimelineResizer area={root} share={share} onResize={setShare} onSave={saveShare} />
       <Toolbar editor={editor} />
-      <div className="flex min-h-0 flex-[2]">
+      <div style={{ flexGrow: share }} className="flex min-h-0 basis-0">
         <Timeline editor={editor} project={project} />
       </div>
     </div>
   );
 }
 
-export function Editor({ project, isShown }: { project: ProjectSummary; isShown: boolean }) {
+export function Editor({
+  project,
+  layout,
+  onLayout,
+  isShown,
+}: {
+  project: ProjectSummary;
+  layout: Layout;
+  onLayout: (layout: Layout) => void;
+  isShown: boolean;
+}) {
   const [session] = useState(() => createSession(project.id));
   const editor = useProjectState((state) => state.editor);
   return editor ? (
     <EditorSessionContext value={session}>
-      <EditorView editor={editor} project={project} isShown={isShown} />
+      <EditorView
+        editor={editor}
+        project={project}
+        layout={layout}
+        onLayout={onLayout}
+        isShown={isShown}
+      />
     </EditorSessionContext>
   ) : null;
 }

@@ -1,15 +1,16 @@
-import type { EditorState } from "@b0wer/contracts";
+import type { Composition, EditorState } from "@b0wer/contracts";
 import {
   CopyPlus,
-  Minus,
+  MoveHorizontal,
   Pause,
   Play,
-  Plus,
   Redo2,
   Scissors,
   Trash2,
   Type,
   Undo2,
+  ZoomIn,
+  ZoomOut,
 } from "lucide-react";
 import { useStore } from "../app/store.ts";
 import { IconButton } from "../ui/icon-button.tsx";
@@ -25,31 +26,46 @@ import {
 import { ExportMenu } from "./export-menu.tsx";
 import { useSelected, useSession } from "./session.ts";
 import { timeLabel } from "./time-label.ts";
-import { limitZoom } from "./zoom.ts";
+import { limitZoom, zoomToFit } from "./zoom.ts";
 
-function Clock({ duration }: { duration: number }) {
-  const { time } = useSession();
-  const now = useStore(time, timeLabel);
+function Now() {
+  const now = useStore(useSession().time, timeLabel);
+  return <span className="w-18 text-right text-xs tabular-nums">{now}</span>;
+}
+
+function Transport({ composition, isEmpty }: { composition: Composition; isEmpty: boolean }) {
+  const session = useSession();
+  const isPlaying = useStore(session.isPlaying, (value) => value);
   return (
-    <span className="min-w-32 text-xs text-quiet tabular-nums">
-      <span className="text-ink">{now}</span> / {timeLabel(duration)}
-    </span>
+    <div className="flex items-center gap-2">
+      <Now />
+      <IconButton
+        icon={isPlaying ? Pause : Play}
+        label={isPlaying ? "Pause" : "Play"}
+        shortcut="Space"
+        disabled={isEmpty}
+        onClick={() => togglePlaying(session, composition)}
+        className="rounded-full bg-field [&_svg]:fill-current"
+      />
+      <span className="w-18 text-xs text-quiet tabular-nums">
+        {timeLabel(isEmpty ? 0 : composition.duration)}
+      </span>
+    </div>
   );
 }
 
 export function Toolbar({ editor: { composition, canUndo, canRedo } }: { editor: EditorState }) {
   const session = useSession();
   const hasSelection = useSelected().length > 0;
-  const isPlaying = useStore(session.isPlaying, (value) => value);
   const isEmpty = composition.clips.length === 0;
   const zoomBy = (factor: number) => session.zoom.set((zoom) => limitZoom(zoom * factor));
   return (
     <div
       role="toolbar"
       aria-label="Editing tools"
-      className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-y border-line px-3 py-1.5"
+      className="grid shrink-0 grid-cols-[1fr_auto] items-center gap-y-1 px-2 py-1 @editor:grid-cols-[1fr_auto_1fr]"
     >
-      <div className="flex grow basis-full items-center gap-0.5 @editor:basis-0">
+      <div className="flex items-center gap-0.5">
         <IconButton
           icon={Undo2}
           label="Undo"
@@ -88,20 +104,19 @@ export function Toolbar({ editor: { composition, canUndo, canRedo } }: { editor:
           onClick={() => removeSelected(session)}
         />
       </div>
-      <div className="flex items-center gap-2">
-        <IconButton
-          icon={isPlaying ? Pause : Play}
-          label={isPlaying ? "Pause" : "Play"}
-          shortcut="Space"
-          disabled={isEmpty}
-          onClick={() => togglePlaying(session, composition)}
-        />
-        <Clock duration={isEmpty ? 0 : composition.duration} />
+      <div className="order-first col-span-2 justify-self-center @editor:order-none @editor:col-span-1">
+        <Transport composition={composition} isEmpty={isEmpty} />
       </div>
-      <div className="flex flex-1 items-center justify-end gap-0.5">
-        <IconButton icon={Minus} label="Zoom out" onClick={() => zoomBy(1 / 1.4)} />
-        <IconButton icon={Plus} label="Zoom in" onClick={() => zoomBy(1.4)} />
-        <span className="w-1" />
+      <div className="flex items-center justify-end gap-0.5">
+        <IconButton icon={ZoomOut} label="Zoom out" onClick={() => zoomBy(1 / 1.4)} />
+        <IconButton icon={ZoomIn} label="Zoom in" onClick={() => zoomBy(1.4)} />
+        <IconButton
+          icon={MoveHorizontal}
+          label="Show the whole edit"
+          disabled={isEmpty}
+          onClick={() => zoomToFit(session, composition.duration)}
+        />
+        <span className="w-1.5" />
         <ExportMenu isEmpty={isEmpty} />
       </div>
     </div>
