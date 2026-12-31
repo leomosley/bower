@@ -8,6 +8,8 @@ export type Theme = typeof Theme.Type;
 export const MediaKind = Schema.Literals(["video", "audio", "image"]);
 export type MediaKind = typeof MediaKind.Type;
 
+export const stripFrames = 40;
+
 export const MediaItem = Schema.Struct({
   id: Schema.String,
   name: Schema.String,

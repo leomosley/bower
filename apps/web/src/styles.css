@@ -28,6 +28,14 @@
   --background-image-art: url("./sidebar/bower.png");
   --color-hover: var(--hover);
   --color-selected: var(--selected);
+  --color-field: var(--field);
+  --color-lane: var(--lane);
+  --color-words: var(--words);
+  --color-words-ink: var(--words-ink);
+  --color-sound: var(--sound);
+  --color-sound-ink: var(--sound-ink);
+  --color-scene: var(--scene);
+  --color-scene-ink: var(--scene-ink);
   --color-ready: var(--ready);
   --color-input: var(--input);
   --color-failed: var(--failed);
@@ -101,6 +109,14 @@
   --art-base: light-dark(#1d4ed8, #000000);
   --hover: color-mix(in srgb, var(--accent) 8%, transparent);
   --selected: color-mix(in srgb, var(--accent) 15%, transparent);
+  --field: light-dark(#eef5f9, #1b1b1b);
+  --lane: light-dark(#f5f9fb, #161616);
+  --words: light-dark(#fdefc3, #3a2c0b);
+  --words-ink: light-dark(#754e00, #f5cf72);
+  --sound: light-dark(#d3eefc, #062b3e);
+  --sound-ink: light-dark(#0369a1, #5cc8f7);
+  --scene: light-dark(#ebe5fe, #2a1f4a);
+  --scene-ink: light-dark(#5b21b6, #c4b5fd);
   --ready: light-dark(#047857, #34d399);
   --input: light-dark(#6d28d9, #c4b5fd);
   --failed: light-dark(#b91c1c, #f87171);
@@ -151,6 +167,12 @@
     --tab-curve-from: 100%;
     left: 100%;
   }
+}
+
+@utility playhead-grip {
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: var(--accent);
+  clip-path: polygon(0 0, 100% 0, 100% 60%, 50% 100%, 0 60%);
 }
 
 @utility split-line {

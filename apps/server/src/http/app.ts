@@ -102,6 +102,15 @@ const routes = Layer.unwrap(
       ),
       HttpRouter.add(
         "GET",
+        "/api/media/:mediaId/strip",
+        forMedia((file) =>
+          file.kind === "video"
+            ? previews.strip(file).pipe(Effect.flatMap((path) => sendFile(path)))
+            : Effect.succeed(notFound)
+        )
+      ),
+      HttpRouter.add(
+        "GET",
         "/api/media/:mediaId/file",
         forMedia((file) => previews.playable(file).pipe(Effect.flatMap((path) => sendFile(path))))
       ),

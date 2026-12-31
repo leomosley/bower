@@ -1,7 +1,7 @@
 import type { Clip, Composition, Edit, Song } from "@b0wer/contracts";
 import { type PointerEvent as ReactPointerEvent, useState } from "react";
 import { followPointer } from "../app/follow-pointer.ts";
-import { trackAt } from "./rows.ts";
+import { type Row, trackAt } from "./rows.ts";
 import { type EditorSession } from "./session.ts";
 import { snapReach, snapTimes, snapTo } from "./snapping.ts";
 
@@ -67,7 +67,7 @@ export const useClipDrag = (
   }: {
     readonly composition: Composition;
     readonly songs: ReadonlyArray<Song>;
-    readonly rows: ReadonlyArray<number>;
+    readonly rows: ReadonlyArray<Row>;
     readonly sourceLengthOf: (clip: Clip) => number;
   }
 ) => {

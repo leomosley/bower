@@ -4,12 +4,14 @@ import { followPointer } from "../app/follow-pointer.ts";
 import { useProjectMedia } from "../app/shell.ts";
 import { useStore } from "../app/store.ts";
 import { addFiles, mediaDragType } from "../media/add-files.ts";
-import { rowGap, rowHeight, rowsFor, rowTop, rulerHeight } from "./rows.ts";
+import { joinClasses } from "../ui/classes.ts";
+import { type Row, rowAt, rowsFor, rowsHeight, rulerHeight, spotFor } from "./rows.ts";
 import { Ruler } from "./ruler.tsx";
 import { useSelected, useSession } from "./session.ts";
 import { snapReach, snapTimes, snapTo } from "./snapping.ts";
 import { TimelineClip } from "./timeline-clip.tsx";
 import { useClipDrag } from "./use-clip-drag.ts";
+import { useVisibleRange } from "./use-visible-range.ts";
 import { useTimelineZoom } from "./zoom.ts";
 
 function Playhead({ scroller }: { scroller: RefObject<HTMLDivElement | null> }) {
@@ -32,7 +34,20 @@ function Playhead({ scroller }: { scroller: RefObject<HTMLDivElement | null> }) 
     <div
       data-playhead
       style={{ left }}
-      className="pointer-events-none absolute inset-y-0 z-40 w-px bg-accent before:absolute before:top-0 before:-left-[5px] before:size-[11px] before:rounded-full before:bg-accent"
+      className="pointer-events-none absolute inset-y-0 z-40 w-px bg-accent before:absolute before:top-1.5 before:-left-[5px] before:h-3.5 before:w-[11px] before:playhead-grip"
+    />
+  );
+}
+
+function Lane({ row: { top, height, isNew }, isTarget }: { row: Row; isTarget: boolean }) {
+  return (
+    <div
+      style={{ top, height }}
+      className={joinClasses(
+        "pointer-events-none absolute inset-x-0 transition-colors",
+        isNew ? "rounded-sm" : "bg-lane",
+        isTarget && "bg-selected"
+      )}
     />
   );
 }
@@ -49,6 +64,7 @@ export function Timeline({
   const media = useProjectMedia(project);
   const lane = useRef<HTMLDivElement>(null);
   const { scroller, zoom, space } = useTimelineZoom(session);
+  const range = useVisibleRange(scroller, space);
   const { clips, duration } = composition;
   const rows = rowsFor(clips);
   const itemOf = ({ src }: Clip) => media.find((item) => item.src === src);
@@ -61,6 +77,7 @@ export function Timeline({
         ? (itemOf(clip)?.duration ?? Infinity)
         : Infinity,
   });
+  const targetTracks = Object.values(drag?.placements ?? {}).map(({ track }) => track);
   const width = Math.max(space, (duration + 5) * zoom);
   const timeAt = (x: number) =>
     Math.max(0, (x - (lane.current?.getBoundingClientRect().left ?? 0)) / zoom);
@@ -87,10 +104,7 @@ export function Timeline({
     const { dataTransfer, clientX, clientY } = event;
     const dropped = timeAt(clientX);
     const start = dropped + snapTo([dropped], snapTimes(clips, songs, []), snapReach / zoom).offset;
-    const row = Math.floor(
-      (clientY - (lane.current?.getBoundingClientRect().top ?? 0)) / (rowHeight + rowGap)
-    );
-    const track = rows[row];
+    const track = rowAt(rows, clientY - (lane.current?.getBoundingClientRect().top ?? 0))?.track;
     const dragged = dataTransfer.getData(mediaDragType);
     const mediaIds = dragged
       ? [dragged]
@@ -113,32 +127,34 @@ export function Timeline({
       className="relative min-h-0 flex-1 overflow-auto"
     >
       <div
-        style={{ width, minHeight: rulerHeight + rows.length * (rowHeight + rowGap) }}
+        style={{ width, minHeight: rulerHeight + rowsHeight(rows) }}
         onPointerDown={scrub}
         className="relative h-full touch-none border-l-(length:--timeline-gap) border-transparent"
       >
         <div
           style={{ height: rulerHeight }}
-          className="sticky top-0 z-30 -ml-(--timeline-gap) border-b border-line bg-body pl-(--timeline-gap)"
+          className="sticky top-0 z-30 -ml-(--timeline-gap) bg-body pl-(--timeline-gap)"
         >
           <Ruler width={width} zoom={zoom} />
         </div>
         <div ref={lane} className="absolute inset-x-0" style={{ top: rulerHeight }}>
+          {rows.map((row) => (
+            <Lane key={row.track} row={row} isTarget={targetTracks.includes(row.track)} />
+          ))}
           {clips.map((clip) => {
             const placement = drag?.placements[clip.id] ?? clip;
-            const item = itemOf(clip);
-            const hasPicture = item && item.kind !== "audio" && !item.missing;
             return (
               <TimelineClip
                 key={clip.id}
                 clip={clip}
                 placement={placement}
-                top={rowTop(rows, placement.track)}
+                spot={spotFor(rows, clip.kind, placement.track)}
                 zoom={zoom}
+                range={range}
                 isSelected={selected.includes(clip.id)}
                 isMissing={clip.src !== null && missingSources.includes(clip.src)}
                 isDragging={drag?.placements[clip.id] !== undefined}
-                thumbnail={hasPicture ? `/api/media/${item.id}/thumbnail` : null}
+                item={itemOf(clip)}
                 song={clip.kind === "audio" ? songs.find(({ src }) => src === clip.src) : undefined}
                 onPull={(event, grip) => {
                   event.stopPropagation();

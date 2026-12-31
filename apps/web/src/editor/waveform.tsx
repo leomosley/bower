@@ -49,7 +49,7 @@ export const Waveform = memo(function Waveform({
       ref={canvas}
       width={drawnWidth}
       height={canvasHeight}
-      className="absolute inset-0 size-full text-accent-ink/70"
+      className="absolute inset-0 size-full opacity-70"
     />
   );
 });
